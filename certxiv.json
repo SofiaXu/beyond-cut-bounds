@@ -1,0 +1,6 @@
+{
+  "checks": [
+    {"run": "scripts/verify_counterexamples.py", "timeout_seconds": 120},
+    {"run": "scripts/small_cases.py", "timeout_seconds": 120}
+  ]
+}
