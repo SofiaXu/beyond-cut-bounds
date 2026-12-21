@@ -2,7 +2,7 @@
 
 A central question across combinatorial optimization, information theory, and algebraic complexity is when \emph{cut lower bounds} determine the achievable resource cost of multi-terminal communication or tensor conversion on networks.
 In classical multicommodity flow, the cut condition characterizes fractional routability on networks with at most four vertices because every four-point metric lies in the cut cone, $\MET_4 = \CUT_4$~\cite{avis1980extreme,avis1981hypermetric,seymour1980four,deza1997geometry}.
-On five vertices, the unit complete bipartite graph $\Ktt$ with demands across all intra-part pairs is the minimal graph separating the cut condition ($6$) from fractional routing ($8$)~\cite{okamura1981multicommodity,seymour1981matroids,deza1997geometry}.
+On five vertices, take the $3$-spindle of Chakrabarti, Fleischer and Weibel~\cite[Theorem~1.1 and the unit example in \S4]{chakrabarti2012cut}. Its supply graph is $\Ktt$, and the demands join all pairs within the two parts. At unit edge prices we compute a minimum cut-LP cost of $6$ and a minimum routing cost of $8$ in \cref{lem:k23-cut-routing}.
 This paper asks what happens when sites are no longer restricted to routing discrete symbols and may instead apply \emph{arbitrary local linear maps} over a field $\field$ to convert edge-wise network resources into a shared-index target tensor---both exactly and under arithmetic perturbations.
 
 \subsection{Problem Formulation and Limitations of Prior Methods}
@@ -28,7 +28,7 @@ Three limitations motivate the methods developed here:
 Our results establish a two-tier arithmetic stability landscape:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
   \item \textbf{General networks (cut-level two-error stability).}
-  On every finite network and shared-index family $F$, controlled two-error approximations preserve the continuous cut LP lower bound $\CutLP(h_F)$ whenever the logarithmic denominator loss vanishes, $\log_2(1 + b_n/q_n)/n \to 0$, and yield the shifted cut-LP lower bound $\CutLP(h_F - \alpha)$ when it tends to $\alpha > 0$ (matching the sharp asymptotic single-cut binary log-rank tradeoff $1 - \alpha$ on $I_{2^n}$).
+  On a finite connected network suppose the real two-error model holds eventually with $q_n\ge1$ and either $\varepsilon_n\to0$ or $\varepsilon_n\le\varepsilon_*<1$ eventually for a fixed $\varepsilon_*$. If $\log_2(1+b_n/q_n)/n\to\alpha\ge0$, the asymptotic cut lower bound is $\CutLP(h_F-\alpha)$. The case $\alpha=0$ retains the full cut bound. Pointwise $\varepsilon_n<1$ alone can fail even on one edge (\cref{thm:two-error-flattening} and the example following its proof).
   \item \textbf{Beyond cut bounds on $\Ktt$ (finite-block pure-divisibility stability vs.\ open Frobenius stability).}
   On unit $\Ktt$, under pure divisibility perturbations ($Y_n - Z \in 2^q\ZZ$ entrywise for any $q \ge 1$) and arbitrary real local linear maps---with no integrality, height, or perturbation-size bounds---the full spectral lower bound survives block-by-block: $\Price(D) \ge 2\sqrt{10}\,n$ for every $n \ge 0$, and extends to $L$-term ordinary sums $Z = \sum_{i=1}^{L} Z_i$ of restrictions from possibly distinct resources $D_i$ as $\max_i \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$ (preserving the full rate $2\sqrt{10}$ whenever $\log_2 L_n = o(n)$).
   By contrast, whether the rate $2\sqrt{10}$ persists on $\Ktt$ in the presence of nonzero relative Frobenius error (either norm-only or controlled two-error, where we currently prove that the asymptotic rate lies in the unresolved range $[6, 2\sqrt{10}]$) remains open; in \Cref{sec:open-problems} we establish a Lean-verified sufficient finite book-entropy criterion implying both norm-only and controlled two-error stability.
@@ -37,9 +37,30 @@ Our results establish a two-tier arithmetic stability landscape:
 \subsection{Overview of Main Results}
 
 \Cref{tab:comparison} summarizes the cost relaxations, exact asymptotic costs, and arithmetic stability bounds across four canonical network-demand regimes.
-The main theorems and counterexamples in this article are formalized in Lean~4~\cite{demoura2021lean4,mathlib2020lean} (\Cref{sec:formalization}); \Cref{tab:q-f-counts} explicitly distinguishes kernel-checked statements from external exact-rational enumerations, and the local second-order perturbation calculation in \Cref{sec:five-point} is marked as an analytic remark.
+The main theorems and the eight counterexamples in \cref{tab:counterexamples} are formalized in Lean~4~\cite{demoura2021lean4,mathlib2020lean}. We distinguish exact-rational enumerations (\cref{tab:q-f-counts}), the elementary error example following \cref{thm:two-error-flattening}, and the local second-order analysis in \cref{sec:five-point} from the formal proofs.
 
 \input{tables/comparison-table}
+
+\paragraph{Guide to the formal statements.}
+The six claims below use base-two logarithms. The right column locates their Lean types and transitive axiom reports in the \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/claims.txt}{recorded output}. Each report lists only \leanref{propext}, \leanref{Classical.choice}, and \leanref{Quot.sound}. The full \href{\NATGRepoURL/blob/\NATGSnapshotSHA/artifact-map.md}{source index} and \cref{tab:upstream-map} trace the proofs to local and imported results.\par\smallskip
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\noindent\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+Claim & Hypotheses and conclusion & Lines\\
+\midrule
+\texttt{spectral-cost} & Finite connected network, nonnegative prices, nonzero tensor over any field. The infimum per copy equals spectral cost (\cref{thm:asymptotic-eq-spectral}). & 1--4\\
+\texttt{four-site-routing} & At most four sites, supports of size at most two, any field. Routing minimizes single-shot cost (\cref{cor:four-point-single-shot}). & 5--8\\
+\texttt{five-site-cost} & Unit $\Ktt$, four within-part binary labels, any field. The asymptotic cost is $2\sqrt{10}$ (\cref{thm:k23-separation}). & 9--10\\
+\texttt{four-way-separation} & Same instance. The Hilbert, cut, asymptotic and routing values are strictly increasing (\cref{eq:k23-four-way}). & 11--16\\
+\texttt{real-divisible} & Same instance over $\RR$, $n\ge0$, positive dimensions, residual in $2^q\ZZ$ entrywise, $q\ge1$. One resource costs at least $2\sqrt{10}\,n$ (\cref{thm:k23-real-divisible}). & 17--23\\
+\texttt{ordinary-sum} & Same lattice condition on the residual of a finite ordinary sum. Some resource costs at least $2\sqrt{10}\,n-4\log_2 L$ (\cref{thm:k23-ordsum-divisible}). & 24--31\\
+\bottomrule
+\end{tabularx}
+\endgroup
 
 \paragraph{Unified Network Framework, Spectral Equivalence, Finite Certificates, and Cut-Level Stability (\Cref{sec:framework}).}
 On any finite connected network $\Net = (\Sites, \Edges)$ with nonnegative edge prices $p_e \ge 0$ (and positive lengths $L_e > 0$ inducing a shortest-path metric and Steiner diversity), we prove exact flattening ranks for shared-index families over every field $\field$, strong duality for the continuous cut linear program $\CutLP$ with arbitrary real (including negative) cut demands (\Cref{thm:cut-lp-duality}), and tree exactness $\CutLP(h_F) = \min \mathcal{A}_{\Net}(F;\field) = \RouteCost(F)$ on networks with tree skeletons (\Cref{thm:tree-exact}).
@@ -90,7 +111,9 @@ Six geometric results develop the full structure behind~\eqref{eq:intro-four-way
   Thus $Q$ and $3T \le \sqrt{10}\,W$ are logically incomparable on finite metric spaces, and neither alone implies spectral realizability.
   \item \emph{Exact Hilbert maximum (\Cref{prop:hilbert-k23}):} over all real Hilbert-space placements with unit cross-edge budgets, $\max T_{\mathrm{Hilbert}} = \sqrt{31}$, attained in $\RR^3$.
   \item \emph{Extremal three-page book placement (\Cref{prop:book-placement}):} placing $a,b$ at $\pm 1$ on the spine and $u,v,w$ at height $3$ on the three half-planes of a three-page Euclidean book gives cross distances $\sqrt{10}$ and demand sum $20$, certifying via a single spectral point that $\Csp \ge 20/\sqrt{10} = 2\sqrt{10}$ over every field $\field$.
-  \item \emph{Asymmetric demand weights and cut-versus-book crossover (\Cref{thm:k23-weighted,prop:k23-weighted-breakdown}):} assigning alphabet $k \ge 1$ ($\alpha = \log_2 k$) to $ab$ and $m \ge 1$ ($\beta = \log_2 m$) to each triangle pair $uv, vw, wu$ with relative weight $\lambda = \alpha/\beta \in [0, 3/\sqrt{8}]$ ($8\alpha^2 \le 9\beta^2$) yields the exact asymptotic and spectral cost $\Cinf = \Csp = 2\sqrt{\alpha^2 + 9\beta^2}$ over every field $\field$ (strictly between $\CutLP = \max(6\beta, 4\beta + 2\alpha)$ and $\RouteCost = 6\beta + 2\alpha$ whenever $k, m > 1$), whereas for every $\lambda > 5/4$ a one-dimensional mixed-cut metric strictly violates the weighted five-point inequality and the mixed-cut bound $4\beta + 2\alpha$ strictly exceeds $2\sqrt{\alpha^2 + 9\beta^2}$ whenever $m > 1$.
+  \item \emph{Asymmetric demand weights (\Cref{thm:k23-weighted,prop:k23-weighted-breakdown}).}
+  Give $ab$ alphabet size $k\ge1$ and each triangle pair alphabet size $m\ge1$. Write $\alpha=\log_2 k$ and $\beta=\log_2 m$. Over every field, $8\alpha^2\le9\beta^2$ implies $\Cinf=\Csp=2\sqrt{\alpha^2+9\beta^2}$. For $\beta=0$ the cut and routing costs coincide at $2\alpha$ for all $k$.
+  Only for $\beta>0$ do we write $\lambda=\alpha/\beta$. We prove the book formula up to $3/\sqrt8$. Its validity on $(3/\sqrt8,5/4]$ remains open. Above $5/4$ the mixed-cut lower bound $4\beta+2\alpha$ strictly exceeds the formula.
 \end{itemize}
 
 \paragraph{Main Theorem 3: Dual-Field Spectral Price Transfer and Arbitrary-Real Pure-Divisibility Stability on $\Ktt$ (\Cref{sec:arithmetic}).}
@@ -120,6 +143,11 @@ The $\CATZero$ segment inequality gives $6d_{xp} + D(1-t^2) \le \sqrt{10}\bigl((
 Routing $uv, wu$ via $p$ and $vw$ via $q$ cancels all linear terms in $\Delta_v, \Delta_w$ and retains the nonnegative slack $(\sqrt{10}-3)Dt^2 \le \sqrt{10}\,W - 3T$.
 Multiplying by $D$ yields the division-free stability bound $(\sqrt{10}-3)\Delta_{\max}^2 \le D(\sqrt{10}\,W - 3T)$; at equality, balance $\Delta_x = 0$ combines with the midpoint identity $10(4s_x^2 + D^2) - (6s_x + D)^2 = (2s_x - 3D)^2 \ge 0$ to fix every pairwise distance rigidly up to scale $c = D/2$.
 
+\paragraph{Two directions of spectral geometry.}
+For the upper bound, \leanref{SpectralPoint.toWire} transports a site spectral point to the wire convention. The wire completion realizes its pair distances in a $\CATZero$ space. For attainment we need a separate existence result.
+Over each field, \leanref{matrix\_spectral\_plane} supplies a plane. The curvature theorem and \leanref{exists\_planarBook\_prices\_of\_plane} supply prices on the three-page book (\leanref{K23.book\_exists}).
+Place $a,b$ at spine coordinates $-1,1$ and one tip at height $3$ above the origin on each page. The placement is injective, so a single point and scale realize all pair prices (\cref{eq:placement-pair-prices}). The six edge distances are $\sqrt{10}$, the base distance is $2$ and the three tip distances are $6$. Scaling by $1/\sqrt{10}$ gives a feasible certificate worth $20/\sqrt{10}=2\sqrt{10}$ (\cref{prop:book-placement}). This argument uses book prices only on the existence side.
+
 \paragraph{Four-Stage Dual-Field Transfer for Arbitrary Real Local Maps.}
 To establish Theorem~3B without integrality assumptions on the real local maps, \Cref{sec:arithmetic} combines four stages:
 \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
@@ -133,13 +161,35 @@ To establish Theorem~3B without integrality assumptions on the real local maps, 
   Passing to the limit along the same non-principal ultrafilter on both fields simultaneously preserves $g_2^{(l)}(Y_n) \le g_{\RR}^{(l)}(\Supply(D))$ while yielding metric charts with $d(v,w) = 2$, target price $\frac{20}{3}n$, and resource price $\frac{\sqrt{10}}{3}\Price(D)$, giving $\Price(D) \ge 2\sqrt{10}\,n$.
 \end{enumerate}
 
+\paragraph{The coefficient four in the ordinary-sum bound.}
+Fix $n\ge0$ and $q\ge1$. Suppose the real outputs $Z_i\Restricts R_i=\Supply(D_i)$ satisfy $Y_n-\sum_i Z_i\in2^q\ZZ$ entrywise. An entry of $Y_n$ is $1$, so the index set has size $L\ge1$. The \emph{total} output is an integer array reducing to $Y_n(\Ftwo)$, even when individual outputs have irrational coordinates. The local maps that add the separate blocks give
+\[
+   \sum_i Z_i\Restricts T,\qquad [T]=\sum_i[R_i],
+   \qquad \Lift([Y_n(\Ftwo)],[T]).
+\]
+Here $T$ is one fixed raw representative of the local direct sum, chosen before any grouping. This order avoids assuming that grouping preserves direct sums at empty sites.
+
+For clarity, $\Lift(A,B)$ means that some integer tensor class $J$ satisfies $A\Restricts J_{\Ftwo}$ and $J_{\RR}\Restricts B$.
+On each mesh, the prescribed products lift, an exact positive anchor has a vanishing cut price, and a full diagonal controls the scale. The stretching estimate of \cref{lem:grid-stretch} supplies the fourth hypothesis of \cref{thm:price-transfer}. For exact products $x$ and $r\ge1$ alternatives $y_j$, a lift to their direct sum implies $h(x)\le\max_j h(y_j)+3D_0\log_2 r$, with $D_0$ the inner cube width.
+Thus \leanref{K23.grid\_pair} applies to the grouped lift. It gives prices bounded by the prescribed diagonal budgets, with equality on each private grid and the joint diagonal. The pair may depend on the mesh and the lift.
+
+Use the same ultrafilter for both fields and hold $n$ and $T$ fixed. The limit in \cref{lem:grid-limit} compares the binary target with the real placement price of $T$.
+Set $s=\sqrt{10}/3$. Each supply edge has price $s$. Write the real price as $c\log_2\phi$ with $c\ge0$. The four edges $au,av,aw,bu$ connect all five sites, so the spanning-tree bound on the full diagonal gives $c\le4s$.
+For $v_i=\phi([R_i])>0$ we have $c\log_2 v_i=s\Price(D_i)$. Direct-sum additivity now gives
+\[
+ \frac{20}{3}n\le c\log_2\!\sum_i v_i
+ \le c\log_2 L + c\log_2\max_i v_i
+ \le s\left(4\log_2 L + \max_i\Price(D_i)\right).
+\]
+Dividing by $s$ gives \cref{thm:k23-ordsum-divisible}, including the single-resource case $L=1$. The coefficient $4$ counts tree edges. The auxiliary constant $3D_0$ enters only in proving that the paired prices exist.
+
 \subsection{Relationship to Prior Work}\label{sec:prior-work}
 
 This work connects four lines of research; we state the exact boundaries between imported results and the contributions established here.
 
 \paragraph{Multicommodity Flows, Graph Tensors, and Strassen's Asymptotic Spectrum.}
-The four-point cut cone identity $\MET_4 = \CUT_4$ and the classical $\Ktt$ cut-versus-routing gap ($6$ vs.\ $8$) are foundational results of Avis~\cite{avis1980extreme,avis1981hypermetric}, Seymour~\cite{seymour1980four,seymour1981matroids}, Okamura--Seymour~\cite{okamura1981multicommodity}, and Deza--Laurent~\cite{deza1997geometry}.
-Our spectral framework builds on Strassen's asymptotic spectrum of tensors~\cite{strassen1988asymptotic,strassen1991degeneration} (see also the survey~\cite{wigderson2026asymptotic} and work on graph tensors, multipartite entanglement distillation, and universal or edge spectral points~\cite{vrana2017distillation,christandl2019graph,vrana2021probabilistic,christandl2023universal,vrana2023family,alman2026edge}, as well as single-commodity quantum max-flow/min-cut in tensor networks~\cite{cui2016quantum,hastings2017quantum}).
+For background on the four-point cut cone see Avis~\cite{avis1980extreme,avis1981hypermetric} and Deza--Laurent~\cite{deza1997geometry}. Seymour~\cite{seymour1980four} treats the four-terminal flow problem. The odd-spindle obstruction to cut sufficiency on series-parallel graphs is characterized in~\cite[Theorem~1.1]{chakrabarti2012cut}. In \cref{lem:k23-cut-routing} the lower bound $6$ comes from three singleton cuts, and $8$ is the sum of four shortest-path lengths.
+Our spectral framework builds on Strassen's asymptotic spectrum of tensors~\cite{strassen1988asymptotic,strassen1991degeneration} (see also the survey~\cite{wigderson2026asymptotic} and work on graph tensors, multipartite entanglement distillation, and universal or edge spectral points~\cite{vrana2017distillation,christandl2019graph,christandl2023universal,vrana2023family,alman2026edge}, as well as single-commodity quantum max-flow/min-cut in tensor networks~\cite{cui2016quantum,hastings2017quantum}).
 Building on Strassen's strict spectral comparison, \Cref{thm:asymptotic-eq-spectral} proves exact equivalence between single-resource network block conversion and full spectral optimization over every field, and \Cref{thm:four-point} applies $\MET_4 = \CUT_4$ to obtain the sharp four-site minimality threshold for pairwise tensor demands.
 
 \paragraph{Finite-Point $\CATZero$ Metric Geometry.}
@@ -152,18 +202,18 @@ The contribution of \Cref{sec:five-point} is an explicit, sharp, $1$-homogeneous
 
 \paragraph{Recent Graph-Tensor Rank and Asymptotic Spectral Geometry (Late 2026).}
 Several contemporary preprints (publicly surveyed through December~19, 2026; non-exhaustive) apply asymptotic spectral geometry and $\CATZero$ metric inequalities to the \emph{asymptotic rank} and capacity of single weighted graph tensors over arbitrary fields.
-Zhou~\cite{zhou2026completely} introduces completely positive / copositive conic upper bounds $U_{\mathrm{CP}}^{\Delta}(W)$ on $\log_2 \widetilde{\mathrm{R}}_{\field}(\mathsf{WT}(Q))$ and brackets complete graph tensors within $\lfloor n^2/4\rfloor \le \log_2 \widetilde{\mathrm{R}}_{\field}(\mathsf{GT}_2(K_n)) \le n^2/4$.
-In~\cite{zhou2026asymptotic}, Zhou develops a general framework of asymptotic spectral geometry over arbitrary fields (including Lemma~2.26 for shared-index cut ranks): at a fixed spectral point, eliminating auxiliary legs of weighted graph tensors reduces to metric minimization; asymptotic capacities under local vertex dimension budgets are characterized by geometric medians (general tensors) and fractional matchings (weighted graph tensors); and the third-order spectral edge-weight region is a spectrahedron, resolving Strassen's log-convexity question (cf.~\cite{vrana2026connected} for path-connectedness of complex tensor spectra).
-Anand~\cite{anand2026fivecycle} studies the asymptotic rank of the five-cycle tensor using a sharp five-point $\CATZero$ cyclic-distance inequality $L + r_{e+3} \le 3S$ (keyed to a longest cyclic side $\{e, e+1\}$) combined with Zhou's copositive constraint~\cite{zhou2026completely}, establishing $\widetilde{\mathrm{R}}_{\field}(\mathsf{GT}_n(C_5)) = n^{49/12}$; independently, Wang, Cao, Li, and Gao~\cite{wang2026threeblock} characterize the asymptotic rank of weighted graph tensors on cycles and on $\le 5$ active vertices via three-block rectangular matrix multiplication bounds $L_3(G, w)$.
+Zhou~\cite[Theorems~1.1 and~1.2]{zhou2026completely} bounds weighted graph tensor rank by a completely positive relaxation and gives $\lfloor n^2/4\rfloor \le \log_2 \widetilde{\mathrm{R}}_{\field}(\mathsf{GT}_2(K_n)) \le n^2/4$.
+At a fixed spectral point, Zhou~\cite[Theorem~1.3 and Lemma~2.26]{zhou2026asymptotic} relates auxiliary-site elimination to metric minimization and gives the cut flattening formula. For the topology of the spectrum of complex tensors see Vrana and Zuiddam~\cite[Theorem~1.1]{vrana2026connected}.
+Anand~\cite[Theorems~1.1--1.3]{anand2026fivecycle} uses a cyclic five-point inequality and a copositive constraint to obtain $\widetilde{\mathrm{R}}_{\field}(\mathsf{GT}_n(C_5))=n^{49/12}$. Wang, Cao, Li and Gao~\cite[Theorem~8]{wang2026threeblock} identify the rank exponent with a three-block bound for weighted graphs on at most five active vertices.
 
-Our problem and geometric inequalities differ structurally from this single-tensor rank literature.
-Here the supply graph and the demand graph are specified separately: rather than evaluating the asymptotic rank (against global GHZ states), auxiliary-leg elimination, or vertex-budgeted capacity of a \emph{single} weighted graph tensor, we optimize \emph{heterogeneous edge-dimension rate vectors} $x \in \RR_{\ge 0}^{\Edges}$ converting a fixed supply network $\Net = (\Sites, \Edges, p)$ into an independent target tensor (on $\Ktt$, six cross supply edges converting into four intra-part demands $K_2 \sqcup K_3$).
+Our optimization fixes two graphs. The six cross edges of $\Ktt$ supply independent resources, and the four edges of $K_2\sqcup K_3$ specify the target. We minimize the price of the six supply rates subject to conversion of one resource into that target. A rank formula measures the cost of producing a tensor from a global diagonal.
 Correspondingly, our five-point $\CATZero$ inequality $3T \le \sqrt{10}\,W$ (\Cref{thm:cat0-five-point}) compares the four within-part distances against the six cross distances of a $2+3$ bipartition---yielding the sharp irrational ratio $\sqrt{10}/3$ and exact conversion cost $2\sqrt{10}$ directly from three-page Euclidean books without copositive constraints---and its extremizer also guides the integer-lift lower bound (\Cref{thm:k23-real-divisible}).
 
 \paragraph{Contemporary Euclidean and Arithmetic Tensor Geometry and Upstream Layering.}
-Our proofs and Lean~4 formalization build directly on the pinned library accompanying two contemporary preprints on Euclidean and arithmetic tensor geometry~\cite{openai2026euclidean,openai2026arithmetic}, and we keep the boundary between imported upstream engines and our new derivations strictly explicit (see \Cref{tab:upstream-map} for a declaration-level map).
+The \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58}{Euclidean prices theorem} in~\cite[\S1, \emph{Euclidean prices}]{openai2026euclidean} assigns Euclidean distance to binary wires over each field. The curvature theorem in the same work (source \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex#L170-L179}{\texttt{curvature.tex}, lines 170--179}) places spectral metrics in complete geodesic $\CATZero$ extensions. The separate book construction used here is in the accompanying Lean library at commit \texttt{d8a83e95f278} (\cref{prop:book-placement,tab:upstream-map}).
+For the arithmetic inputs, see the \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L234-L278}{planar two-error theorem} in~\cite[\S1, source \texttt{main.tex}, lines 234--278]{openai2026arithmetic}, the \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L457-L473}{flattening inequality} there (\S2, lines 457--473), and the \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L561-L581}{three-site ordinary-sum example} (\S2, lines 561--581). The exact planar obstruction we use is restated in \cref{thm:upstream-robust}.
 Specifically, we import---without re-proving from scratch---the \leanref{SiteTensor.Raw} representation and flattening rank primitives, strict spectral comparison, finite LP strong-duality existence, the \leanref{WireCATZero} complete $\CATZero$ realization theorem, the existence of spectral prices on the Euclidean plane and three-page book over every field, the planar robust-price obstruction \leanref{RobustPrice.obstruction}, the finite-comparison spectral selector \leanref{select\_spectral\_price\_of\_finite\_comparison}, the balanced-word permutation stretch primitives, and the doubled-grid outer-normal comparison \leanref{DoubledGridPrices}.
-In \Cref{sec:framework}, we formalize and extend to general networks the two-error flattening bounds of~\cite{openai2026arithmetic,feng2026arithmetic} (cf.~\cite{zhou2026asymptotic}, Lemma~2.26 for shared-index cut ranks,~\cite{feng2026arithmetic}, \S4.2--4.3 and Lemma~14.3b for the $2 \times 2$ dyadic example, the $1+\varepsilon$ real refinement, and fixed-modulus amplification, and~\cite{nilsson2026rank} for unrestricted divisible minor bounds at the single-cut matrix level).
+In \cref{sec:framework} we derive network cost rates from the flattening bounds. For the dyadic example and the real refinement see Feng~\cite[\S\S4.2--4.3]{feng2026arithmetic}. For an integral optimum and a denominator bound for a single matrix, see Nilsson~\cite[\S1, \emph{Integral optimum} and \emph{Denominator bound}]{nilsson2026rank}.
 
 \paragraph{Summary of Contributions and Scope.}
 Within this context, the main new derivations established in this paper are:

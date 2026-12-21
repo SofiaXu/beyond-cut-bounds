@@ -32,8 +32,8 @@ The network, its four intra-part demands, and the extremal three-page book geome
   \label{fig:k23-geometry}
 \end{figure}
 
-In combinatorial optimization and metric geometry, this $(\Ktt, F_{\Ktt})$ instance is the canonical minimal example separating the cut cone $\CUT_5$ from the metric cone $\MET_5$ (and hence the cut condition from fractional multicommodity flow), arising as an extreme ray of $\MET_5 \setminus \CUT_5$~\cite{avis1980extreme,okamura1981multicommodity,seymour1981matroids}; see also Deza--Laurent~\cite{deza1997geometry}.
-We record its exact cut LP and routing costs in our tensor-network formalism.
+The supply and demand graphs form the $3$-spindle of Chakrabarti, Fleischer and Weibel~\cite[pp.~3, 11, Theorems~1.1 and~4.1 and the unit example following the latter]{chakrabarti2012cut}. Their obstruction concerns routing with fixed capacities. Here each unit price charges one unit of capacity, and we minimize total cost.
+We compute both minima directly from the demand cuts and the lengths of the four paths.
 
 \begin{lemma}[Cut LP and Routing Bounds on Unit \Ktt{}]\label{lem:k23-cut-routing}
   On the unit network $\Ktt$ with binary demand family $F_{\Ktt}$:
@@ -259,7 +259,7 @@ The same adaptive subdivision argument proves both the sharp $1$-homogeneous fiv
 \end{proof}
 
 Two clarifications apply to \cref{thm:cat0-quantitative,cor:near-extremizer}.
-First, \cref{cor:near-extremizer} is a \emph{metric-configuration symmetry} result for five-point $\CATZero$ configurations---controlling how close $u, v, w$ must lie to the bisector $\{d(a, \cdot) = d(b, \cdot)\}$ when $\sqrt{10}\,W - 3T$ is small---and is not a Frobenius approximation stability bound or numerical condition-number estimate.
+First, \cref{cor:near-extremizer} bounds the \emph{distance imbalance} $|d(a,x)-d(b,x)|$ for each $x\in B$. For the bisector $H=\{y:d(a,y)=d(b,y)\}$, the triangle inequality gives $|d(a,x)-d(b,x)|\le 2\inf_{y\in H}d(x,y)$. This direction supplies no upper bound on distance to $H$. The corollary concerns the metric configuration only.
 Second, the leading constant $\sqrt{10} - 3 \approx 0.1623$ is exact for the subdivision inequality~\eqref{eq:raw-slack}.
 As a non-formalized analytic remark, the globally sharpest constant $c^*$ in $c\,\Delta_{\max}^2 \le D(\sqrt{10}\,W - 3T)$ across all $\CATZero$ segment spaces satisfies $\sqrt{10} - 3 \le c^* \le 3(\sqrt{10} - 3) \approx 0.4868$ (the upper bound is attained on $\RR$ by $a = u = 0$, $b = w = 1$, $v \in [0, 1]$).
 Near the extremal three-page book configuration of \cref{prop:book-placement}, moving $a$ or $b$ off the spine onto a page at height $\delta r_a, \delta r_b > 0$ incurs a strictly positive first-order slack $+6\delta r_a + 6\delta r_b + O(2)$ in $D(\sqrt{10}\,W - 3T)$ (driving the ratio to $+\infty$, since $\Delta_{\max}^2 = O((\delta r_a + \delta r_b)^2)$), so keeping $a, b$ on the spine drops no low-ratio directions; fixing the spine endpoints $a = (0,0,-1)$ and $b = (0,0,+1)$ then removes both spine-translation and global-scaling invariances ($D = 2$).
@@ -445,7 +445,7 @@ To place \cref{thm:cat0-five-point,thm:q-f-incomparable} accurately within metri
   Furthermore, $\mathrm{cosq} \le 1$ itself still does \emph{not} imply $F$ on finite five-point spaces: exact integer arithmetic (verified outside Lean in \leanref{scripts/verify\_counterexamples.py}, third row of \cref{tab:q-f-counts}) shows that the five-point integer metric $d_{ab}=2000$, $d_{au}=d_{bv}=2962$, $d_{bu}=d_{av}=3362$, $d_{aw}=d_{bw}=3162$, $d_{uv}=6012$, $d_{uw}=d_{vw}=6002$ obeys all metric axioms, $Q$, and $\mathrm{cosq} \le 1$ on all $625$ four-tuples ($\max \mathrm{cosq} = 1$), yet violates~\eqref{eq:cat0-five-point} on $12$ five-tuples ($T = 20016$, $W = 18972$, $T/W = 556/527$).
   \item \emph{Full two-parameter four-point $\boxtimes$-inequalities:} By contrast, the complete two-parameter Gromov--Sturm $\boxtimes$-inequalities~\cite{gromov2004cat,sturm2003probability}---which are algebraically equivalent on four points to the $(2+2)$-comparison of Lebedeva and Petrunin~\cite{lebedeva2021fivepoint}---do imply~\eqref{eq:cat0-five-point} on every five-point metric space.
   This follows both directly (our subdivision proof of \cref{thm:cat0-five-point} uses only the $(2+2)$-comparison on the three four-point subsets sharing $\{a,b\}$ at parameters $s_\pm = (1\pm t)/2$) and via the cited five-point $\CATZero$ embeddability theorems of Toyoda~\cite{toyoda2020intrinsic} and Lebedeva--Petrunin~\cite{lebedeva2021fivepoint} (which characterize five-point isometric $\CATZero$ embeddability by all four-point $\boxtimes$-inequalities).
-  \item \emph{Six-point threshold:} At six points, four-point $\boxtimes$-inequalities, five-point subset conditions, and even the full family of Andoni--Naor--Neiman quadratic metric inequalities~\cite{andoni2018snowflake} no longer characterize $\CATZero$ embeddability~\cite{toyoda2024andoni,toyoda2025six} (see also~\cite{eskenazis2019nonpositive} for coarse nonpositive-curvature obstructions).
+  \item \emph{Six points.} Toyoda~\cite[Theorem~1.5]{toyoda2024andoni} gives a six-point obstruction satisfying the family of inequalities of Andoni, Naor and Neiman~\cite{andoni2018snowflake} specified in that theorem. For a six-point inequality detecting such a failure see~\cite[Theorem~1.3 and Corollary~1.5]{toyoda2025six}.
 \end{enumerate}
 Within this landscape, \cref{thm:cat0-five-point,thm:cat0-quantitative} provide an explicit closed-form \emph{linear} ($1$-homogeneous) five-point inequality directly suited to certifying a uniform primal rate vector across $\Spec(\Sites, \field)$, proved directly in Lean from~\eqref{eq:cat0-segment} together with quantitative symmetry control and extremal rigidity.
 
@@ -810,6 +810,10 @@ As a concrete asymmetric instance in the mixed-cut-dominated regime $\lambda \in
 
 Above $\lambda_1 \coloneqq 3/\sqrt{8} \approx 1.0607$, the imbalance prefactor $\sqrt{9 + \lambda^2} - 3\lambda$ of the symmetric two-point $(\pm t)$ proof turns negative.
 However, $\lambda_1$ is only the proof threshold of the symmetric subdivision ansatz; the true cut-versus-book crossover occurs strictly higher, at $\lambda_2 \coloneqq 5/4 = 1.25$, where the mixed-cut line $4 + 2\lambda$ crosses the book curve $2\sqrt{9 + \lambda^2}$.
+
+\paragraph{Zero weights.}
+When $m=1$ we have $\beta=0$ and leave $\lambda$ undefined. Part~(ii) gives $\CutLP=\RouteCost=2\alpha$, so the cut and routing bounds force $\Cinf=\Csp=2\alpha$ for all $k$. Only $k=1$ then satisfies the hypothesis of part~(iii).
+When $k=1$ and $m>1$, the same argument gives $6\beta$. These conclusions include the all-trivial instance with cost zero and require no division by a weight.
 
 \begin{proposition}[Breakdown Above the Cut-versus-Book Crossover $\lambda = 5/4$; \leanref{K23/WeightedAsym.lean}]\label{prop:k23-weighted-breakdown}
   \leavevmode

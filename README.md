@@ -4,7 +4,7 @@
 
 [Yaqi Xu](https://orcid.org/0009-0005-9691-5815) · Jinan Institute of Supercomputing Technology
 
-[Read the paper](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Theorem index](artifact-map.md) · [Reproduction guide](README-ARTIFACT.md)
+[Read the paper](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Theorem index](artifact-map.md) · [Verification records](evidence/README.md) · [Reproduction guide](README-ARTIFACT.md)
 
 For pairwise demands on at most four sites, routing along shortest paths attains the cut bound in one shot. Five sites suffice to separate the costs. On the unit complete bipartite network $K_{2,3}$, place one binary demand on each of the four pairs within the two parts. Over every field, the asymptotic conversion cost lies strictly between the cut bound and the routing cost.
 
@@ -16,6 +16,10 @@ For pairwise demands on at most four sites, routing along shortest paths attains
 | Routing cost | $8$ | [K23.routingCost](NetworkArithmeticTensorGeometry/K23/Basic.lean#L129) |
 
 The [finite-block lower bound](NetworkArithmeticTensorGeometry/K23/RealDivisible.lean#L37) also holds for arbitrary real local linear maps when every coordinate error is an even integer. Whether the same asymptotic cost persists under fixed relative Frobenius error remains open.
+
+## Revision 2
+
+Theorem 2.16(iv)(c) now states the error assumption in the simultaneous-error case. A one-edge example explains why the denominator condition alone fails. The introduction derives the four-edge loss for ordinary sums, separates curvature from book realization, and links the six claims to their Lean types. The proof library and dependencies are unchanged from [v1](https://certxiv.org/abs/certxiv:2612.00137v1).
 
 ## Check the proofs
 
@@ -45,7 +49,7 @@ Run `cd paper && latexmk -pdf main.tex` with a TeX installation that includes Bi
 
 ## Use of AI tools
 
-Yaqi Xu and OpenAI Codex jointly developed the code. Gemini 4 Neon wrote the manuscript. The author also used AI tools for mathematical exploration, proof development and Lean 4 formalization. Yaqi Xu takes responsibility for the work.
+Yaqi Xu and OpenAI Codex jointly developed the code. Gemini 4 Neon wrote the original manuscript. OpenAI Codex revised the text in response to the certXiv AI review and prepared the verification records for this revision. The author also used AI tools for mathematical exploration, proof development and Lean 4 formalization. Yaqi Xu takes responsibility for the work.
 
 ## Licenses
 

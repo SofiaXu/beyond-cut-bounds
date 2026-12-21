@@ -110,10 +110,24 @@ The counterexample identifiers follow Section~7 of \href{\NATGRepoURL/blob/\NATG
 
 \section{Reproducibility and Lean 4 Artifact Guide}\label{app:reproducibility}
 
-The main theorems and counterexamples in this article are backed by a Lean~4~\cite{demoura2021lean4,mathlib2020lean} verification repository that is \emph{version-pinned with a preparation script}, using a fixed toolchain, pinned upstream commits, SHA-256 source manifests, and an automated transitive axiom audit.
+The main theorems and the eight counterexamples in \cref{tab:counterexamples} are backed by a Lean~4~\cite{demoura2021lean4,mathlib2020lean} verification repository that is \emph{version-pinned with a preparation script}, using a fixed toolchain, pinned upstream commits, SHA-256 source manifests, and an automated transitive axiom audit.
 The public proof repository is \href{\NATGRepoURL}{\texttt{\NATGRepoURL}}.
-This article uses commit \href{\NATGRepoURL/tree/\NATGSnapshotSHA}{\texttt{\NATGSnapshotSHA}}.
+The proof library and its dependencies are fixed at commit \href{\NATGRepoURL/tree/\NATGSnapshotSHA}{\texttt{\NATGSnapshotSHA}}.
 The \href{\NATGRepoURL/blob/\NATGSnapshotSHA/artifact-map.md}{\texttt{artifact-map.md}} file at that commit links the results to their Lean declarations and source lines.
+
+\paragraph{Version history and verification scope.}
+The repository commit replayed for version~1 was \href{\NATGRepoURL/commit/518a4a539db02d33193ee831f18039868aa4c533}{\texttt{518a4a539db02d33193ee831f18039868aa4c533}}.
+Relative to the proof snapshot it added \texttt{README.md} and 19 files in \texttt{paper/}. The proof sources, manifests, dependency patches and verification scripts are identical.
+This revision keeps those files fixed. It adds a separate \href{\NATGRepoURL/tree/\NATGEvidenceSHA/evidence}{directory of verification records} at \texttt{\NATGEvidenceSHA}.
+
+The \href{https://certxiv.org/api/v1/jobs/job-a85f85781751}{certXiv container replay for version~1} earned \texttt{TCB-2} for the two Python checks. The \href{https://certxiv.org/api/v1/jobs/job-e7d35811e1d0}{request for \texttt{TCB-0}} was pending when we prepared this revision.
+The journal listed all six claim mappings as text matches without individual kernel verification. The following records come from local runs.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item The \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/leanchecker.txt}{Lean replay log} lists the 99 local modules of the proof snapshot, including the root and the audit. The separate \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/audit.txt}{axiom report} covers the imported declarations in \cref{tab:audit-counts}.
+  \item Running \leanref{lake env lean evidence/Claims.lean} after the build prints the \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/claims.txt}{declarations and hypotheses}. Lines 1--31 record the six claims. Lines 32--59 give the two error regimes, and lines 60--105 cover the geometry. Lines 106--179 give the lift and selection hypotheses. Lines 180--331 give the grid constraints, the common-filter construction and both cost bounds. The queries add no declarations to the proof library.
+  \item The \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/counterexamples.txt}{exact enumeration} records $0$ and $16$ violations of $Q$ among $625$ ordered quadruples for \texttt{CE8} and \texttt{CE19}, respectively, and $12$ and $0$ violations of $F$ among $3125$ ordered quintuples. The \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/small-cases.txt}{small-instance run} reports $5020$ rank checks.
+\end{itemize}
+Comparing the mathematical statements to their formal types is a separate reading task. In particular, the type of \leanref{K23.strict\_gap} states the strict inequalities. Its proof uses \leanref{hilbert\_maximum}, \leanref{cutBound}, \leanref{asymptotic\_price} and \leanref{routingCost} for the four values.
 
 \subsection{Evidence Boundary, Pinned Dependencies, and Audit Totals}
 

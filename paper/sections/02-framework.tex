@@ -520,14 +520,20 @@ Let $F$ be a shared-index family on $\Sites$, let $S \subseteq \Sites$ be any cu
   \item \emph{Asymptotic relative rank and LP cost rates (\leanref{Modes}, \leanref{Network}, \leanref{Refinement}):} Consider an approximation sequence $(Z_n, A_n, E_n,\allowbreak b_n, q_n, \varepsilon_n)$ for $Y_{F^{(n)}}$; for the network cost bounds below, let $\Net$ be a connected network with $Z_n \Restricts \Supply(D_n)$ eventually for $D_n \in \NN_{>0}^{\Edges}$.
   \begin{enumerate}[label=(\alph*)]
     \item For a real stable two-error approximation with $b_n / q_n \to \beta \ge 0$, every cut $S$ satisfies $\liminf_{n \to \infty} \rank((Z_n)_S) / r_F(S)^n \ge 1/(1+\beta)$ (\leanref{SharedFamily.StableApprox.relative\_of\_ratio}).
-    \item If $\frac{1}{n}\ell(1 + b_n/q_n) \to \alpha \ge 0$ and either $(Z_n, A_n, E_n, b_n, q_n, \varepsilon_n)$ is a real stable two-error approximation or it satisfies~\textnormal{(iv)} of \cref{def:arith-models} eventually over $\RR$ with a \emph{fixed} uniform error $\varepsilon_n \equiv \varepsilon \in [0, 1)$ and $q_n \ge 1$ eventually, then for every $\delta > 0$ and all sufficiently large $n$,
+    \item If $\frac{1}{n}\ell(1 + b_n/q_n) \to \alpha \ge 0$ and either $(Z_n, A_n, E_n, b_n, q_n, \varepsilon_n)$ is a real stable two-error approximation or it satisfies~\textnormal{(iv)} of \cref{def:arith-models} eventually over $\RR$ with $q_n\ge 1$ and $0\le\varepsilon_n\le\varepsilon_*<1$ eventually for a \emph{fixed} $\varepsilon_*$, then for every $\delta > 0$ and all sufficiently large $n$,
     \[
       \frac{\ell\bigl(\rank((Z_n)_S)\bigr)}{n} \ge h_F(S) - \alpha - \delta \quad (\forall S \subseteq \Sites),
       \qquad\text{and}\qquad
       \frac{\Price(D_n)}{n} \ge \CutLP(h_F - \alpha) - \delta
     \]
     (\leanref{Network.\allowbreak stable\_\allowbreak cost\_\allowbreak rate\_\allowbreak of\_\allowbreak loss\_\allowbreak rate}, \leanref{Network.\allowbreak bounded\_\allowbreak error\_\allowbreak cost\_\allowbreak rate}).
-    \item In particular, under $\frac{1}{n}\ell(1 + b_n/q_n) \to 0$ over $\RR$, or in the pure-divisibility regime ($q_n \ge 1$ eventually) or pure-norm regime (fixed $0 \le \varepsilon < 1$) over $\field \in \{\RR, \CC\}$, for every $\delta > 0$ and all sufficiently large $n$,
+    \item Assume one of the following three regimes.
+    \begin{itemize}[leftmargin=*,nosep]
+      \item \emph{Simultaneous errors over $\RR$.} Assume all the hypotheses of~(b) with $\alpha=0$. Thus $\ell(1+b_n/q_n)=o(n)$ and either we have a stable two-error approximation ($\varepsilon_n\to 0$) or the two-error decomposition of \cref{def:arith-models}(iv) holds eventually with $q_n\ge1$ and $0\le\varepsilon_n\le\varepsilon_*<1$ for a fixed $\varepsilon_*$.
+      \item \emph{Pure divisibility over $\RR$ or $\CC$.} Assume \cref{def:arith-models}(ii) eventually, with $q_n\ge1$.
+      \item \emph{Pure norm error over $\RR$ or $\CC$.} Assume \cref{def:arith-models}(iii) eventually, with a fixed relative error bound $0\le\varepsilon<1$.
+    \end{itemize}
+    In each regime, for every $\delta>0$ and all sufficiently large $n$,
     \[
       \frac{\Price(D_n)}{n} \ge \CutLP(h_F) - \delta
     \]
@@ -576,9 +582,24 @@ In the pure-divisibility regime ($E = 0$), $Z' = I_r - A'$ is automatically inte
 \emph{Step~4: Passing to asymptotic LP rates (\leanref{Limit}, \leanref{Network.cost\_rate\_of\_cuts}).}
 Replacing $F$ by $F^{(n)}$ substitutes $r^n$ for $r$.
 For~\eqref{eq:t8-atg}, $\varepsilon_n \to 0$ and $q_n \ge 1$ ensure $(1-\varepsilon_n^2)(1 - \ell(t(\varepsilon_n))/q_n) \to 1$, giving~(iv)(a) directly and yielding $\ell(\rank((Z_n)_S))/n \ge h_F(S) - \alpha - \delta$ eventually; for fixed $\varepsilon \in [0, 1)$,~\eqref{eq:t8-refined} supplies a positive constant $(1-\varepsilon^2)(1-\ell(1+\varepsilon))$ whose logarithm divided by $n$ vanishes.
+For the uniform bound in (b), the same arrays satisfy the norm inequality with the constant tolerance $\varepsilon_*$ from some index onward. This is exactly the fixed-tolerance input to \leanref{Network.bounded\_error\_cost\_rate}.
+In (c) the first case sets $\alpha=0$ in (b). In the two pure cases part~(iii) supplies the constant factors $1$ and $1-\varepsilon^2$ respectively.
 To pass to the cut LP without assuming convergence of edge rates, let $y^*$ be a dual-optimal solution for $\CutLP(h_F - \alpha)$ (\cref{thm:cut-lp-duality}) and set $\eta := \delta / (1 + \sum_{S \in \mathcal{C}(\Sites)} y^*_S) > 0$.
 Because $\mathcal{C}(\Sites)$ is finite, all proper cuts simultaneously satisfy $\sum_{e \in \CutBdry S} \ell(D_{n,e})/n \ge h_F(S) - \alpha - \eta$ for all sufficiently large $n$; testing against $y^*$ via weak duality yields $\Price(D_n)/n \ge \CutLP(h_F - \alpha) - \eta \sum_S y^*_S \ge \CutLP(h_F - \alpha) - \delta$.
 \end{proof}
+
+\paragraph{Why the denominator condition alone fails.}
+The wording of part~(iv)(c) in the first version left the error hypothesis implicit.
+Consider the stronger reading in which $\ell(1+b_n/q_n)=o(n)$ and the pointwise bound $\varepsilon_n<1$ alone suffice in the real simultaneous-error model.
+Take one unit-price edge and one binary demand between its endpoints. In the standard bases the $n$-copy target is $I_{2^n}$.
+For $n\ge1$ put $b_n=0$, $q_n=1$, $A_n=0$, $Z_n=e_1e_1^{\mathsf T}$ and $E_n=I_{2^n}-Z_n$. Then
+\[
+ \frac{\FrobNorm{E_n}}{\FrobNorm{I_{2^n}}}=\sqrt{1-2^{-n}}\longrightarrow 1,
+ \qquad \ell(1+b_n/q_n)=0.
+\]
+Both local maps can send the sole basis vector of a dimension-one resource to $e_1$.
+Thus $\Price(D_n)/n=0$ although $\CutLP(h_F)=1$, contradicting that reading for any $0<\delta<1$.
+This calculation is a direct coordinate argument. The two Lean rate theorems above retain their respective error hypotheses.
 
 \begin{corollary}[Arithmetic--Spectral--Routing Sandwich and Tree Equality, \leanref{Network.arithmetic\_bounds}, \leanref{arithmetic\_tree}]
 \label{cor:arith-sandwich}
@@ -633,7 +654,7 @@ Part~(ii) takes the Kronecker product $I_m \otimes Z^{(t,q)}$, which multiplies 
 In~(iii), factoring out the rank-$1$ matrix on the first $uv$ label shows that $Z_n$ is restriction-equivalent to the $(4n-1)$-label family obtained by deleting that $uv$ label; this immediately yields $Z_n \Restricts Y_n$, $\rank((Z_n)_{\{u\}}) = 4^n/2$, and the spectral price identity, while flipping the first $uv$ bit at site $u$ embeds the error entries into the support of $Y_n$ and gives $\FrobNorm{E_n} \le 2^{-q}\FrobNorm{Y_n}$.
 \end{proof}
 
-\Cref{prop:arith-sharpness}(iii) clarifies an important subtlety: while the subexponential condition $\frac{1}{n}\ell(1 + b_n/q_n) \to 0$ always preserves logarithmic cut rates (\cref{thm:two-error-flattening}(iv)(c)), it does not prevent relative cut rank from dropping to $1/2$ at every positive block length; moreover, in this specific construction the per-copy spectral price still approaches the full exact value (losing only one $uv$ label, $O(1)/n \to 0$), so \textnormal{CE9} does not refute \cref{conj:k23-norm-arith}(b).
+In \cref{prop:arith-sharpness}(iii) the errors tend to zero and $\ell(1+b_n/q_n)=o(n)$. Hence \cref{thm:two-error-flattening}(iv)(b)--(c) preserves the logarithmic cut rates, even though the relative cut rank drops to $1/2$ at every positive block length. In \textnormal{CE9} the loss of one $uv$ label costs only $O(1)/n$ per copy, consistent with \cref{conj:k23-norm-arith}(b).
 
 \begin{remark}[Levels of Sharpness in Two-Error Arithmetic Stability]
 \label{rem:sharpness-levels}
@@ -649,7 +670,7 @@ To avoid conflating distinct notions of tightness in \cref{thm:two-error-flatten
 
 \begin{remark}[Attribution and Scope for \cref{sec:framework}]
 \label{rem:framework-attribution}
-The asymptotic spectrum of tensors originates with Strassen~\cite{strassen1988asymptotic,strassen1991degeneration} (see also \cite{zuiddam2018algebraic,vrana2021probabilistic,christandl2023universal,wigderson2026asymptotic}).
+The asymptotic spectrum of tensors originates with Strassen~\cite{strassen1988asymptotic,strassen1991degeneration} (see also \cite{zuiddam2018algebraic,christandl2023universal,wigderson2026asymptotic}).
 The site-tensor restriction semiring, the two-error flattening inequality~\eqref{eq:t8-atg}, the three-site ordinary-sum obstruction \textnormal{CE6}, and the $\CATZero$ completion of wire spectral points are due to \cite{openai2026euclidean,openai2026arithmetic}, whose Lean~4 library supplies \leanref{SiteTensor}, \leanref{strictSpectralComparison}, \leanref{WireCATZero}, and \leanref{PrimalDual.Finite}.
 The shared-index cut-rank formula appears in \cite{openai2026arithmetic} and Zhou~\cite[Lemma~2.26]{zhou2026asymptotic}; the $2 \times 2$ dyadic example and the $1 + \varepsilon$ refinement~\eqref{eq:t8-refined} are due to Feng~\cite[\S4.2--4.3]{feng2026arithmetic}; and minor divisibility under unrestricted divisible errors relates to Nilsson~\cite{nilsson2026rank}.
 Within this framework, \cref{sec:framework} develops the heterogeneous-network formulation (allowing parallel links, zero prices, and negative cut demands), the Steiner diversity and tree-exactness theorems (\cref{prop:metric-steiner,thm:tree-exact}), single-resource packing amplification establishing $\Cinf = \Csp$ over arbitrary fields (\cref{thm:asymptotic-eq-spectral}), exact finite dual spectral certificates of support at most $|\Edges|$ and semi-infinite strong duality (\cref{thm:finite-certificate}), the explicit \leanref{WireBridge} transport (\cref{prop:cat0-realization}), the single-shot triangle integrality gap \textnormal{CE1} (\cref{rem:triangle-gap}), and the asymptotic arithmetic-cost framework including uniform fixed-error LP bounds, ordinary-sum rates, the sandwich \cref{cor:arith-sandwich}, and the block-sharpness and $\Ktt$ rank-halving constructions (\cref{prop:arith-sharpness}).

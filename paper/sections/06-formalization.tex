@@ -1,6 +1,6 @@
 \section{Lean 4 Formalization and Verification Audit}\label{sec:formalization}
 
-The main theorems and counterexamples in this article are formalized in Lean~4~\cite{demoura2021lean4} on top of Mathlib~\cite{mathlib2020lean}.
+The main theorems and the eight counterexamples in \cref{tab:counterexamples} are formalized in Lean~4~\cite{demoura2021lean4} on top of Mathlib~\cite{mathlib2020lean}.
 To keep the verification boundary unambiguous, \Cref{tab:q-f-counts} explicitly distinguishes kernel-checked statements from external exact-rational enumerations, and the local second-order perturbation calculation in \Cref{sec:five-point} (along with the illustrative examples in \Cref{sec:framework,sec:open-problems}) is marked as an unformalized analytic remark.
 Within the formalized scope, machine verification played a direct mathematical role in checking edge-case quantifiers and boundary conditions---including opposite restriction conventions across upstream interfaces, single-site networks and zero edge prices in \Cref{thm:finite-certificate,thm:four-point}, degenerate $D = 0$ pseudometric cases in five-point stability and rigidity, the strict $m > 1$ condition for asymmetric $\Ktt$ breakdown (\Cref{prop:k23-weighted-breakdown}), non-integral real summands and automatic nonemptiness at $n = 0$ in \Cref{thm:k23-ordsum-divisible}, and exact parameter ranges ($n \ge 0$ versus $n \ge 1$, $q \ge 1$, $k \ge 1$).
 
@@ -48,7 +48,8 @@ Any dependency outside the classical whitelist
   \{\leanref{propext},\; \leanref{Classical.choice},\; \leanref{Quot.sound}\}
 \]
 (in particular \leanref{sorryAx}, custom axioms, or \leanref{native\_decide}) triggers a build failure.
-\Cref{tab:audit-counts} summarizes the verified transitive counts across the four audited non-Mathlib packages, explicitly distinguishing the audited local modules imported by \leanref{Audit.lean}, \leanref{Audit.lean} itself, the root entry module \leanref{NetworkArithmeticTensorGeometry.lean}, and unenumerated Mathlib4.
+The check rejects an empty prefix and any disallowed axiom. The totals are observations from the \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/audit.txt}{recorded run}, so a change in the number of imports alone need not trigger a failure.
+\Cref{tab:audit-counts} summarizes the observed transitive counts across the four audited non-Mathlib packages, explicitly distinguishing the audited local modules imported by \leanref{Audit.lean}, \leanref{Audit.lean} itself, the root entry module \leanref{NetworkArithmeticTensorGeometry.lean}, and unenumerated Mathlib4.
 
 \begin{table}[tbp]
 \centering
