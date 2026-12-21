@@ -1,0 +1,331 @@
+NATG.Network.asymptoticCost_eq_spectralCost {V E K : Type} [Fintype V] [Nonempty V] [Fintype E] [DecidableEq V]
+  [Field K] (N : NATG.Network V E) (X : OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw V K) (hx : X.coeff ≠ 0) :
+  N.asymptoticCost X = N.spectralCost X
+'NATG.Network.asymptoticCost_eq_spectralCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.Network.singleShot_exact_of_card_le_four {V E J : Type} [Fintype V] [Fintype E] [Fintype J] [DecidableEq V]
+  (N : NATG.Network V E) (F : NATG.SharedFamily V J) (K : Type) [Field K] (hV : Fintype.card V ≤ 4)
+  (hF : ∀ (j : J), (F.support j).card ≤ 2) : IsLeast (N.achievable F K) (N.routingCost F)
+'NATG.Network.singleShot_exact_of_card_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.asymptotic_price (K : Type) [Field K] : NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) = 2 * √10
+'NATG.K23.asymptotic_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.strict_gap (K : Type) [Field K] :
+  (sSup NATG.K23.hilbertScores < NATG.K23.net.cutBound fun c => NATG.K23.target.demand ↑c) ∧
+    (NATG.K23.net.cutBound fun c => NATG.K23.target.demand ↑c) <
+        NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) ∧
+      NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) < NATG.K23.net.routingCost NATG.K23.target
+'NATG.K23.strict_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.real_divisible_lower {n q : ℕ} {D : NATG.K23.Edge → ℕ} {hd : ∀ (e : NATG.K23.Edge), 0 < D e}
+  {Z A : (NATG.K23.target.copies n).ArrayAt}
+  (hr : NATG.Restricts ((NATG.K23.target.copies n).arrayTensor Z) (NATG.K23.net.resource ℝ D hd)) (hq : 1 ≤ q)
+  (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = Z + A)
+  (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) :
+  2 * √10 * ↑n ≤ NATG.K23.net.cost D
+'NATG.K23.real_divisible_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.real_divisible_sum_lower.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ} {D : ι → NATG.K23.Edge → ℕ}
+  {hd : ∀ (i : ι) (e : NATG.K23.Edge), 0 < D i e} {Z : ι → (NATG.K23.target.copies n).ArrayAt}
+  {A : (NATG.K23.target.copies n).ArrayAt}
+  (hr : ∀ (i : ι), NATG.Restricts ((NATG.K23.target.copies n).arrayTensor (Z i)) (NATG.K23.net.resource ℝ (D i) ⋯))
+  (hq : 1 ≤ q) (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A)
+  (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) :
+  ∃ i, 2 * √10 * ↑n - 4 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
+'NATG.K23.real_divisible_sum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure NATG.SharedFamily.StableApprox {V J : Type} [Fintype V] [Fintype J] (F : NATG.SharedFamily V J)
+  (Z A E : F.Sequence) (b q : ℕ → ℕ) (ε : ℕ → ℝ) : Prop
+number of parameters: 11
+fields:
+  NATG.SharedFamily.StableApprox.precision : ∀ (n : ℕ), 1 ≤ q n
+  NATG.SharedFamily.StableApprox.range : ∀ (n : ℕ), 0 ≤ ε n ∧ ε n < 1
+  NATG.SharedFamily.StableApprox.small : Filter.Tendsto ε Filter.atTop (nhds 0)
+  NATG.SharedFamily.StableApprox.approximation : ∀ᶠ (n : ℕ) in Filter.atTop,
+      (F.copies n).Approx (Z n) (A n) (E n) (b n) (q n) (ε n)
+constructor:
+  NATG.SharedFamily.StableApprox.mk {V J : Type} [Fintype V] [Fintype J] {F : NATG.SharedFamily V J}
+    {Z A E : F.Sequence} {b q : ℕ → ℕ} {ε : ℕ → ℝ} (precision : ∀ (n : ℕ), 1 ≤ q n)
+    (range : ∀ (n : ℕ), 0 ≤ ε n ∧ ε n < 1) (small : Filter.Tendsto ε Filter.atTop (nhds 0))
+    (approximation : ∀ᶠ (n : ℕ) in Filter.atTop, (F.copies n).Approx (Z n) (A n) (E n) (b n) (q n) (ε n)) :
+    F.StableApprox Z A E b q ε
+NATG.Network.stable_cost_rate {V J E : Type} [Fintype V] [Fintype E] [Fintype J] [DecidableEq V] (N : NATG.Network V E)
+  {D : ℕ → E → ℕ} {hp : ∀ (n : ℕ) (e : E), 0 < D n e} {F : NATG.SharedFamily V J} {Z A R : F.Sequence} {b q : ℕ → ℕ}
+  {ε : ℕ → ℝ} (h : F.StableApprox Z A R b q ε)
+  (hb : Filter.Tendsto (fun n => Real.logb 2 (1 + ↑(b n) / ↑(q n)) / ↑n) Filter.atTop (nhds 0))
+  (hr : ∀ᶠ (n : ℕ) in Filter.atTop, NATG.Restricts ((F.copies n).arrayTensor (Z n)) (N.resource ℝ (D n) ⋯)) (δ : ℝ)
+  (hδ : 0 < δ) : ∀ᶠ (n : ℕ) in Filter.atTop, (N.cutBound fun c => F.demand ↑c) - δ ≤ N.cost (D n) / ↑n
+NATG.Network.bounded_error_cost_rate {V J E : Type} [Fintype V] [Fintype J] [Fintype E] [DecidableEq V]
+  (N : NATG.Network V E) {F : NATG.SharedFamily V J} {Z A R : F.Sequence} {b q : ℕ → ℕ} {ε α : ℝ} {D : ℕ → E → ℕ}
+  {hp : ∀ (n : ℕ) (e : E), 0 < D n e} (hε : 0 ≤ ε) (hε' : ε < 1) (hq : ∀ᶠ (n : ℕ) in Filter.atTop, 1 ≤ q n)
+  (h : ∀ᶠ (n : ℕ) in Filter.atTop, (F.copies n).Approx (Z n) (A n) (R n) (b n) (q n) ε)
+  (hb : Filter.Tendsto (fun n => Real.logb 2 (1 + ↑(b n) / ↑(q n)) / ↑n) Filter.atTop (nhds α))
+  (hr : ∀ᶠ (n : ℕ) in Filter.atTop, NATG.Restricts ((F.copies n).arrayTensor (Z n)) (N.resource ℝ (D n) ⋯)) (δ : ℝ)
+  (hδ : 0 < δ) : ∀ᶠ (n : ℕ) in Filter.atTop, (N.cutBound fun c => F.demand ↑c - α) - δ ≤ N.cost (D n) / ↑n
+NATG.SpectralPoint.catZero_realization {V K : Type} [Fintype V] [Nonempty V] [Field K] [DecidableEq V]
+  (φ : NATG.SpectralPoint V K) :
+  ∃ X x,
+    ∃ (_ : CompleteSpace X),
+      ∃ f,
+        (∀ (i j : V), dist (f i) (f j) = φ.diversity 1 {i, j}) ∧
+          OAI.Computability.VPVNP.SpectralGeometry.HasCATZeroSegments X
+OAI.LinearAlgebra.SpectralBooks.matrix_spectral_plane.{u_1} (F : Type u_1) [Field F] :
+  ∃ P,
+    ∀ {I : Type} [inst : Fintype I] (T : OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw I F),
+      ConvexOn ℝ Set.univ (P.price T)
+OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices.catZero.{u, u_1} {K : Type u_1} [Field K] {X : Type u}
+  [MetricSpace X] (P : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K X)
+  (g : OAI.HyperbolicObstruction.IsGeodesic X) : OAI.HyperbolicObstruction.CATZero X
+OAI.LinearAlgebra.SpectralBooks.exists_planarBook_prices_of_plane {K : Type} [Field K]
+  (H : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K (EuclideanSpace ℝ (Option Unit)))
+  (hCN :
+    ∀ (Y : Type) [inst : MetricSpace Y] [CompleteSpace Y]
+      (a : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K Y),
+      OAI.HyperbolicObstruction.IsGeodesic Y → OAI.HyperbolicObstruction.CATZero Y) :
+  Nonempty (OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K (OAI.LinearAlgebra.SpectralBooks.Book ℝ))
+NATG.K23.book_exists (K : Type) [Field K] :
+  Nonempty (OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K (OAI.LinearAlgebra.SpectralBooks.Book ℝ))
+NATG.K23.certificate_of_book {K : Type} [Field K]
+  (P : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K (OAI.LinearAlgebra.SpectralBooks.Book ℝ)) :
+  ∃ φ c,
+    0 ≤ c ∧
+      (∀ (e : NATG.K23.Edge), φ.diversity c {NATG.K23.net.left e, NATG.K23.net.right e} = 1) ∧
+        OAI.LinearAlgebra.SpectralBooks.SiteTensor.rawLogPrice φ c (NATG.K23.target.tensor K) = 2 * √10
+NATG.K23.five_point_extremal_metric_rigidity.{u_1} {X : Type u_1} [PseudoMetricSpace X]
+  (h : OAI.Computability.VPVNP.SpectralGeometry.HasCATZeroSegments X) (pt : NATG.K23.Site → X) :
+  3 *
+        (dist (pt NATG.K23.a) (pt NATG.K23.b) + dist (pt NATG.K23.u) (pt NATG.K23.v) +
+            dist (pt NATG.K23.v) (pt NATG.K23.w) +
+          dist (pt NATG.K23.w) (pt NATG.K23.u)) =
+      √10 *
+        (dist (pt NATG.K23.a) (pt NATG.K23.u) + dist (pt NATG.K23.a) (pt NATG.K23.v) +
+                dist (pt NATG.K23.a) (pt NATG.K23.w) +
+              dist (pt NATG.K23.b) (pt NATG.K23.u) +
+            dist (pt NATG.K23.b) (pt NATG.K23.v) +
+          dist (pt NATG.K23.b) (pt NATG.K23.w)) ↔
+    ∃ c, 0 ≤ c ∧ ∀ (i j : NATG.K23.Site), dist (pt i) (pt j) = c * dist (NATG.K23.place i) (NATG.K23.place j)
+NATG.K23.weighted_asymptotic_price_general (K : Type) [Field K] {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
+  (hlam : 8 * NATG.bits k ^ 2 ≤ 9 * NATG.bits m ^ 2) :
+  NATG.K23.net.asymptoticCost ((NATG.K23.weightedTarget k m hk hm).tensor K) =
+    2 * √(9 * NATG.bits m ^ 2 + NATG.bits k ^ 2)
+NATG.robustPrice : OAI.NumberTheory.Transcendence.Tensor.RobustPrice
+def NATG.Lift : {I : Type} →
+  [inst : Fintype I] →
+    [Nonempty I] →
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass I (ZMod 2) →
+        OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass I ℝ → Prop :=
+fun {I} [Fintype I] [Nonempty I] A B =>
+  ∃ T,
+    A ≤ (OAI.LinearAlgebra.SpectralBooks.SiteTensor.mapScalars (Int.castRingHom (ZMod 2))) T ∧
+      (OAI.LinearAlgebra.SpectralBooks.SiteTensor.mapScalars (Int.castRingHom ℝ)) T ≤ B
+structure NATG.PriceTransfer (I M : Type) [Fintype I] [Nontrivial I] [AddCommMonoid M] : Type 1
+number of parameters: 5
+fields:
+  NATG.PriceTransfer.two : M →+ OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct I (ZMod 2)
+  NATG.PriceTransfer.real : M →+ OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct I ℝ
+  NATG.PriceTransfer.price : M →+ ℝ
+  NATG.PriceTransfer.exactOn : AddSubmonoid M
+  NATG.PriceTransfer.nonneg : ∀ (x : M), 0 ≤ self.price x
+  NATG.PriceTransfer.lift : ∀ (x : M),
+      NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.two x))
+        (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.real x))
+  NATG.PriceTransfer.anchor : M
+  NATG.PriceTransfer.mem : self.anchor ∈ self.exactOn
+  NATG.PriceTransfer.pos : 0 < self.price self.anchor
+  NATG.PriceTransfer.cut : ∃ f, (OAI.LinearAlgebra.SpectralBooks.SiteTensor.logPoint f) (self.real self.anchor) = 0
+  NATG.PriceTransfer.full : M
+  NATG.PriceTransfer.full_two : 2 ≤ OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.two self.full)
+  NATG.PriceTransfer.full_real : 2 ≤ OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.real self.full)
+  NATG.PriceTransfer.loss : ℝ
+  NATG.PriceTransfer.bound : ∀ x ∈ self.exactOn,
+      ∀ (L : ℕ) (y : Fin L → M),
+        0 < L →
+          NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.two x))
+              (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (self.real (y i))) →
+            ∃ i, self.price x ≤ self.price (y i) + self.loss * Real.logb 2 ↑L
+constructor:
+  NATG.PriceTransfer.mk {I M : Type} [Fintype I] [Nontrivial I] [AddCommMonoid M]
+    (two : M →+ OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct I (ZMod 2))
+    (real : M →+ OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct I ℝ) (price : M →+ ℝ)
+    (exactOn : AddSubmonoid M) (nonneg : ∀ (x : M), 0 ≤ price x)
+    (lift :
+      ∀ (x : M),
+        NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (two x))
+          (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (real x)))
+    (anchor : M) (mem : anchor ∈ exactOn) (pos : 0 < price anchor)
+    (cut : ∃ f, (OAI.LinearAlgebra.SpectralBooks.SiteTensor.logPoint f) (real anchor) = 0) (full : M)
+    (full_two : 2 ≤ OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (two full))
+    (full_real : 2 ≤ OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (real full)) (loss : ℝ)
+    (bound :
+      ∀ x ∈ exactOn,
+        ∀ (L : ℕ) (y : Fin L → M),
+          0 < L →
+            NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (two x))
+                (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (real (y i))) →
+              ∃ i, price x ≤ price (y i) + loss * Real.logb 2 ↑L) :
+    NATG.PriceTransfer I M
+NATG.PriceTransfer.protect {I M : Type} [Fintype I] [Nontrivial I] [AddCommMonoid M] (D : NATG.PriceTransfer I M)
+  {t : M} (ht : t ∈ D.exactOn) {T : OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct I ℝ}
+  (hT :
+    NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (D.two t))
+      (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct T)) :
+  ∃ p ∈ D.good, D.price t ≤ p.2 * (OAI.LinearAlgebra.SpectralBooks.SiteTensor.logPoint p.1) T
+NATG.PriceTransfer.pair {I M : Type} [Fintype I] [Nontrivial I] [AddCommMonoid M] (D : NATG.PriceTransfer I M)
+  {A : OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass I (ZMod 2)}
+  {B : OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass I ℝ} (hA : A ≠ 0) (h : NATG.Lift A B) :
+  ∃ g₂ gR,
+    OAI.LinearAlgebra.SpectralBooks.IsSpectralPrice ⋯ g₂ ∧
+      OAI.LinearAlgebra.SpectralBooks.IsSpectralPrice ⋯ gR ∧
+        (∀ (x : M), g₂ (D.two x) ≤ D.price x) ∧
+          (∀ (x : M), gR (D.real x) ≤ D.price x) ∧
+            (∀ x ∈ D.exactOn, g₂ (D.two x) = D.price x) ∧
+              (∀ x ∈ D.exactOn, gR (D.real x) = D.price x) ∧
+                OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g₂ A ≤
+                  OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice gR B
+def NATG.K23.GridBound : ℕ → Prop :=
+fun l =>
+  ∀
+    x ∈
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.BookFactors.targetProducts (ZMod 2)
+        (OAI.LinearAlgebra.SpectralBooks.NoncentralGrid (Option Unit) l)
+        (OAI.LinearAlgebra.SpectralBooks.NoncentralGrid (Option Unit) l)
+        ↥(OAI.LinearAlgebra.SpectralBooks.coordinateCubeCorners (Option Unit) 1),
+    ∀ (L : ℕ)
+      (y :
+        Fin L →
+          OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct
+            (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) ℝ),
+      0 < L →
+        ∀ (A : ℝ) (b : Fin L → ℝ),
+          (∀ (H : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices (ZMod 2) (EuclideanSpace ℝ (Option Unit))),
+              A ≤ (NATG.K23.gridEvaluation H) x) →
+            (∀ (H : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices ℝ (EuclideanSpace ℝ (Option Unit)))
+                (i : Fin L), (NATG.K23.gridEvaluation H) (y i) ≤ b i) →
+              NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct x)
+                  (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.classOfProduct (y i)) →
+                ∃ i, A ≤ b i + 3 * OAI.LinearAlgebra.SpectralBooks.innerCubeWidth (Option Unit) * Real.logb 2 ↑L
+structure NATG.K23.Qualified {K : Type} [Field K] {l : ℕ}
+  (g :
+    OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct
+        (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) K →+
+      ℝ) :
+  Prop
+number of parameters: 4
+fields:
+  NATG.K23.Qualified.spectral : OAI.LinearAlgebra.SpectralBooks.IsSpectralPrice ⋯ g
+  NATG.K23.Qualified.upper : ∀ (S : Finset (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l))
+      (hS : S.Nonempty),
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+          (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) ≤
+        OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S hS
+  NATG.K23.Qualified.private_eq : ∀ (k : Bool)
+      (S : Finset (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l)) (hS : S.Nonempty),
+      S ⊆ OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l k →
+        OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+            (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+              (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) =
+          OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S hS
+  NATG.K23.Qualified.joint_eq : let S :=
+      OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l false ∪
+        OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l true;
+    OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+        (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) =
+      OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S ⋯
+constructor:
+  NATG.K23.Qualified.mk {K : Type} [Field K] {l : ℕ}
+    {g :
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct
+          (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) K →+
+        ℝ}
+    (spectral : OAI.LinearAlgebra.SpectralBooks.IsSpectralPrice ⋯ g)
+    (upper :
+      ∀ (S : Finset (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l)) (hS : S.Nonempty),
+        OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+            (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+              (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) ≤
+          OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S hS)
+    (private_eq :
+      ∀ (k : Bool) (S : Finset (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l)) (hS : S.Nonempty),
+        S ⊆ OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l k →
+          OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+              (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+                (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) =
+            OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S hS)
+    (joint_eq :
+      let S :=
+        OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l false ∪
+          OAI.LinearAlgebra.SpectralBooks.gridLabels (Option Unit) l true;
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g
+          (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (OAI.LinearAlgebra.SpectralBooks.gridSupportDiagonal K S)) =
+        OAI.LinearAlgebra.SpectralBooks.sumPlacedDiagonal S ⋯) :
+    NATG.K23.Qualified g
+NATG.K23.grid_bound [OAI.NumberTheory.Transcendence.Tensor.RobustPrice] (l : ℕ) : NATG.K23.GridBound l
+NATG.K23.grid_pair {l : ℕ} (h : NATG.K23.GridBound l)
+  {A :
+    OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass
+      (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) (ZMod 2)}
+  {B :
+    OAI.LinearAlgebra.SpectralBooks.SiteTensor.TensorClass
+      (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) ℝ}
+  (hA : A ≠ 0) (hAB : NATG.Lift A B) :
+  ∃ g₂ gR,
+    NATG.K23.Qualified g₂ ∧
+      NATG.K23.Qualified gR ∧
+        OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g₂ A ≤
+          OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice gR B
+NATG.K23.qualified_grid_limit {K : Type} [Field K]
+  {g :
+    (l : ℕ) →
+      OAI.LinearAlgebra.SpectralBooks.SiteTensor.NonzeroProduct
+          (OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l) K →+
+        ℝ}
+  (hg : ∀ (l : ℕ), NATG.K23.Qualified (g l)) (U : Ultrafilter ℕ) (hU : ↑U ≤ Filter.atTop) :
+  ∃ Y x Q C,
+    OAI.HyperbolicObstruction.CATZero Y ∧
+      ∀ {I : Type} [inst : Fintype I] (T : OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw I K) (page : I → Bool)
+        (x_1 : I → EuclideanSpace ℝ (Option Unit)),
+        Filter.Tendsto
+          (fun l =>
+            OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice (g l)
+              (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+                (T.group fun i =>
+                  OAI.LinearAlgebra.SpectralBooks.gridLabel (page i)
+                    ⟨OAI.LinearAlgebra.SpectralBooks.gridPoint l (x_1 i), ⋯⟩)))
+          (↑U) (nhds (Q.price T fun i => C.chart (page i) (x_1 i)))
+NATG.K23.grid_tip_distance {K : Type} [Field K] {Y : Type} [MetricSpace Y]
+  {Q : OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices K Y}
+  (C : OAI.LinearAlgebra.SpectralBooks.SpectralCubeCharts (Option Unit) Q) (hY : OAI.HyperbolicObstruction.CATZero Y) :
+  dist (C.chart false (NATG.K23.gridXY 2 0)) (C.chart true (NATG.K23.gridXY 2 0)) = 2
+NATG.K23.grid_cost_lower {n : ℕ} {D : NATG.K23.Edge → ℕ} {hd : ∀ (e : NATG.K23.Edge), 0 < D e}
+  (h :
+    ∀ (l : ℕ) (σ : NATG.K23.Site → OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l),
+      ∃ g₂ gR,
+        NATG.K23.Qualified g₂ ∧
+          NATG.K23.Qualified gR ∧
+            OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g₂
+                (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+                  (((NATG.K23.target.copies n).tensor (ZMod 2)).group σ)) ≤
+              OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice gR
+                (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw ((NATG.K23.net.resource ℝ D hd).group σ))) :
+  2 * √10 * ↑n ≤ NATG.K23.net.cost D
+NATG.K23.grid_cost_sum_lower.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {n : ℕ} {D : ι → NATG.K23.Edge → ℕ}
+  {hd : ∀ (i : ι) (e : NATG.K23.Edge), 0 < D i e}
+  (h :
+    ∀ (l : ℕ) (σ : NATG.K23.Site → OAI.LinearAlgebra.SpectralBooks.DoubledGridSite (Option Unit) l),
+      ∃ g₂ gR,
+        NATG.K23.Qualified g₂ ∧
+          NATG.K23.Qualified gR ∧
+            OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice g₂
+                (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw
+                  (((NATG.K23.target.copies n).tensor (ZMod 2)).group σ)) ≤
+              OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice gR
+                (OAI.LinearAlgebra.SpectralBooks.SiteTensor.groupClass σ
+                  (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (NATG.K23.net.resource ℝ (D i) ⋯)))) :
+  ∃ i, 2 * √10 * ↑n - 4 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
+NATG.K23.lift_of_divisible_sum.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ}
+  {X : ι → OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw NATG.K23.Site ℝ} {Z : ι → (NATG.K23.target.copies n).ArrayAt}
+  {A : (NATG.K23.target.copies n).ArrayAt}
+  (hr : ∀ (i : ι), NATG.Restricts ((NATG.K23.target.copies n).arrayTensor (Z i)) (X i)) (hq : 1 ≤ q)
+  (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A)
+  (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) :
+  NATG.Lift (OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw ((NATG.K23.target.copies n).tensor (ZMod 2)))
+    (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (X i))
+NATG.K23.nonempty_of_divisible_sum.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ}
+  {Z : ι → (NATG.K23.target.copies n).ArrayAt} {A : (NATG.K23.target.copies n).ArrayAt} (hq : 1 ≤ q)
+  (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A)
+  (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) : Nonempty ι

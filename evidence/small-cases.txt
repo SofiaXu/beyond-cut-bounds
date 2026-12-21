@@ -1,0 +1,8 @@
+Rank checks including empty families and trivial cuts 5020
+Vertices, connected labelled graphs, violating graphs [(2, 1, 0), (3, 4, 0), (4, 38, 9)]
+Four-point pseudometrics, including degenerate (2371, 341)
+Exact matching primal and dual values ['3/2', '4', '6']
+K2,3 proper cut slack counts {0: 18, 2: 10, 6: 2}
+K2,3 divisibility candidates before and after all cuts (81, [(2, 2, 2, 2, 2, 2)])
+2x2 minimum relative error squared in the box [(0, 1, '1/2'), (1, 1, '1/8'), (0, 2, '1/2'), (2, 2, '1/32'), (0, 3, '1/2'), (3, 3, '1/128')]
+Index fooling set size 6

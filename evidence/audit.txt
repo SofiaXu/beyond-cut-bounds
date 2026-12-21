@@ -1,0 +1,71 @@
+'OAI.LinearAlgebra.SpectralBooks.Crossing.cutMatrix_rank_le_of_restriction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.LinearAlgebra.SpectralBooks.SiteTensor.cutMatrix_rank_product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.LinearAlgebra.SpectralBooks.rank_kronecker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.LinearAlgebra.SpectralBooks.SiteTensor.cutSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw.maskDiagonal_union_restricts_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.LinearAlgebra.SpectralBooks.SiteTensor.maskDiagonal_log_price' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.Optimization.LinearProgramming.PrimalDual.optimizationReply_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Matrix.rank_submatrix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.exists_submatrix_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.rank_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.SharedFamily.rank_flatten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.tree_exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.asymptoticCost_eq_spectralCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.SharedFamily.rank_two_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.arithmetic_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.SquareGap.single_price_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.SquareGap.single_price_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.asymptoticCost_eq_cutBound_of_card_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.cutBound_eq_routingCost_of_card_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.singleShot_exact_of_card_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.exists_finite_spectral_certificate_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.spectralCost_eq_sSup_finiteDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.spectralCost_attained_of_price_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Network.complementary_slackness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.strict_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.five_point_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.five_point_imbalance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.five_point_near_extremizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.five_point_equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.five_point_extremal_metric_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.optimal_single_price_catZero_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.optimal_single_price_spectral_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.cut_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.five_point_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.five_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.violates_quadrilateral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.no_spectral_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.LeafCycle.incomparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.two_error_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.norm_lower_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.two_error_lower_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.nonzero_error_with_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.SharedFamily.nonzero_error_with_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.arithmetic_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.integral_divisible_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.real_divisible_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.real_divisible_sum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.real_divisible_sum_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_five_point_of_segments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_five_point_quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_asymptotic_price_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_strict_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_five_point_fails_of_gt_five_fourths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.K23.weighted_asymptotic_gt_book_of_gt_five_fourths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Protocol.restricts_resource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Distribution.exact_blockCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NATG.Separation.index_algebraic_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit of NetworkArithmeticTensorGeometry passed for 2071 declarations in 97 modules
+Axiom audit of OAI passed for 228465 declarations in 7369 modules
+Axiom audit of FixedPointTheorems passed for 328 declarations in 5 modules
+Axiom audit of Lemmata passed for 1905 declarations in 37 modules
