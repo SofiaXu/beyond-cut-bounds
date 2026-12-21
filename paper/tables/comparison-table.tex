@@ -1,0 +1,67 @@
+\begin{table}[tbp]
+\centering
+\caption{Comparison of cost relaxations, geometric lower bounds, exact asymptotic costs, and arithmetic stability across four canonical network-demand regimes. All algebraic equalities hold over every field $\field$; Hilbert embeddings and arithmetic stability ($\Carith$, pure divisibility) are over $\RR$ (with cut-level single-error bounds also valid over $\CC$).}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.56in}cccc@{}}
+\toprule
+\textbf{Quantity / Regime} &
+  \textbf{Tree skeleton} &
+  \textbf{$|\Sites|\le 4$} &
+  \textbf{Unit $C_4$} &
+  \textbf{Unit $\Ktt$} \\
+ &
+  \emph{(any supports)} &
+  \emph{(pairwise)} &
+  \emph{(2 diag.\ bits)} &
+  \emph{(4 intra-part bits)} \\
+\midrule
+Cut LP $\CutLP(h_F)$ &
+  $= \RouteCost(F)$ &
+  $= \RouteCost(F)$ &
+  $4$ &
+  $6$ \\
+Hilbert max $\max T_{\mathrm{Hilbert}}$ &
+  ---$^{\dagger}$ &
+  may be $< \CutLP$ &
+  $2\sqrt{2}$ &
+  $\sqrt{31} \approx 5.568$ \\
+Single spectral point $\max T_{\mathrm{single}}$ &
+  $\le \CutLP$ &
+  may be $< \CutLP$ &
+  $2\sqrt{2} < 4$ \emph{(att.)} &
+  $2\sqrt{10} \approx 6.325$ \emph{(att.)} \\
+Full spectrum / asymp.\ $\Csp = \Cinf$ &
+  $= \CutLP = \RouteCost(F)$ &
+  $= \CutLP$ &
+  $4$ &
+  $2\sqrt{10} \approx 6.325$ \\
+Steiner routing $\RouteCost(F)$ &
+  $= \CutLP$ \emph{(1-shot opt.)} &
+  $= \CutLP$ \emph{(1-shot opt.)}$^{\ddagger}$ &
+  $4$ \emph{(1-shot opt.)} &
+  $8$ \\
+\midrule
+Two-error arithmetic $\Carith(F)$ &
+  $= \CutLP = \RouteCost(F)$ &
+  $= \CutLP$ &
+  $4$ &
+  $\in [6,\, 2\sqrt{10}]$ \emph{(unresolved)} \\
+Pure divisibility ($Y_n-Z\in 2^q\ZZ$, $q\ge 1$, real local maps) &
+  $\Price(D)\ge \CutLP n$ &
+  $\Price(D)\ge \CutLP n$ &
+  $\Price(D)\ge 4n$ &
+  $\Price(D)\ge 2\sqrt{10}\,n$$^{\S}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}
+\scriptsize
+$^{\dagger}$Hilbert embeddings price pairwise distances only; trees allow arbitrary multipoint supports.
+$^{\ddagger}$On $|\Sites|\le 4$ with pairwise supports, \cref{thm:four-point,cor:four-point-single-shot} prove $\CutLP(h_F) = \min \mathcal{A}_{\Net}(F;\field) = \RouteCost(F) = \Csp(\SharedT;\field) = \Cinf(\SharedT;\field)$ (and $= \Carith(F)$ over $\RR$) by applying \cref{lem:four-point-decomp} ($\MET_4 = \CUT_4$) to both spectral and Steiner pair pseudometrics. On $|\Sites|=3$ with a $3$-point support (\textnormal{CE1}), the continuous cut bound $3/2$ lies strictly below the single-shot integral minimum $2$.
+$^{\S}$With $A=0$, the pure-divisibility asymptotic cost on unit $\Ktt$ is exactly $2\sqrt{10}$; for $L$-term ordinary sums $Z = \sum_{i=1}^{L} Z_i$ from distinct resources $D_i$, \cref{thm:k23-ordsum-divisible} gives $\max_i \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$. On unit $\Ktt$, $\Carith$ lies in the unresolved range $[6, 2\sqrt{10}]$ (\cref{conj:k23-norm-arith}).
+\end{minipage}
+\end{table}

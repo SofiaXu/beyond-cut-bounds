@@ -1,0 +1,104 @@
+% =============================================================================
+% NATG Canonical LaTeX Macro Contract (shared across Papers 01--04)
+% All macros use \providecommand to avoid collisions with host/venue classes.
+% =============================================================================
+
+% --- Number systems and fields ---
+\providecommand{\RR}{\mathbb{R}}
+\providecommand{\CC}{\mathbb{C}}
+\providecommand{\ZZ}{\mathbb{Z}}
+\providecommand{\QQ}{\mathbb{Q}}
+\providecommand{\NN}{\mathbb{N}}
+\providecommand{\FF}{\mathbb{F}}
+\providecommand{\Ftwo}{\mathbb{F}_{2}}
+\providecommand{\field}{K}
+
+% --- Networks, tensors, and restrictions ---
+\providecommand{\Net}{N}
+\providecommand{\Sites}{V}
+\providecommand{\Edges}{E}
+\providecommand{\Restricts}{\preceq}
+\providecommand{\Supply}{R_{N}}
+\providecommand{\SharedT}{Y_{F}}
+\providecommand{\CutBdry}{\partial}
+\providecommand{\CutLP}{L_{N}}
+\providecommand{\RouteCost}{U}
+
+% --- Cost functionals and prices ---
+\providecommand{\Csp}{C_{\mathrm{sp}}}
+\providecommand{\Cinf}{C_{\infty}}
+\providecommand{\Carith}{C_{\mathrm{arith}}}
+\providecommand{\Price}{P}
+
+% --- Operators and norms ---
+\providecommand{\Lift}{\operatorname{Lift}}
+\providecommand{\rank}{\operatorname{rank}}
+\providecommand{\supp}{\operatorname{supp}}
+\providecommand{\FrobNorm}[1]{\|#1\|_{F}}
+
+% --- Geometry, cones, canonical graphs, and spectra ---
+\providecommand{\CATZero}{\ensuremath{\mathrm{CAT}(0)}}
+\providecommand{\MET}{\mathrm{MET}}
+\providecommand{\CUT}{\mathrm{CUT}}
+\providecommand{\Ktt}{\ensuremath{K_{2,3}}}
+\providecommand{\Spec}{\Delta}
+
+% --- Formalization references ---
+% Note: Escape underscores as \_ inside \leanref{...}, e.g. \leanref{K23.real\_divisible\_lower}.
+% Allow clean line breaks after '.', '/', '\_', and '-' so long Lean paths never overflow margins.
+\ExplSyntaxOn
+\tl_new:N \l__natg_leanref_tl
+\cs_new_protected:Npn \natg_leanref:n #1
+  {
+    \group_begin:
+    \tl_set:Nn \l__natg_leanref_tl {#1}
+    \tl_replace_all:Nnn \l__natg_leanref_tl { . } { .\allowbreak }
+    \tl_replace_all:Nnn \l__natg_leanref_tl { / } { /\allowbreak }
+    \tl_replace_all:Nnn \l__natg_leanref_tl { \_ } { \_\allowbreak }
+    \tl_replace_all:Nnn \l__natg_leanref_tl { - } { -\allowbreak }
+    \tl_replace_all:Nnn \l__natg_leanref_tl { , } { ,\allowbreak }
+    \tl_replace_all:Nnn \l__natg_leanref_tl { TensorGeometry } { \allowbreak TensorGeometry }
+    \texttt{\small \tl_use:N \l__natg_leanref_tl}
+    \group_end:
+  }
+\providecommand{\leanref}[1]{\natg_leanref:n{#1}}
+\ExplSyntaxOff
+
+% --- Clean PDF bookmarks when macros appear in section titles ---
+\AtBeginDocument{%
+  \ifdefined\pdfstringdefDisableCommands
+    \pdfstringdefDisableCommands{%
+      \def\RR{R}%
+      \def\CC{C}%
+      \def\ZZ{Z}%
+      \def\QQ{Q}%
+      \def\NN{N}%
+      \def\FF{F}%
+      \def\Ftwo{F2}%
+      \def\field{K}%
+      \def\Net{N}%
+      \def\Sites{V}%
+      \def\Edges{E}%
+      \def\Restricts{<=}%
+      \def\Supply{R\_N}%
+      \def\SharedT{Y\_F}%
+      \def\CutBdry{d}%
+      \def\CutLP{L\_N}%
+      \def\RouteCost{U}%
+      \def\Csp{C\_sp}%
+      \def\Cinf{C\_inf}%
+      \def\Carith{C\_arith}%
+      \def\Price{P}%
+      \def\Lift{Lift}%
+      \def\rank{rank}%
+      \def\supp{supp}%
+      \def\FrobNorm#1{||#1||\_F}%
+      \def\CATZero{CAT(0)}%
+      \def\MET{MET}%
+      \def\CUT{CUT}%
+      \def\Ktt{K\_\{2,3\}}%
+      \def\Spec{Delta}%
+      \def\leanref#1{#1}%
+    }%
+  \fi
+}

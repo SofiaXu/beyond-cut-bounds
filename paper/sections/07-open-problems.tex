@@ -1,0 +1,189 @@
+\section{Open Problems and a Sufficient Book-Entropy Criterion}\label{sec:open-problems}
+
+Our results separate four error regimes on the unit five-site $\Ktt$ network with intra-part binary demands ($ab, uv, vw, wu$), summarized in \Cref{tab:k23-error-models}.
+In the \emph{exact} regime ($Y_n = Z$), \Cref{thm:k23-separation} determines the exact rate $\Cinf = \Csp = 2\sqrt{10}$ over every field $\field$, with finite-block lower bound $\Price(D) \ge 2\sqrt{10}\,n$ for all $n \ge 0$.
+In the \emph{pure divisibility} regime ($Y_n = Z + A$, $A \in 2^q\ZZ$ with $q \ge 1$, under arbitrary real local maps), \Cref{thm:k23-real-divisible} preserves the exact same finite-block bound $\Price(D) \ge 2\sqrt{10}\,n$ for all $n \ge 0$---strictly transcending the cut-level divisibility bound $\Price(D) \ge 6n$ (\leanref{K23.divisible\_lower})---and since $A = 0$ is admissible, the asymptotic optimal cost in the pure-divisibility regime is \emph{exactly} $2\sqrt{10}$.
+Moreover, \Cref{thm:k23-ordsum-divisible,cor:k23-ordsum-rate} extend this bound to $L$-term ordinary sums of distinct resources ($\max_i \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$), preserving the full rate $2\sqrt{10}$ whenever $\log_2 L_n = o(n)$.
+
+By contrast, once nonzero relative Frobenius error $\varepsilon \in [0, 1)$ is permitted, our unconditional lower bounds currently act one cut at a time.
+Let $\theta_{\mathrm{norm}}(\varepsilon) := 1 - \varepsilon^2$ and $\theta_{\mathrm{two}}(\varepsilon, b, q) := (1 - \varepsilon^2)\bigl(q - \log_2(1 + \varepsilon)\bigr)/(q + b)$, both strictly positive whenever $q \ge 1$, $b \ge 0$, and $0 \le \varepsilon < 1$.
+Summing the three singleton $B$-cuts $\{u\}, \{v\}, \{w\}$---whose boundaries partition the six cross-edges of $\Ktt$ with multiplicity~$1$ and each carry cut capacity $4^n$---yields, for every $n \ge 0$,
+\begin{align}
+  \Price(D) &\ge 6n + 3\log_2 \theta_{\mathrm{norm}}(\varepsilon)
+    &&\text{(singleton cuts, pure Frobenius, $\RR/\CC$; \leanref{K23.norm\_lower}),}
+    \label{eq:k23-pure-frob} \\
+  \Price(D) &\ge 6n + 3\log_2 \theta_{\mathrm{two}}(\varepsilon, b, q)
+    &&\text{(singleton cuts, two-error, $\RR$; \leanref{K23.two\_error\_lower}).}
+    \label{eq:k23-two-error}
+\end{align}
+Summing instead over the six mixed cuts $\{i,j\} \subset \Sites$ with $(i,j) \in A \times B$---which cover every cross-edge with multiplicity~$3$ and each carry cut capacity $8^n$---strictly sharpens the finite-block logarithmic loss coefficient from $3$ to $2$ (matching the shifted cut LP $\CutLP(h_F - \alpha) = 6 - 2\alpha$ for $0 \le \alpha \le 3$): for every $n \ge 0$, $b \ge 0$, $q \ge 1$, and $0 \le \varepsilon < 1$,
+\begin{align}
+  \Price(D) &\ge 6n + 2\log_2 \theta_{\mathrm{norm}}(\varepsilon)
+    &&\text{(mixed cuts, pure Frobenius, $\RR/\CC$; \leanref{K23.norm\_lower\_mixed}),}
+    \label{eq:k23-pure-frob-mixed} \\
+  \Price(D) &\ge 6n + 2\log_2 \theta_{\mathrm{two}}(\varepsilon, b, q)
+    &&\text{(mixed cuts, two-error, $\RR$; \leanref{K23.two\_error\_lower\_mixed}).}
+    \label{eq:k23-two-error-mixed}
+\end{align}
+All four bounds~\eqref{eq:k23-pure-frob}--\eqref{eq:k23-two-error-mixed} are formalized in Lean~4 (\leanref{K23/Arithmetic.lean}).
+
+It is essential to distinguish three quantifiers on the relative Frobenius error sequence $\varepsilon_n$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item \emph{Fixed uniform threshold} $\varepsilon_n \equiv \varepsilon \in [0, 1)$ (or eventually $\varepsilon_n \le \rho < 1$): $\log_2(1 - \varepsilon^2)/n \to 0$, so~\eqref{eq:k23-pure-frob-mixed}--\eqref{eq:k23-two-error-mixed} yield asymptotic lower bound $6$ (when $\log_2(1+b_n/q_n)/n \to 0$).
+  \item \emph{Vanishing error} $\varepsilon_n \to 0$: strictly stronger than~(i), defining the controlled two-error cost $\Carith(\Ktt)$, which lies in the closed unresolved range $[6, 2\sqrt{10}]$ (\leanref{K23.arithmetic\_bounds}).
+  \item \emph{Bare pointwise $\varepsilon_n < 1$ (without a uniform cap below $1$):} insufficient to force \emph{any} positive asymptotic cost.
+  Indeed, $Y_n$ has $2^{4n} = 16^n$ unit entries; keeping just a single nonzero coordinate gives a rank-$1$ pure tensor $Z_n$ realizable at zero link cost ($D_e \equiv 1$, $\Price(D) = 0$) with relative Frobenius error $\FrobNorm{Y_n - Z_n}/\FrobNorm{Y_n} = \sqrt{1 - 16^{-n}} < 1$ at every $n \ge 1$ (an elementary check explaining why both \Cref{tab:k23-error-models} and \Cref{conj:k23-norm-arith} require a uniform threshold $\varepsilon < 1$ or $\varepsilon_n \to 0$).
+\end{enumerate}
+Resolving the true asymptotic rate within the unresolved range $[6, 2\sqrt{10}]$ under uniform or vanishing Frobenius error is the primary open problem emerging from this work.
+
+\begin{table}[tbp]
+\centering
+\caption{Comparison of the four coordinate error regimes on unit $\Ktt$ ($n \ge 0$, positive edge dimensions $D_e \ge 1$, arbitrary local linear maps). Both singleton-cut ($+3\log_2\theta$) and sharper mixed-cut ($+2\log_2\theta$) finite-block bounds are Lean-verified (\leanref{K23/Arithmetic.lean}); asymptotic bounds in rows 3--4 require a uniform cap $\varepsilon \in [0,1)$ or $\varepsilon_n \to 0$ (bare pointwise $\varepsilon_n < 1$ allows cost $0$ at error $\sqrt{1 - 16^{-n}}$).}
+\label{tab:k23-error-models}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.08in} >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.34in}@{}}
+\toprule
+\textbf{Error Regime} & \textbf{Model \& Error Quantifier} & \textbf{Lean-Verified Finite-Block Lower Bound ($n \ge 0$)} & \textbf{Asymptotic Rate \& Status} \\
+\midrule
+Exact &
+  $Y_n = Z$, any field $\field$ &
+  $\Price(D) \ge 2\sqrt{10}\,n$ &
+  $\Cinf = \Csp = 2\sqrt{10}$ (resolved, \cref{thm:k23-separation}) \\
+\addlinespace[3pt]
+Pure divisibility &
+  $Y_n = Z + A$, $A \in 2^q\ZZ$ ($q \ge 1$), real maps &
+  $\Price(D) \ge 2\sqrt{10}\,n$ (\leanref{K23.real\_divisible\_lower}); $L$-term sum: $\max_i \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$ (\leanref{real\_divisible\_sum\_lower}) &
+  Exact rate $= 2\sqrt{10}$ (upper via $A=0$; resolved, \cref{thm:k23-real-divisible,cor:k23-ordsum-rate}) \\
+\addlinespace[3pt]
+Pure Frobenius &
+  $Y_n = Z + E$, $\FrobNorm{E} \le \varepsilon\FrobNorm{Y_n}$, fixed $\varepsilon \in [0, 1)$, $\RR/\CC$ &
+  $\Price(D) \ge 6n + 2\log_2(1 - \varepsilon^2)$ (\leanref{K23.norm\_lower\_mixed}; singleton cuts: $+3\log_2$, \leanref{norm\_lower}) &
+  Unresolved range $[6,\, 2\sqrt{10}]$ for fixed $\varepsilon \in [0,1)$ (\cref{conj:k23-norm-arith}(a)) \\
+\addlinespace[3pt]
+Controlled two-error &
+  $Y_n = Z + A + E$, $Z \in 2^{-b}\ZZ$, $A \in 2^q\ZZ$, $q \ge 1$, $\varepsilon_n \to 0$ (or fixed $\varepsilon \in [0,1)$), $\RR$ &
+  $\Price(D) \ge 6n + 2\log_2\!\bigl(\tfrac{(1-\varepsilon^2)(q - \log_2(1+\varepsilon))}{q+b}\bigr)$ (\leanref{K23.two\_error\_lower\_mixed}; singleton cuts: $+3\log_2$, \leanref{two\_error\_lower}) &
+  Unresolved range $[6,\, 2\sqrt{10}]$ for $\Carith$ under $\tfrac{1}{n}\log_2(1+b_n/q_n) \to 0$ (\cref{conj:k23-norm-arith}(b)) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Norm-Only and Two-Error Arithmetic Stability on \Ktt}
+
+\begin{conjecture}[Norm-Only and Two-Error Stability on \Ktt]\label{conj:k23-norm-arith}
+Consider the unit $\Ktt$ network with target family $F$ ($ab, uv, vw, wu$) over $\RR$, and write $Y_n = Y_{F^{(n)}}$ (so $[Y_n] = [\SharedT]^n$) for $n$ independent copies.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Norm-only stability.)} For every fixed relative Frobenius error threshold $\varepsilon_* \in (0,1)$, if a sequence of positive edge-dimension tuples $D_n$ and real arrays $Z_n \Restricts \Supply(D_n)$ satisfies $\FrobNorm{Y_n - Z_n} \le \varepsilon_* \FrobNorm{Y_n}$ for all sufficiently large $n$, then
+  \[
+    \liminf_{n \to \infty} \frac{\Price(D_n)}{n} \ge 2\sqrt{10}.
+  \]
+  \item \emph{(Controlled two-error arithmetic cost.)} Under the controlled two-error model ($\varepsilon_n \to 0$ and $\log_2(1 + b_n/q_n)/n \to 0$), the arithmetic cost attains the full spectral barrier:
+  \[
+    \Carith(\Ktt) = 2\sqrt{10} = \Csp(Y_{\Ktt}),
+  \]
+  and the same holds under the stronger denominator regime $b_n/q_n \to 0$.
+\end{enumerate}
+\end{conjecture}
+
+It is instructive to note why the proof of \Cref{thm:k23-real-divisible} does not immediately settle \Cref{conj:k23-norm-arith}.
+In the pure-divisibility regime, the entrywise condition $Y_n - Z \in 2^q\ZZ$ guarantees that $Z$ itself is an integer tensor in the target coordinates, directly supplying the witness $T_{\ZZ} = Z$ for the cross-field coordinate lift $\Lift([Y_n(\Ftwo)], [\Supply(D; \RR)])$ via \Cref{lem:lift-properties}(iii) (\leanref{SharedFamily.lift\_of\_divisible}).
+Allowing a nonzero Frobenius perturbation $E$ means that $Z = Y_n - A - E$ need no longer be entrywise integral, removing this automatic coordinate witness at the entry point of the lifting pipeline.
+Crucially, however, nonzero Frobenius error does \emph{not} logically preclude $\Lift([Y_n(\Ftwo)], [\Supply(D; \RR)])$ itself: for any $\delta > 0$ and any resource realizing $Y_n$ over $\RR$, setting $Z := (1 - \delta)Y_n$, $A := 0$, and $E := \delta Y_n$ gives $\FrobNorm{E} = \delta\FrobNorm{Y_n} > 0$ ($E \neq 0$, with $Z$ non-integral whenever $\delta \in (0,1)$), yet $Z \Restricts \Supply(D; \RR)$ and $\Lift([Y_n(\Ftwo)], [\Supply(D; \RR)])$ still hold (\leanref{K23.nonzero\_error\_with\_lift}, \leanref{SharedFamily.nonzero\_error\_with\_lift}).
+Furthermore, while the arithmetic tensor geometry framework of~\cite{openai2026arithmetic} establishes entropy-based approximation bounds for spectral prices on \emph{flat Euclidean spaces}, the optimal $\Ktt$ lower bound arises from a \emph{non-flat three-page book} $\mathrm{Book}(\RR)$ whose spectral price systems do not automatically inherit a Frobenius entropy inequality.
+
+\subsection{A Sufficient Finite Entropy Criterion for Arithmetic Stability}
+
+We record a Lean-verified sufficient condition showing that a single finite entropy inequality on the three-page book implies both parts of \Cref{conj:k23-norm-arith} simultaneously---even under the weak denominator regime $\log_2(1 + b_n/q_n) = o(n)$ that permits relative cut-rank halving (\texttt{CE9}).
+This criterion is strictly \emph{sufficient} and conditional: neither necessity nor equivalence with \Cref{conj:k23-norm-arith} is established, the finite entropy hypotheses~\eqref{eq:book-entropy-norm}--\eqref{eq:book-entropy-two-error} themselves are \emph{not} proved or verified, and in particular \Cref{conj:k23-norm-arith} (which quantifies over single-resource outputs $Z \Restricts \Supply(D)$) could hold even if~\eqref{eq:book-entropy-norm}--\eqref{eq:book-entropy-two-error} fail on arbitrary real arrays $Y'$.
+
+Work on the unscaled three-page book placement $\mathrm{place} : \Sites \to \mathrm{Book}(\RR)$ of \Cref{prop:book-placement}, where $d_{ab}=2$, $d_{uv}=d_{vw}=d_{wu}=6$, all six cross-edges have length $\sqrt{10}$, and the spine origin $O$ lies at distance $1$ from $a,b$ and distance $3$ from $u,v,w$.
+For any admissible real spectral placement price system $\Pi$ on $\mathrm{Book}(\RR)$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Gathering every leg of an arbitrary array $W$ in the format of $Y_n$ to the spine origin $O$ gives $\Pi(W, \mathrm{place}) \le (1 + 1 + 3 \cdot 2 \cdot 3)n = 20n$ (\leanref{K23.gather\_price}), matching the exact target price $20n$ with zero gathering excess.
+  \item The five-site binary selector diagonal has price at most $1 + 1 + 3 + 3 + 3 = 11$ (\leanref{K23.selector\_price}).
+  \item For any integer $k \ge 1$, applying fixed-modulus amplification (\leanref{Arithmetic/Amplification.lean}, adapted from~\cite{feng2026arithmetic}, Lemma~14.3b) to $Y_n = Z + A + E$ with parameters $(b, q, \varepsilon)$ and $V = Y_n - A = Z + E$ yields the $k$-fold decomposition (identifying $(F^{(n)})^{(k)}$ canonically with $F^{(nk)}$)
+  \[
+    Y_{nk} = Z' + A' + E^{\otimes k},
+    \qquad
+    A' = Y_n^{\otimes k} - V^{\otimes k},
+    \qquad
+    Z' = V^{\otimes k} - E^{\otimes k} = \sum_{j=0}^{k-1} V^{\otimes j} \otimes Z \otimes E^{\otimes (k-1-j)},
+  \]
+  which keeps modulus $2^q$, scales the denominator exponent to $kb$, contracts the relative Frobenius error to $\varepsilon^k$, and satisfies the uniform ordinary-sum book price bound (\leanref{K23.amplified\_price})
+  \[
+    \Pi(Z', \mathrm{place}) \le (k-1)\cdot 20n + \sqrt{10}\,\Price(D) + 11\log_2 k.
+  \]
+\end{itemize}
+Let $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ denote binary Shannon entropy in bits (with $0\log_2 0 = 0$), and define the ternary chain-rule entropy (\leanref{BookLoss.entropyBits})
+\[
+  h_{\mathrm{bits}}(t, u) := H_2(t) + t H_2(u) = H_3\bigl(t(1-u),\, tu,\, 1-t\bigr).
+\]
+
+\begin{theorem}[Sufficient Finite Book-Entropy Criterion for \Ktt{} Stability]\label{thm:conditional-book-entropy}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Norm-only; \leanref{K23.norm\_rate\_of\_entropy\_bound}.)} Suppose that for all integers $n, k \ge 1$, every real array decomposition $Y_{nk} = Y' + E'$ (in the canonical format of $(F^{(n)})^{(k)}$) with $\FrobNorm{E'} \le \eta \FrobNorm{Y_{nk}}$ ($0 \le \eta < 1$), and every $M \in \RR$ satisfying $\Pi(Y', \mathrm{place}) \le M$ for all admissible spectral placement price systems $\Pi$ on $\mathrm{Book}(\RR)$, whenever $u := \log_2(1 + 3\eta) < 1$ we have
+  \begin{equation}\label{eq:book-entropy-norm}
+    (1 - u)(20nk - M) \le 11\, H_2(u).
+  \end{equation}
+  Then \Cref{conj:k23-norm-arith}(a) holds: for every fixed $\varepsilon \in [0,1)$, every sequence $Z_n \Restricts \Supply(D_n)$ with eventual relative error at most $\varepsilon$ satisfies $\liminf_{n \to \infty} \Price(D_n)/n \ge 2\sqrt{10}$.
+
+  \item \emph{(Two-error; \leanref{K23.arithmetic\_eq\_of\_entropy\_bound}.)} Suppose that for all integers $n, k \ge 1$, every two-error decomposition $Y_{nk} = Y' + A' + E'$ over $\RR$ with parameters $(B, Q, \eta)$ ($Q \ge 1$, $0 \le \eta < 1$), and every uniform upper bound $M$ on $\Pi(Y', \mathrm{place})$ over all admissible $\Pi$ on $\mathrm{Book}(\RR)$, setting $t := (1 + B/Q)^{-1}$ and $u := \log_2(1 + 3\eta)/t$, whenever $u < 1$ we have
+  \begin{equation}\label{eq:book-entropy-two-error}
+    t(1 - u)(20nk - M) \le 11\, h_{\mathrm{bits}}(t, u).
+  \end{equation}
+  Then \Cref{conj:k23-norm-arith}(b) holds: $\Carith(\Ktt) = 2\sqrt{10} = \Csp(Y_{\Ktt})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof overview]
+Choose amplification factor $k = n$ (whereas~\cite{feng2026arithmetic}, Corollary~14.4 uses $k = n^2$ for positive loss rates, $k = n$ suffices when the denominator loss rate vanishes).
+Then $t_n = \bigl(1 + n b_n / q_n\bigr)^{-1}$ satisfies
+\[
+  \frac{\log_2(t_n^{-1})}{n} \le \frac{\log_2 n + \log_2(1 + b_n/q_n)}{n} \longrightarrow 0
+\]
+(\leanref{BookLoss.log\_retained\_inv\_tendsto}), even if $b_n/q_n \to \infty$.
+Meanwhile, any eventual cap $\varepsilon_n \le \rho < 1$ drives the amplified error fraction $u_n = \log_2(1 + 3\varepsilon_n^n)/t_n \le (3/\ln 2)\rho^n / t_n \to 0$ (\leanref{BookLoss.errorFraction\_tendsto}).
+Bounding $H_2(t) + t H_2(u) \le t\bigl(\log_2(t^{-1}) + 1/\ln 2 + 1\bigr)$ (\leanref{BookLoss.entropyBits\_le}) cancels the leading factor $t_n$ in~\eqref{eq:book-entropy-two-error} instead of incurring an exponential penalty as $t_n \to 0$.
+Substituting $M = (n-1)\cdot 20n + \sqrt{10}\,\Price(D_n) + 11\log_2 n$ into~\eqref{eq:book-entropy-two-error} (or~\eqref{eq:book-entropy-norm} with $t_n = 1$) leaves a total per-copy scalar overhead
+\[
+  \frac{11}{\sqrt{10}\,n}\left(\log_2 n + \frac{h_{\mathrm{bits}}(t_n, u_n)}{t_n(1 - u_n)}\right) \longrightarrow 0
+\]
+(\leanref{BookLoss.overhead\_tendsto}, \leanref{BookLoss.rate\_of\_entropy\_bound}), yielding $\liminf_{n\to\infty} \Price(D_n)/n \ge 20/\sqrt{10} = 2\sqrt{10}$.
+\end{proof}
+
+Notice that~\eqref{eq:book-entropy-norm}--\eqref{eq:book-entropy-two-error} quantify over \emph{arbitrary} real arrays $Y'$ rather than only single-resource outputs, because fixed-modulus amplification turns a single-resource restriction $Z$ into a $k$-term ordinary sum $Z'$.
+Determining whether~\eqref{eq:book-entropy-norm}--\eqref{eq:book-entropy-two-error} hold on $\mathrm{Book}(\RR)$---or whether direct single-resource methods can establish \Cref{conj:k23-norm-arith} without passing through arbitrary arrays---remains open.
+
+\subsection{Broader Open Directions}
+
+Beyond \Cref{conj:k23-norm-arith}, our results point to three sharper open directions:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Minimal certificate support, polyhedrality across all edge prices, and spectral metrics on $\ge 5$ sites.}
+  \Cref{thm:finite-certificate} proves that every \emph{fixed} instance $(\Net, X, p)$ admits an exact finite dual spectral certificate of support at most $|\Edges|$ with linearly independent edge-price vectors.
+  Three deeper structural questions remain open: (a)~characterizing the minimal support size of a dual certificate (in particular, when a \emph{single} spectral point suffices, as on unit $\Ktt$ but not on unit $C_4$); (b)~determining for which graphs and target tensors $X$ a \emph{single} finite subset of $\Spec(\Sites, \field)$ certifies $\Csp(X)$ simultaneously for \emph{all} nonnegative price vectors $p \in \RR_{\ge 0}^{\Edges}$ (equivalently, whether the spectral feasible rate region is polyhedral); and (c)~characterizing which finite metric spaces on $|\Sites| \ge 5$ admit an isometric realization by a single nonnegative-rescaled spectral point over a given field $\field$.
+
+  \item \textbf{Ordinary sums with Frobenius error, non-dyadic moduli, and the asymmetric $\Ktt$ phase transition.}
+  \Cref{thm:k23-ordsum-divisible,cor:k23-ordsum-rate} resolve subexponential ordinary sums of distinct resources on unit $\Ktt$ under pure $2^q\ZZ$ divisibility ($\max_i \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$).
+  Open extensions include: (a)~ordinary sums in the presence of nonzero Frobenius residual, general networks lacking a shared optimal spectral certificate, and determining the \emph{optimal} selector-overhead constant $\kappa^*$ in $\max_i \Price(D_i) \ge 2\sqrt{10}\,n - \kappa \log_2 L$ (our elementary spanning-tree bound $\kappa \le 4$ is not claimed sharp; unformalized auxiliary-point star estimates and the $16^n$-term rank-$1$ expansion of $Y_n$ suggest $\sqrt{10}/2 \le \kappa^* \le 11/\sqrt{10}$); (b)~extending dual-field paired spectral transfer (\Cref{thm:price-transfer}) to odd prime-power moduli $p^q\ZZ$ ($\FF_p \leftrightarrow \RR$), complex Gaussian dyadic lattices $\ZZ[i]$, and multipoint demands ($|U_j| \ge 3$); and (c)~closing the asymmetric $\Ktt$ weight gap (\Cref{thm:k23-weighted,prop:k23-weighted-breakdown}), where for realizable integer-alphabet ratios $\lambda = \log_2 k / \log_2 m$ ($k \ge 1$, $m > 1$), the normalized per-triangle-bit cost $\Cinf/\log_2 m = \Csp/\log_2 m$ equals $2\sqrt{9 + \lambda^2}$ for $0 \le \lambda \le 3/\sqrt{8}$ and strictly exceeds $2\sqrt{9 + \lambda^2}$ for $\lambda > 5/4$, leaving open both the intermediate window $\lambda \in (3/\sqrt{8}, 5/4]$ and the cut-collapse conjecture that $\Cinf/\log_2 m = \Csp/\log_2 m = \CutLP/\log_2 m = 4 + 2\lambda$ for all realizable ratios $\lambda \ge 5/4$ (equivalently, for the continuous weighted spectral LP at all real $\lambda \ge 5/4$; note that proving the single critical $\CATZero$ inequality $3(S + \frac{5}{4}D) \le \frac{13}{4}W$ would imply cut collapse for every $\lambda \ge 5/4$).
+
+  \item \textbf{Restricted local-map classes.}
+  On unit $\Ktt$, requiring entrywise nonnegativity of the local linear maps in the canonical supply and target bases already separates exact conversion strictly above $2\sqrt{10}$, as shown by the following unformalized exact-support remark:
+  choose the four demand labels independently and uniformly from $\{0,1\}^n$, writing $X$ for the $ab$ label and $T$ for the three triangle labels.
+  For each target entry selected this way, exactness and nonnegativity furnish a supply edge assignment contributing positively to it (zero-contribution global assignments need not be decoded).
+  Its local output supports form a Cartesian product contained in the target support; since changing a single site's output breaks a shared-label equality, each local support in this product is a singleton.
+  For $j \in \{u,v,w\}$, let $C_j$ be the pair of incident edge symbols in the selected assignment and $T_j$ the two triangle labels at $j$; then $C_j$ determines $T_j$, and $(C_u, C_v, C_w)$ together determine $X$.
+  Because the three pairs partition the six supply edges (using independence only for the four uniform demand labels, not for the selected edge symbols),
+  \begin{align*}
+    \Price(D)
+    &\ge \sum_{j \in \{u,v,w\}} H(C_j)
+     = 6n + \sum_{j \in \{u,v,w\}} H(C_j \mid T_j) \\
+    &\ge 6n + \sum_{j \in \{u,v,w\}} H(C_j \mid T)
+     \ge 6n + H(C_u, C_v, C_w \mid T)
+     \ge 6n + H(X \mid T) = 7n.
+  \end{align*}
+  This argument relies on exact support containment and does not establish the claim under Frobenius error.
+  It remains open whether the exact entrywise-nonnegative asymptotic cost reaches the routing bound $8$, whether entrywise-nonnegative maps under fixed relative Frobenius error maintain a rate strictly above $2\sqrt{10}$, and how other restricted local-map classes (such as orthogonal or bounded-height matrices) behave on $\Ktt$.
+\end{enumerate}

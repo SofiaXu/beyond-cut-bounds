@@ -1,0 +1,74 @@
+\begingroup
+\scriptsize
+\let\small\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{0.91}
+\setlength{\aboverulesep}{0.20ex}
+\setlength{\belowrulesep}{0.24ex}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.66in}>{\raggedright\arraybackslash}p{1.98in}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.22in}@{}}
+\caption{Mapping of pinned upstream declarations imported from \texttt{openai/math} (commit \texttt{d8a83e95f278}~\cite{openai2026euclidean,openai2026arithmetic}) and its two transitive libraries (\leanref{FixedPointTheorems}, \leanref{Lemmata}). Every imported declaration is audited transitively by \leanref{Audit.lean} under \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}.}
+\label{tab:upstream-map} \\
+\toprule
+\textbf{Upstream Declaration / Module (\leanref{OAI.*})} & \textbf{Upstream Role \& Original Hypotheses} & \textbf{Instantiation in this article} & \textbf{Imported vs.\ Local} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table~\thetable\ (continued)}} \\
+\toprule
+\textbf{Upstream Declaration / Module (\leanref{OAI.*})} & \textbf{Upstream Role \& Original Hypotheses} & \textbf{Instantiation in this article} & \textbf{Imported vs.\ Local} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\leanref{SiteTensor.Raw}, \leanref{SiteFlattening}, \leanref{MaskDiagonalPrice}, \leanref{CutSpectrum} &
+  Restriction semiring $\mathcal{T}_I(\field)$, cut-matrix rank monotonicity/multiplicativity, diagonal log-price scaling, proper-cut spectral points ($|I|\ge 2$). &
+  \Cref{sec:framework}: \leanref{Shared}, \leanref{Flattening}, \leanref{Spectrum}, \leanref{TreeSharing}; cut anchors for~(H2). &
+  Primitives imported; shared-family bijections, ordinary sums, $\Lift$ local. \\
+\leanref{GroundFieldComparison.strictSpectralComparison}, \leanref{ClassComparison}, \leanref{WireClassComparison} &
+  Strict spectral comparison over any $\field$ ($X^n \le C\cdot Y^n$), finite log-power covers, direct-sum splitting (\leanref{images\_of\_le\_sum}). &
+  \Cref{thm:asymptotic-eq-spectral} (\leanref{SpectralPacking}); \Cref{lem:power-compare} (\leanref{TransferComparison}); \leanref{BookLift}. &
+  Comparison imported; single-resource packing \& two-stage amplification local. \\
+\leanref{PrimalDual.Finite.optimizationReply\_nonempty} &
+  Finite LP strong-duality / Farkas trichotomy for \leanref{Fin}-indexed systems over any ordered field. &
+  \Cref{thm:cut-lp-duality} (\leanref{CutLP}, \leanref{CutOptimization}), incl.\ shifted cut demands $h_F-\alpha$. &
+  Trichotomy imported; network encoding, recession bounds, duality local. \\
+\leanref{Transcendence.Shared.Rank} (\leanref{exists\_submatrix\_det\_ne\_zero}, \leanref{rank\_map}) &
+  Rank-sized nonzero minor extraction and rank invariance under field embeddings. &
+  \Cref{thm:two-error-flattening} (\leanref{Arithmetic/Stability}, \leanref{Refinement}) over $\RR$ and $\CC$. &
+  Minor lemma imported; divisibility/Frobenius bounds \& cut-LP rates local. \\
+\leanref{WireSpectrum}, \leanref{WireCATZero.exists\_catZero\_completion} &
+  Complete $\CATZero$ metric completion (\leanref{HasCATZeroSegments}) preserving wire distances of any supply-first \leanref{WireTensor.SpectralPoint}. &
+  \leanref{WireBridge}, \leanref{CATZero}; drives $C_4$ gap and \Cref{thm:cat0-five-point,thm:k23-weighted} upper bounds on $\Ktt$. &
+  Completion imported; axiom-free \leanref{WireBridge}, $3T\le\sqrt{10}\,W$, stability \& rigidity local. \\
+\leanref{EveryField} (\leanref{matrix\_spectral\_plane}), \leanref{Theorem} (\leanref{SpectralPlacementPrices.catZero}), \leanref{SpectralBookTheorem} (\leanref{exists\_planarBook\_prices\_of\_plane}), \leanref{Book}, \leanref{PlacementDiagonal} &
+  Over every $\field$, jointly convex spectral plane (via \leanref{BorderVNP}), geodesic spectral spaces are $\CATZero$, 3-page book prices $\mathrm{Book}(\RR)$, single-point extraction on injections. &
+  \Cref{prop:four-cycle-gap,prop:book-placement,thm:k23-separation,thm:k23-weighted} (\leanref{SquareGap}, \leanref{K23/Book}, \leanref{K23}, \leanref{WeightedAsym}). &
+  Plane/book existence imported; $C_4$ square cert., extremal 5-pt book placement, Hilbert $\sqrt{31}$, 4-way \& weighted gaps local. \\
+\leanref{Tensor.Price} (\leanref{Supply}, \leanref{ShortSupply}, \leanref{TP}, \leanref{Width}), \leanref{Price.Width}, \leanref{Price.Sums}, \leanref{Robust.Spec} (\leanref{IsTarget}, \leanref{RobustPrice.obstruction}), \leanref{Robust.Final} &
+  Complex subexponential wire-supply predicate \leanref{TP}, polygon width \leanref{Width}, wire/triple targets \leanref{IsTarget}, planar obstruction ($uh<vg$, $2^{-um}\ZZ$, $2^{vm}\ZZ$, $\ell^1\le 2^{-m}$), 13-module \leanref{assemblyStep}. &
+  \Cref{subsec:pillar1-pairing}: \leanref{Arithmetic/Robust} (\leanref{NATG.robustPrice}), \leanref{WireObstruction}, \leanref{WireLayout}. &
+  Obstruction \& assembly imported (119 modules); block-pairing amplification ($u=0, v=1$) local. \\
+\leanref{Doubling.select\_spectral\_price\_of\_finite\_comparison}, \leanref{StretchClassPrice} &
+  Compact single-field selector: finite strict comparison on $\Delta+x$ yields $(s, c>0)$ with $c F(s,\cdot)\le h$ and equality on $G$. &
+  \Cref{thm:price-transfer} (\leanref{RealSelection}): invoked for \leanref{PlaneWire.data} and \leanref{K23.GridProduct.data}. &
+  Single-field selector imported; $\Lift$, compact $\max_{\mathcal{P}_{\RR}} g_{\RR}(B)$, dual-field pairing local. \\
+\leanref{PriceBlowup.tendsto\_blowupFamily\_price}, \leanref{GridPriceRealization}, \leanref{BinaryJointConvexity}, \leanref{GridCubeExtension} &
+  Ultralimit blowup of spectral price families, finite metric realization, synchronized diagonal joint convexity, flat mean-width law on $\RR^2$. &
+  \Cref{prop:plane-transfer} (\leanref{PlaneWire}, \leanref{PlaneLimit}, \leanref{PlaneFlat}). &
+  Blowup/flatness imported; synchronized single-ultrafilter $(\Ftwo,\RR)$ pairing local. \\
+\leanref{PermutationStretch.independent\_restriction}, \leanref{PermutationCover.exists\_balanced\_permutation\_covers}, \leanref{SlicePrice.collapsed\_slice\_price\_le}, \leanref{StretchPriceUpper} &
+  Independent-diagonal pullback, balanced-word covers ($\frac{1}{m}\log_2|\mathrm{Tag}|\to\log_2 R$), collapsed-slice bound $a(T)\le b(T)+c(T)$ (via $T\Restricts\mathrm{groupRight}(T)\otimes\mathrm{groupLeft}(T)$), tagged-word bounds. &
+  \Cref{lem:grid-stretch} (\leanref{BookLift}, \leanref{StretchValues}, \leanref{StretchLimit}, \leanref{K23/GridStretch}). &
+  One-sided primitives imported (\leanref{StretchOrdinary} skipped); global integer witness $Z_{\ZZ}$ for non-integral summands local. \\
+\leanref{DoubledGridPrices}, \leanref{GridSpectralLimit}, \leanref{Theorem} (\leanref{exists\_complete\_catZero\_extension}), \leanref{spectral\_facetOutwardComparison}, \leanref{doubled\_cube\_cross\_distance} &
+  Complete $\CATZero$ extension, pointed metric ultralimit of doubled grids giving isometric cubes $[-2,2]^2$, outward-normal comparison and cross-slab distance $d^2=\|p-q\|^2+(r+s)^2$. &
+  \Cref{lem:grid-limit,thm:k23-real-divisible,thm:k23-ordsum-divisible} (\leanref{K23/GridLimit}, \leanref{K23/GridCost}, \leanref{K23/RealDivisible}). &
+  Doubled-cube engine imported; synchronized $(\Ftwo,\RR)$ ultralimit, $\frac{1}{3}$-book readout \& spanning-tree sum bound local. \\
+\leanref{FixedPointTheorems.brouwer} (vendored, 5 files); \leanref{Lemmata.FockCircuits.Families} (patched, 37 files) &
+  Brouwer fixed point (via \leanref{OAI/.../Convex/FixedPoint.lean} for strict comparison); Fock-circuit families (via \leanref{BorderVNP} for \leanref{matrix\_spectral\_plane}). &
+  Transitive dependencies of \leanref{OAI} only (not directly imported by \leanref{NATG}). &
+  Transitive only; 100\% axiom-audited by \leanref{Audit.lean}. \\
+\end{longtable}
+\endgroup

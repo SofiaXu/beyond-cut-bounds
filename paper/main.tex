@@ -1,0 +1,207 @@
+\documentclass[11pt,letterpaper]{article}
+
+% --- Encoding, fonts, and microtypography ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Page layout and clean arXiv running headers ---
+\usepackage[margin=1in,headheight=14pt,headsep=0.22in,footskip=0.35in]{geometry}
+\setlength{\emergencystretch}{2em}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[section]{placeins}
+
+% --- Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\numberwithin{equation}{section}
+
+% --- Tables, lists, captions, colors, and graphics ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  decorations.pathreplacing,
+  patterns
+}
+
+% --- Color palette (colorblind-friendly, publication-safe) ---
+\definecolor{natgBlue}{HTML}{1B4F72}
+\definecolor{natgRed}{HTML}{A93226}
+\definecolor{natgGreen}{HTML}{1E6B47}
+\definecolor{natgAmber}{HTML}{B76E14}
+\definecolor{natgPurple}{HTML}{6C3483}
+\definecolor{natgGray}{HTML}{566573}
+
+% --- Section and header typography (crisp arXiv preprint style) ---
+\titleformat{\section}
+  {\large\bfseries\color{natgBlue!85!black}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries}
+  {\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus 0.4ex minus 0.2ex}{0.75ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.15ex}
+
+% --- Author and release metadata ---
+\newcommand{\NATGAuthors}{Yaqi Xu}
+\newcommand{\NATGAffiliation}{Jinan Institute of Supercomputing Technology}
+\newcommand{\NATGEmail}{xuyq@jnist.cn}
+\newcommand{\NATGOrcid}{0009-0005-9691-5815}
+\newcommand{\NATGRepoURL}{https://github.com/SofiaXu/beyond-cut-bounds}
+\newcommand{\NATGSnapshotSHA}{5f8ad81f8eda679815ed89c056fe3303e489ffeb}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{natgGray}{Beyond Cut Bounds for Tensor Conversion on Networks}}
+\fancyhead[R]{\footnotesize\textcolor{natgGray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{natgGray!35}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\textcolor{natgGray}{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Hyperlinks and intelligent cross-references ---
+% Load order matters: amsthm -> xurl -> hyperref -> cleveref -> \newtheorem.
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=natgBlue,
+  citecolor=natgGreen,
+  urlcolor=natgBlue,
+  bookmarksnumbered=true
+]{hyperref}
+\hypersetup{
+  pdftitle={Beyond Cut Bounds for Tensor Conversion on Networks: A Sharp Five-Site Separation and Stability under Divisible Errors},
+  pdfauthor={\NATGAuthors},
+  pdfkeywords={tensor restriction, asymptotic spectrum, cut linear program, CAT(0) geometry, extremal distance-matrix rigidity, arithmetic stability, Lean 4 formalization}
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% --- Theorem environments (single shared section-numbered counter) ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{counterexample}[theorem]{Counterexample}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Explicit cleveref names for every environment
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{definition}{Definition}{Definitions}
+\Crefname{definition}{Definition}{Definitions}
+\crefname{example}{Example}{Examples}
+\Crefname{example}{Example}{Examples}
+\crefname{counterexample}{Counterexample}{Counterexamples}
+\Crefname{counterexample}{Counterexample}{Counterexamples}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+% --- Shared NATG canonical macros ---
+\input{natg-macros}
+
+% --- Title and author metadata ---
+\title{Beyond Cut Bounds for Tensor Conversion on Networks:\\[0.2em]
+  A Sharp Five-Site Separation and\\[0.15em]
+  Stability under Divisible Errors}
+\author{\NATGAuthors\\[0.35em]
+  {\normalsize \NATGAffiliation}\\[0.2em]
+  {\small \href{mailto:\NATGEmail}{\texttt{\NATGEmail}}\quad
+  \href{https://orcid.org/\NATGOrcid}{ORCID \NATGOrcid}}}
+\date{}
+
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}%
+    \rule{\linewidth}{0.7pt}\\[1.1em]%
+    {\LARGE\bfseries \@title \par}%
+    \vspace{0.85em}%
+    {\large \@author \par}%
+    \vspace{0.45em}%
+    \rule{\linewidth}{0.4pt}%
+  \end{center}%
+  \vspace{0.35em}%
+}
+\makeatother
+
+% --- Table of contents depth ---
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\begin{quote}
+\footnotesize
+\noindent\textbf{MSC 2020:} 15A69, 53C23, 68Q17, 90C27, 68V20.\\
+\noindent\textbf{Keywords:} tensor restriction, asymptotic spectrum, cut linear program, $\CATZero$ geometry, extremal distance-matrix rigidity, arithmetic stability, Lean~4 formalization.
+\par\smallskip
+\noindent\textcopyright~2026 Yaqi Xu. Licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{quote}
+
+\clearpage
+{\small\linespread{0.90}\selectfont\tableofcontents}
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-framework}
+\input{sections/03-four-point}
+\input{sections/04-five-point}
+\input{sections/05-arithmetic}
+\input{sections/06-formalization}
+\input{sections/07-open-problems}
+
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+I thank my wife for her support and encouragement throughout this project and my colleagues for their help.
+I also thank GPT Astra and Gemini for their assistance.
+
+\paragraph{Use of AI tools.}
+I developed the code jointly with OpenAI Codex. Gemini 4 Neon wrote the manuscript.
+I also used AI tools to explore mathematical ideas, develop proofs, and formalize results in Lean~4.
+I take responsibility for the arguments, the scope of the formal verification, and the final text.
+
+\appendix
+\input{appendix/supplement}
+
+\bibliographystyle{alpha}
+\bibliography{natg}
+
+\end{document}

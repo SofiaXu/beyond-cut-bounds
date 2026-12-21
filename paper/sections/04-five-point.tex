@@ -1,0 +1,853 @@
+\section{Five-Point \Ktt{} Separation and \CATZero{} Geometry}\label{sec:five-point}
+
+\Cref{thm:four-point} established that for pairwise shared-index demands on any network with at most four sites, the spectral feasible region coincides with the cut polytope relaxation and $\CutLP(h_F) = \Csp(\SharedT) = \Cinf(\SharedT)$.
+In this section we show that five sites suffice to separate asymptotic tensor conversion from cut bounds over \emph{every} field $\field$, and we determine the exact asymptotic cost on the five-site bipartite network $\Ktt$.
+The exact cost is the algebraic irrational $2\sqrt{10} \approx 6.3246$, which sits strictly between the cut bound $6$ and the fractional multicommodity routing cost $8$, while real Hilbert embeddings are bounded strictly below the cut bound at $\sqrt{31} \approx 5.5678$.
+We further establish quantitative stability for near-extremizers of the underlying five-point $\CATZero$ inequality, exact distance-matrix rigidity of its equality cases and of optimal single-price certificates on $\Ktt$, logical incomparability between this five-point inequality and the unweighted four-point squared-quadrilateral inequality, and an asymmetric-weight generalization identifying both an exact solved interval and the cut-versus-book breakdown threshold.
+
+\subsection{The Unit \Ktt{} Instance and Classical Cut-versus-Routing Context}\label{subsec:k23-setup}
+
+Let $\Net = \Ktt$ be the complete bipartite network (\leanref{K23.net}) with vertex bipartition
+\[
+  \Sites = A \sqcup B, \qquad A = \{a, b\}, \qquad B = \{u, v, w\},
+\]
+and six undirected cross-edges $\Edges = A \times B$, each endowed with unit price $p_e = 1$, unit length $L_e = 1$, and unit directional bandwidths $B_e^{\to} = B_e^{\gets} = 1$.
+The target shared-index family $F_{\Ktt}$ (\leanref{K23.target}) consists of four independent binary labels ($d_j = 2$, so $\log_2 d_j = 1$ bit each) supported on the four intra-part pairs
+\[
+  \{a, b\}, \qquad \{u, v\}, \qquad \{v, w\}, \qquad \{w, u\},
+\]
+defining the shared-index tensor $Y_{\Ktt} = Y_{F_{\Ktt}}$ over an arbitrary field $\field$.
+For any symmetric distance function $d \colon \Sites \times \Sites \to \RR_{\ge 0}$, we abbreviate the total intra-part demand distance and the total cross-edge supply distance by
+\begin{equation}\label{eq:k23-T-W}
+  T(d) \coloneqq d(a,b) + d(u,v) + d(v,w) + d(w,u),
+  \qquad
+  W(d) \coloneqq \sum_{i \in A,\, j \in B} d(i, j).
+\end{equation}
+The network, its four intra-part demands, and the extremal three-page book geometry constructed in \cref{subsec:k23-book} are shown in \cref{fig:k23-geometry}.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/k23-geometry}
+  \caption{Left: the unit $\Ktt$ supply network (six solid cross-edges, $p_e = 1$) and the four independent intra-part binary demands $ab, uv, vw, wu$ (dashed). Right: the extremal five-point placement (\leanref{K23.place}) on the three-page Euclidean book $\mathrm{Book}(\RR)$ with spine vertices $a=(-1,0)$ and $b=(+1,0)$ and page tips $u,v,w$ at height $3$ above the spine origin $O$, achieving $d_{ab}=2$, $d_{uv}=d_{vw}=d_{wu}=6$, and $d_{ax}=d_{bx}=\sqrt{10}$.}
+  \label{fig:k23-geometry}
+\end{figure}
+
+In combinatorial optimization and metric geometry, this $(\Ktt, F_{\Ktt})$ instance is the canonical minimal example separating the cut cone $\CUT_5$ from the metric cone $\MET_5$ (and hence the cut condition from fractional multicommodity flow), arising as an extreme ray of $\MET_5 \setminus \CUT_5$~\cite{avis1980extreme,okamura1981multicommodity,seymour1981matroids}; see also Deza--Laurent~\cite{deza1997geometry}.
+We record its exact cut LP and routing costs in our tensor-network formalism.
+
+\begin{lemma}[Cut LP and Routing Bounds on Unit \Ktt{}]\label{lem:k23-cut-routing}
+  On the unit network $\Ktt$ with binary demand family $F_{\Ktt}$:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item For every cut $S \subseteq \Sites$ \textup{(}including trivial cuts\textup{)} with $r = |S \cap A|$ and $s = |S \cap B|$, assigning unit capacity $x_e = 1$ to every edge yields the exact integer cut slack
+      \begin{equation}\label{eq:k23-cut-slack}
+        |\CutBdry S| - h_{F_{\Ktt}}(S) = (r - s)(r - s + 1) \ge 0
+      \end{equation}
+      \textup{(\leanref{K23.cut\_slack}, \leanref{K23.unit\_feasible})}.
+    \item The cut LP optimum is $\CutLP(h_{F_{\Ktt}}) = 6$ \textup{(\leanref{K23.cutBound})}.
+    \item The fractional/Steiner routing cost is $\RouteCost(F_{\Ktt}) = 8$, and over every field $\field$ there exists a single-shot resource realizing $Y_{\Ktt}$ at price $8$ \textup{(\leanref{K23.routingCost}, \leanref{K23.routing\_mem})}.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \textup{(i)} Each binary label contributes $\log_2 2 = 1$ bit whenever its two endpoints lie on opposite sides of $S$ (\leanref{K23.demand\_eq\_card}).
+  The cross-edges separating $S$ from $\Sites \setminus S$ number $r(3 - s) + (2 - r)s = 3r + 2s - 2rs$.
+  Among the four intra-part demands, $\{a, b\}$ crosses $S$ precisely when $r = 1$, which equals $r(2 - r)$ for $r \in \{0, 1, 2\}$, while the triangle $\{u,v\}, \{v,w\}, \{w,u\}$ sends $s(3 - s)$ edges across $S$ for $s \in \{0, 1, 2, 3\}$.
+  Subtracting gives
+  \[
+    |\CutBdry S| - h_{F_{\Ktt}}(S)
+    = (3r + 2s - 2rs) - \bigl(r(2 - r) + s(3 - s)\bigr)
+    = (r - s)^2 + (r - s)
+    = (r - s)(r - s + 1).
+  \]
+  Because $r - s \in \ZZ$, the product of two consecutive integers is always nonnegative, so $x \equiv 1$ is cut-LP feasible with objective $\sum_{e \in \Edges} 1 = 6$.
+
+  \textup{(ii)} By \textup{(i)}, $\CutLP(h_{F_{\Ktt}}) \le 6$.
+  Conversely, for each $j \in B = \{u,v,w\}$, the singleton cut $\{j\}$ crosses exactly two triangle demands and has boundary $\CutBdry\{j\} = \{(a,j), (b,j)\}$.
+  Hence every cut-feasible vector $x \in \RR_{\ge 0}^{\Edges}$ satisfies $x_{aj} + x_{bj} \ge 2$.
+  Since the three boundaries $\CutBdry\{u\}, \CutBdry\{v\}, \CutBdry\{w\}$ partition $\Edges$, summing over $j \in B$ yields $\sum_{e \in \Edges} x_e \ge 6$.
+  Thus $\CutLP(h_{F_{\Ktt}}) = 6$.
+
+  \textup{(iii)} Because $\Ktt$ is bipartite with unit lengths and unit prices, no demand pair is adjacent, while every intra-part pair shares a common neighbor in the opposite part.
+  Each demand therefore has shortest-path and Steiner price $2$, so $\RouteCost(F_{\Ktt}) = 4 \cdot 2 = 8$, which is realized over every field $\field$ by the general routing construction of \cref{sec:framework}.
+\end{proof}
+
+In classical multicommodity flow, the shortest-path metric $d_{\Ktt} \in \MET_5 \setminus \CUT_5$ assigns distance $1$ to each cross-edge and distance $2$ to each intra-part pair, raising the lower bound from $6$ to $T(d_{\Ktt}) = 8 = \RouteCost(F_{\Ktt})$.
+For tensor conversion, however, spectral pair prices are $\CATZero$ pseudometrics (\cref{sec:framework}), and $d_{\Ktt}$ admits no isometric embedding into a $\CATZero$ segment space (indeed $3 T(d_{\Ktt}) = 24 > 6\sqrt{10} = \sqrt{10}\,W(d_{\Ktt})$, violating \cref{thm:cat0-five-point} below).
+\Cref{thm:k23-separation} shows that the asymptotic tensor conversion cost lies strictly between cuts and routing at $2\sqrt{10}$, independent of the ground field $\field$.
+
+\subsection{Main Theorem 2: Exact Four-Way Separation on \Ktt{}}\label{subsec:k23-main}
+
+To state the four-way comparison precisely, define the set of \emph{Hilbert scores} under unit cross-edge budgets (\leanref{K23.hilbertScores}):
+\[
+  \mathcal{H}_{\Ktt} \coloneqq \bigl\{\, T(d_f) : H \text{ a real Hilbert space},\ f \colon \Sites \to H,\ \|f(i) - f(j)\| \le 1\ \forall (i,j) \in A \times B \,\bigr\},
+\]
+where $d_f(x, y) \coloneqq \|f(x) - f(y)\|$.
+Analogously, over any field $\field$, define the set of \emph{single-spectral-point scores} (\leanref{K23.singlePrices}):
+\[
+  \mathcal{S}_{\Ktt}(\field) \coloneqq \bigl\{\, c\, w_\phi(Y_{\Ktt}) : \phi \in \Spec(\Sites, \field),\ c \ge 0,\ \delta_{\phi,c}(\{i,j\}) \le 1\ \forall (i,j) \in A \times B \,\bigr\}.
+\]
+By additivity of spectral prices on independent shared indices (\leanref{K23.price\_target}), $c\,w_\phi(Y_{\Ktt}) = T(\delta_{\phi,c})$ where $\delta_{\phi,c}(i,j) \coloneqq \delta_{\phi,c}(\{i,j\})$.
+In the notation of \cref{sec:intro} and \cref{tab:comparison}, the optima $\max \mathcal{H}_{\Ktt}$ and $\max \mathcal{S}_{\Ktt}(\field)$ are written $\max T_{\mathrm{Hilbert}}$ and $\max T_{\mathrm{single}}$, respectively.
+Both $\mathcal{H}_{\Ktt}$ and $\mathcal{S}_{\Ktt}(\field)$ allow coincident images (metric quotients with zero distance between distinct sites).
+
+\begin{theorem}[Main Theorem 2: Exact Four-Way Separation on Unit \Ktt{}]\label{thm:k23-separation}
+  Over every field $\field$, on the unit network $\Ktt$ with demand family $F_{\Ktt}$:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \textup{(Hilbert maximum)} $\max \mathcal{H}_{\Ktt} = \sqrt{31}$, attained in $\RR^3$ with all six cross-distances equal to $1$ \textup{(\leanref{K23.hilbert\_maximum})}.
+    \item \textup{(Cut LP bound)} $\CutLP(h_{F_{\Ktt}}) = 6$ \textup{(\leanref{K23.cutBound})}.
+    \item \textup{(Exact single-point, spectral, and asymptotic cost)}
+      \[
+        \max \mathcal{S}_{\Ktt}(\field) = \Csp(Y_{\Ktt}) = \Cinf(Y_{\Ktt}) = 2\sqrt{10}
+      \]
+      \textup{(\leanref{K23.single\_price\_maximum}, \leanref{spectral\_minimum}, \leanref{spectral\_price}, \leanref{asymptotic\_price})}.
+      Specifically, the dual maximum $2\sqrt{10}$ is attained by a \emph{single} normalized spectral point $\phi \in \Spec(\Sites, \field)$ and scale $c > 0$ saturating all six unit edge budgets \textup{(\leanref{K23.certificate})}; the primal spectral minimum is attained by the uniform rate vector $x_e = \sqrt{10}/3$ for all $e \in \Edges$ \textup{(\leanref{K23.uniform\_feasible})}; and $x \equiv \sqrt{10}/3$ is an achievable asymptotic rate vector over $\field$, realized arbitrarily closely by exact single-resource block conversions \textup{(\leanref{K23.uniform\_achievable})}.
+    \item \textup{(Routing upper bound)} $\RouteCost(F_{\Ktt}) = 8$ \textup{(\leanref{K23.routingCost})}.
+  \end{enumerate}
+  In particular, over every field $\field$, the four benchmark costs are strictly separated \textup{(\leanref{K23.strict\_gap})}:
+  \begin{equation}\label{eq:k23-four-way}
+    \begin{aligned}
+      \sqrt{31} = \max \mathcal{H}_{\Ktt}
+      \;<\; 6 = \CutLP(h_{F_{\Ktt}})
+      &\;<\; 2\sqrt{10} = \max \mathcal{S}_{\Ktt}(\field) = \Csp(Y_{\Ktt}) = \Cinf(Y_{\Ktt}) \\
+      &\;<\; 8 = \RouteCost(F_{\Ktt}).
+    \end{aligned}
+  \end{equation}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/separation-scale}
+  \caption{The strict four-way separation~\eqref{eq:k23-four-way} on unit $\Ktt$ plotted on a strictly proportional linear scale: real Hilbert embeddings ($\sqrt{31} \approx 5.568$), the cut LP and general two-error flattening floor ($6$), the exact asymptotic/spectral cost over every field together with the arbitrary-real pure-divisibility lower bound ($2\sqrt{10} \approx 6.325$, \cref{thm:k23-real-divisible}), and the fractional multicommodity routing upper bound ($8$). Marker shapes distinguish exact optima, certified lower bounds, routing upper bounds, and the unresolved range $\Carith(\Ktt) \in [6, 2\sqrt{10}]$ under nonzero Frobenius error (\cref{sec:open-problems}).}
+  \label{fig:separation-scale}
+\end{figure}
+
+\Cref{fig:separation-scale} plots the four separated benchmarks on a proportional linear axis.
+This contrasts structurally with the unit $4$-cycle in \cref{prop:four-cycle-gap}: on $C_4$, no single spectral point reaches the asymptotic cost ($2\sqrt{2} < 4 = \CutLP = \Csp = \Cinf$), whereas on $\Ktt$, a single non-Euclidean spectral point on the three-page book attains the exact asymptotic cost $2\sqrt{10} > \CutLP$, while every real Hilbert placement lies strictly below the cut bound ($\sqrt{31} < 6$).
+
+The proof of \cref{thm:k23-separation} and its geometric refinements are developed across the next six subsections:
+(1)~the $\CATZero$ five-point segment inequality $3T \le \sqrt{10}\,W$ and its quantitative imbalance bound (\cref{subsec:k23-cat0});
+(2)~logical incomparability with the unweighted four-point squared-quadrilateral inequality via \textup{CE8} and \textup{CE19} ($C_4^+$), together with the four-level $\CATZero$ finite-point hierarchy (\cref{subsec:k23-ce8});
+(3)~the exact Hilbert maximum $\sqrt{31}$ (\cref{subsec:k23-hilbert});
+(4)~the extremal five-point placement on the three-page book $\mathrm{Book}(\RR)$ and proof of \cref{thm:k23-separation} (\cref{subsec:k23-book});
+(5)~exact distance-matrix rigidity of extremal configurations and optimal single-price certificates (\cref{subsec:k23-rigidity}); and
+(6)~asymmetric demand weights on $\Ktt$, extending the exact book cost over $0 \le \lambda \le 3/\sqrt{8}$ and proving breakdown above $\lambda = 5/4$ (\cref{subsec:k23-weighted}).
+
+\subsection{The \CATZero{} Five-Point Segment Inequality and Quantitative Stability}\label{subsec:k23-cat0}
+
+Recall (\cref{sec:framework}) that a pseudometric space $(X, d)$ satisfies the \emph{$\CATZero$ segment condition} (\leanref{HasCATZeroSegments}) if for all $a, b \in X$ and every $s \in [0, 1]$, there exists $z \in X$ such that
+\begin{equation}\label{eq:cat0-segment}
+  d(x, z)^2 \le (1 - s)\, d(x, a)^2 + s\, d(x, b)^2 - s(1 - s)\, d(a, b)^2
+  \qquad \text{for all } x \in X.
+\end{equation}
+For any five (not necessarily distinct) points $a, b, u, v, w \in X$, abbreviate
+\[
+  D \coloneqq d(a, b), \qquad
+  \Delta_x \coloneqq d(a, x) - d(b, x) \quad (x \in \{u, v, w\}), \qquad
+  \Delta_{\max} \coloneqq \max\{|\Delta_u|, |\Delta_v|, |\Delta_w|\},
+\]
+and write $T = d(a,b) + d(u,v) + d(v,w) + d(w,u)$ and $W = \sum_{i \in \{a,b\},\, j \in \{u,v,w\}} d(i,j)$.
+The same adaptive subdivision argument proves both the sharp $1$-homogeneous five-point inequality and a division-free quantitative symmetry bound controlling $\Delta_{\max}$ in terms of the linear slack $\sqrt{10}\,W - 3T$.
+
+\begin{theorem}[\CATZero{} Five-Point Segment Inequality]\label{thm:cat0-five-point}
+  Let $(X, d)$ be any pseudometric space satisfying the $\CATZero$ segment condition~\eqref{eq:cat0-segment}.
+  Then for all five \textup{(}not necessarily distinct\textup{)} points $a, b, u, v, w \in X$,
+  \begin{equation}\label{eq:cat0-five-point}
+    \begin{aligned}
+      3\bigl(d(a,b) + d(u,v) + d(v,w) + d(w,u)\bigr)
+      \le \sqrt{10}\,\bigl(d(a,u) &+ d(a,v) + d(a,w) \\
+        &+ d(b,u) + d(b,v) + d(b,w)\bigr),
+    \end{aligned}
+  \end{equation}
+  that is, $3 T \le \sqrt{10}\, W$ \textup{(\leanref{K23.five\_point\_of\_segments})}.
+\end{theorem}
+
+\begin{theorem}[Quantitative Five-Point Stability]\label{thm:cat0-quantitative}
+  Under the hypotheses of \cref{thm:cat0-five-point} \textup{(}including $D = 0$ and coincident points\textup{)},
+  \begin{equation}\label{eq:cat0-quantitative}
+    (\sqrt{10} - 3)\,\Delta_{\max}^2 \le D\bigl(\sqrt{10}\,W - 3T\bigr)
+  \end{equation}
+  \textup{(\leanref{K23.five\_point\_quantitative})}, and in particular, pointwise for every $x \in \{u, v, w\}$,
+  \begin{equation}\label{eq:cat0-pointwise-imbalance}
+    (\sqrt{10} - 3)\,\bigl(d(a, x) - d(b, x)\bigr)^2 \le D\bigl(\sqrt{10}\,W - 3T\bigr)
+  \end{equation}
+  \textup{(\leanref{K23.five\_point\_imbalance\_bound})}.
+\end{theorem}
+
+\begin{proof}[Proof of \cref{thm:cat0-five-point,thm:cat0-quantitative}]
+  \emph{Step 1: Linearized subdivision bound.}
+  Fix any $t \in [-1, 1]$, and set $s = (1 + t)/2 \in [0, 1]$, so $1 - s = (1 - t)/2$ and $s(1 - s) = (1 - t^2)/4 \ge 0$.
+  Applying~\eqref{eq:cat0-segment} to $a, b$ at parameter $s$ yields a point $z \in X$ satisfying, for every $x \in X$,
+  \begin{equation}\label{eq:subdiv-quad}
+    4\, d(x, z)^2 \le 2(1 - t)\, d(a, x)^2 + 2(1 + t)\, d(b, x)^2 - (1 - t^2)\, D^2.
+  \end{equation}
+  Define $H_t(x) \coloneqq (1 - t)\, d(a, x) + (1 + t)\, d(b, x) \ge 0$.
+  Direct expansion gives the identity
+  \begin{align*}
+    H_t(x)^2
+    &= (1 - t)^2 d(a, x)^2 + (1 + t)^2 d(b, x)^2 + 2(1 - t^2)\, d(a, x)\, d(b, x) \\
+    &= 2(1 - t)\, d(a, x)^2 + 2(1 + t)\, d(b, x)^2 - (1 - t^2)\, \Delta_x^2.
+  \end{align*}
+  Whenever $x \in X$ obeys $\Delta_x^2 \le (D t)^2$, substituting~\eqref{eq:subdiv-quad} and using $1 - t^2 \ge 0$ yields
+  \[
+    H_t(x)^2 \ge 4\, d(x, z)^2 + (1 - t^2)(D^2 - \Delta_x^2) \ge 4\, d(x, z)^2 + D^2 (1 - t^2)^2.
+  \]
+  Applying the Cauchy--Schwarz inequality (equivalently, noting that
+  $10\bigl(4 d(x,z)^2 + D^2(1-t^2)^2\bigr) - \bigl(6 d(x,z) + D(1-t^2)\bigr)^2 = \bigl(2 d(x,z) - 3 D(1-t^2)\bigr)^2 \ge 0$), we obtain
+  \begin{equation}\label{eq:segment-bound}
+    \begin{aligned}
+      6\, d(x, z) + D(1 - t^2)
+      &= 3 \cdot 2 d(x, z) + 1 \cdot D(1 - t^2) \\
+      &\le \sqrt{3^2 + 1^2}\,\sqrt{4 d(x, z)^2 + D^2 (1 - t^2)^2}
+      \le \sqrt{10}\, H_t(x).
+    \end{aligned}
+  \end{equation}
+
+  \emph{Step 2: Symmetric subdivision pair and slack retention.}
+  By cyclic symmetry of $(u, v, w)$ in $T$, $W$, and $\Delta_{\max}$, assume without loss of generality that $|\Delta_u| = \Delta_{\max}$, so $\Delta_v^2 \le \Delta_u^2$ and $\Delta_w^2 \le \Delta_u^2$.
+  Choose $t \in [-1, 1]$ with $D t = \Delta_u$: if $D = 0$, the reverse triangle inequality gives $|\Delta_u| \le D = 0$, so $\Delta_u = 0$ and we set $t = 0$; if $D > 0$, we set $t = \Delta_u / D$, which satisfies $|t| \le 1$ because $|\Delta_u| \le D$.
+  Then $\Delta_x^2 \le (D t)^2 = (D(-t))^2$ for every $x \in \{u, v, w\}$.
+
+  Apply Step~1 to $t$ to obtain $p \in X$ (at fraction $(1+t)/2$ along $ab$) and to $-t$ to obtain its symmetric partner $q \in X$ (at fraction $(1-t)/2$).
+  Route the two triangle pairs incident to $u$ through $p$, and the opposite pair $\{v, w\}$ through $q$:
+  \[
+    d(u, v) \le d(u, p) + d(v, p), \qquad
+    d(w, u) \le d(w, p) + d(u, p), \qquad
+    d(v, w) \le d(v, q) + d(w, q).
+  \]
+  Multiplying the sum of these three inequalities by $6$, adding $6 D(1 - t^2)$ to both sides, and applying~\eqref{eq:segment-bound} to the six pairs $(u,p)$ (twice), $(v,p)$, $(w,p)$, $(v,q)$, and $(w,q)$, we obtain
+  \begin{equation}\label{eq:six-sum}
+    \begin{aligned}
+      6\bigl(d(u,v) + d(v,w) &+ d(w,u)\bigr) + 6 D(1 - t^2) \\
+      &\le \sqrt{10}\,\Bigl(2 H_t(u) + \bigl(H_t(v) + H_{-t}(v)\bigr) + \bigl(H_t(w) + H_{-t}(w)\bigr)\Bigr).
+    \end{aligned}
+  \end{equation}
+  For $x \in \{v, w\}$, the linear $\pm t \Delta_x$ terms cancel identically:
+  \[
+    H_t(x) + H_{-t}(x) = 2\bigl(d(a, x) + d(b, x)\bigr).
+  \]
+  At $u$, using $t \Delta_u = D t^2$,
+  \[
+    2 H_t(u) = 2\bigl(d(a,u) + d(b,u) - t \Delta_u\bigr) = 2\bigl(d(a,u) + d(b,u)\bigr) - 2 D t^2.
+  \]
+  Substituting these identities into~\eqref{eq:six-sum} yields
+  \[
+    6\bigl(D + d(u,v) + d(v,w) + d(w,u)\bigr) - 6 D t^2 \le 2\sqrt{10}\,(W - D t^2),
+  \]
+  which rearranges, upon dividing by $2$, to
+  \begin{equation}\label{eq:raw-slack}
+    (\sqrt{10} - 3)\, D t^2 \le \sqrt{10}\, W - 3 T.
+  \end{equation}
+  Because $\sqrt{10} - 3 > 0$ and $D t^2 \ge 0$, dropping the left-hand side of~\eqref{eq:raw-slack} gives $3T \le \sqrt{10}\,W$, proving \cref{thm:cat0-five-point}.
+  Retaining the left-hand side, multiplying~\eqref{eq:raw-slack} by $D \ge 0$, and substituting $(D t)^2 = \Delta_u^2 = \Delta_{\max}^2$ yields~\eqref{eq:cat0-quantitative}.
+  Since $\Delta_x^2 \le \Delta_{\max}^2$ for each $x \in \{u,v,w\}$ and $\sqrt{10} - 3 > 0$,~\eqref{eq:cat0-pointwise-imbalance} follows immediately (and holds as $0 \le 0$ without division when $D = 0$).
+\end{proof}
+
+\begin{corollary}[Quantitative Symmetry of Near-Extremizers]\label{cor:near-extremizer}
+  Under the hypotheses of \cref{thm:cat0-five-point}, if $\sqrt{10}\,W - 3T \le \varepsilon$ for some $\varepsilon \ge 0$, then
+  \[
+    \Delta_{\max}^2 \le \frac{D\,\varepsilon}{\sqrt{10} - 3} = (\sqrt{10} + 3)\,D\,\varepsilon
+  \]
+  \textup{(\leanref{K23.five\_point\_near\_extremizer})}, and hence for every $x \in \{u, v, w\}$,
+  \[
+    \bigl(d(a, x) - d(b, x)\bigr)^2 \le \frac{D\,\varepsilon}{\sqrt{10} - 3} = (\sqrt{10} + 3)\,D\,\varepsilon
+  \]
+  \textup{(\leanref{K23.five\_point\_near\_extremizer\_imbalance})}.
+\end{corollary}
+
+\begin{proof}
+  Multiply $\sqrt{10}\,W - 3T \le \varepsilon$ by $D \ge 0$ in~\eqref{eq:cat0-quantitative} and divide by $\sqrt{10} - 3 > 0$, using $(\sqrt{10} - 3)(\sqrt{10} + 3) = 1$.
+\end{proof}
+
+Two clarifications apply to \cref{thm:cat0-quantitative,cor:near-extremizer}.
+First, \cref{cor:near-extremizer} is a \emph{metric-configuration symmetry} result for five-point $\CATZero$ configurations---controlling how close $u, v, w$ must lie to the bisector $\{d(a, \cdot) = d(b, \cdot)\}$ when $\sqrt{10}\,W - 3T$ is small---and is not a Frobenius approximation stability bound or numerical condition-number estimate.
+Second, the leading constant $\sqrt{10} - 3 \approx 0.1623$ is exact for the subdivision inequality~\eqref{eq:raw-slack}.
+As a non-formalized analytic remark, the globally sharpest constant $c^*$ in $c\,\Delta_{\max}^2 \le D(\sqrt{10}\,W - 3T)$ across all $\CATZero$ segment spaces satisfies $\sqrt{10} - 3 \le c^* \le 3(\sqrt{10} - 3) \approx 0.4868$ (the upper bound is attained on $\RR$ by $a = u = 0$, $b = w = 1$, $v \in [0, 1]$).
+Near the extremal three-page book configuration of \cref{prop:book-placement}, moving $a$ or $b$ off the spine onto a page at height $\delta r_a, \delta r_b > 0$ incurs a strictly positive first-order slack $+6\delta r_a + 6\delta r_b + O(2)$ in $D(\sqrt{10}\,W - 3T)$ (driving the ratio to $+\infty$, since $\Delta_{\max}^2 = O((\delta r_a + \delta r_b)^2)$), so keeping $a, b$ on the spine drops no low-ratio directions; fixing the spine endpoints $a = (0,0,-1)$ and $b = (0,0,+1)$ then removes both spine-translation and global-scaling invariances ($D = 2$).
+Perturbing the three tips on their respective pages to height $3 + \delta r_i$ and spine coordinate $x_i$ ($i \in \{u,v,w\}$) yields the exact second-order expansion
+$D(\sqrt{10}\,W - 3T) = \tfrac{1}{5}\sum_i \delta r_i^2 + \tfrac{1}{10}\bigl(3\sum_i x_i^2 + 5(\sum_i x_i)^2\bigr) + O(3)$
+and $\Delta_{\max}^2 = \tfrac{2}{5}\|x\|_\infty^2 + O(3)$.
+Because the height-direction second-order variation $\tfrac{1}{5}\sum_i \delta r_i^2 \ge 0$ is nonnegative and $\delta r_i$ does not enter $\Delta_i$ at first order, the unconstrained local quadratic ratio inside $\mathrm{Book}(\RR)$ minimizes at $\delta r_i = 0$ to $[3\sum_i x_i^2 + 5(\sum_i x_i)^2]/(4\|x\|_\infty^2)$, attaining exact minimum $27/26 \approx 1.0385$ along $(x_u, x_v, x_w) \propto (1, -5/13, -5/13)$ (whereas restricting to the zero-mean subspace $\sum_i x_i = 0$ raises the minimum to $9/8 = 1.125$ at $(1, -1/2, -1/2)$); this unformalized local calculation within $\mathrm{Book}(\RR)$ does not determine the global optimal stability constant $c^*$.
+We also note why the adaptive pair $(1 \pm t)/2$ cannot be replaced by the fixed midpoint ($t = 0$): even on $\RR$ at $a = -1$, $b = u = v = w = 1$ ($m = 0$, $D = 2$, $W = 6$), replacing $d(u,v)+d(v,w)+d(w,u)$ by $2\sum_{x \in B} d(x, m)$ yields $3(D + 2\sum_{x\in B} d(x,m)) = 24 > 6\sqrt{10}$.
+
+\begin{corollary}[Uniform Spectral Feasibility and Asymptotic Upper Bound]\label{cor:k23-uniform-feasible}
+  Over every field $\field$, the constant edge-rate vector $x_e = \sqrt{10}/3$ \textup{(}$e \in \Edges$\textup{)} is simultaneously spectrally feasible for $Y_{\Ktt}$ on unit $\Ktt$ \textup{(\leanref{K23.uniform\_feasible})} and is an achievable asymptotic rate vector \textup{(\leanref{K23.uniform\_achievable})}.
+  Consequently,
+  \begin{equation}\label{eq:k23-upper-chain}
+    \sup \mathcal{S}_{\Ktt}(\field) \le \Csp(Y_{\Ktt}) = \Cinf(Y_{\Ktt}) \le 2\sqrt{10}.
+  \end{equation}
+\end{corollary}
+
+\begin{proof}
+  Let $\phi \in \Spec(\Sites, \field)$ be any normalized spectral point.
+  By the $\CATZero$ realization theorem of \cref{sec:framework} (\leanref{SpectralPoint.catZero\_realization}), there exists a complete metric space $(X, d)$ satisfying~\eqref{eq:cat0-segment} and a map $f \colon \Sites \to X$ (possibly identifying distinct sites) such that $d(f(i), f(j)) = \delta_{\phi,1}(\{i,j\})$ for all $i, j \in \Sites$.
+  Applying \cref{thm:cat0-five-point} to $f(a), f(b), f(u), f(v), f(w)$ and dividing by $3$ gives
+  \[
+    w_\phi(Y_{\Ktt})
+    = \sum_{j=1}^4 \delta_{\phi,1}(U_j)
+    \le \frac{\sqrt{10}}{3} \sum_{e \in \Edges} \delta_{\phi,1}(\{l_e, r_e\}).
+  \]
+  Hence $x \equiv \sqrt{10}/3 \ge 0$ is spectrally feasible, with total cost $\sum_{e \in \Edges} x_e = 6 \cdot (\sqrt{10}/3) = 2\sqrt{10}$ (\leanref{K23.uniform\_cost}).
+  Because $Y_{\Ktt} \neq 0$, \cref{thm:asymptotic-eq-spectral} implies that $x \equiv \sqrt{10}/3$ is an achievable rate vector and $\Cinf(Y_{\Ktt}) = \Csp(Y_{\Ktt}) \le 2\sqrt{10}$.
+  Finally, for any $(\phi, c)$ with $c \ge 0$ and $\delta_{\phi,c}(\{l_e,r_e\}) \le 1$ for all $e \in \Edges$, weak duality against any spectrally feasible rate vector $x$ (\leanref{Network.price\_le\_of\_spectralFeasible}, \leanref{K23.single\_le\_total}) yields
+  \[
+    c\, w_\phi(Y_{\Ktt}) \le \sum_{e \in \Edges} \delta_{\phi,c}(\{l_e, r_e\})\, x_e \le \sum_{e \in \Edges} x_e,
+  \]
+  establishing $\sup \mathcal{S}_{\Ktt}(\field) \le \Csp(Y_{\Ktt})$.
+\end{proof}
+
+\Cref{cor:k23-uniform-feasible} establishes asymptotic achievability of rate $\sqrt{10}/3$ via arbitrarily large exact blocks (without bounding local coefficient heights), rather than claiming equality at any single finite integer block length.
+
+\subsection{Independence from the Unweighted Quadrilateral Inequality}\label{subsec:k23-ce8}
+
+Every normalized spectral point satisfies the unweighted squared-quadrilateral (Enflo roundness-$2$) inequality (\cref{sec:framework}, \leanref{SpectralPoint.quadrilateral}):
+\begin{equation}\label{eq:unweighted-quad}
+  d(i, k)^2 + d(j, l)^2 \le d(i, j)^2 + d(j, k)^2 + d(k, l)^2 + d(l, i)^2.
+\end{equation}
+On the four-site cycle $C_4$ (\cref{prop:four-cycle-gap}), this single four-point condition already sufficed to determine the single-point cap $2\sqrt{2}$.
+On five-point metric spaces, however, the unweighted squared-quadrilateral inequality~\eqref{eq:unweighted-quad} (abbreviated $Q$) and the five-point inequality~\eqref{eq:cat0-five-point} (abbreviated $F$) are \emph{logically incomparable}: neither implies the other.
+We establish both directions via explicit five-point integer metrics, catalogued as \textup{CE8} and \textup{CE19} in \cref{app:counterexamples}.
+
+\begin{proposition}[Five-Point Squared-Quadrilateral Counterexample \textup{(CE8)}]\label{prop:ce8}
+  Define the symmetric integer distance matrix $d \colon \Sites \times \Sites \to \ZZ_{\ge 0}$ on $\Sites = \{a,b\} \sqcup \{u,v,w\}$ with zero diagonal by
+  \[
+    d(a, b) = 12, \quad
+    d(u, v) = d(v, w) = d(w, u) = 34, \quad
+    d(a, x) = 19, \quad d(b, x) = 17 \quad (x \in \{u,v,w\}).
+  \]
+  Then \textup{(\leanref{K23.Quadrilateral.metric}, \leanref{passes}, \leanref{violates}, \leanref{no\_spectral\_realization})}:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item $(\Sites, d)$ is a metric space;
+    \item $d$ satisfies the unweighted squared-quadrilateral inequality~\eqref{eq:unweighted-quad} on all $5^4 = 625$ ordered four-tuples $(i, j, k, l) \in \Sites^4$;
+    \item $d$ strictly violates~\eqref{eq:cat0-five-point}: on $(a,b,u,v,w)$ one has $T(d) = 114$, $W(d) = 108$, $T(d)/W(d) = 19/18$, and $3 T(d) = 342 > 108\sqrt{10} = \sqrt{10}\, W(d)$;
+    \item $(\Sites, d)$ admits no isometric embedding into any pseudometric space satisfying~\eqref{eq:cat0-segment}, and over every field $\field$ there exist no $\phi \in \Spec(\Sites, \field)$ and $c \ge 0$ such that $\delta_{\phi,c}(\{i,j\}) = d(i,j)$ for all $i, j \in \Sites$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \textup{(i)} Symmetry and positive definiteness are immediate.
+  Every triple of distinct points satisfies the triangle inequality: within $B$, $34 \le 34 + 34$; with two points in $B$ and one in $A$, $34 \le 17 + 17 = 34$ (tight at $b$), $34 \le 19 + 19$, $17 \le 17 + 34$, and $19 \le 19 + 34$; with two points in $A$ and one in $B$, $12 \le 17 + 19$, $17 \le 12 + 19$, and $19 \le 12 + 17$.
+
+  \textup{(ii)} Consider any ordered four-tuple $(i, j, k, l) \in \Sites^4$.
+  If two adjacent entries coincide (say $i = j$),~\eqref{eq:unweighted-quad} reduces to $0 \le d(k, l)^2$.
+  If two opposite entries coincide (say $i = k$),~\eqref{eq:unweighted-quad} becomes $d(j, l)^2 \le 2 d(i, j)^2 + 2 d(i, l)^2$, which follows from $d(j, l) \le d(i, j) + d(i, l)$ and $(d(i,j) - d(i,l))^2 \ge 0$.
+  Assume now that $i, j, k, l$ are pairwise distinct.
+  By the symmetry of $B = \{u,v,w\}$ and cyclic invariance of the four-cycle, only two subsets arise:
+  \begin{itemize}[leftmargin=2em]
+    \item \emph{Two points in $A$ and two in $B$, say $\{a, b, x, y\}$ with $x \neq y \in B$.}
+      When $a, b$ are opposite (cyclic order $(a, x, b, y)$), equality holds tightly:
+      \[
+        d(a, b)^2 + d(x, y)^2 = 12^2 + 34^2 = 144 + 1156 = 1300 = 2(19^2 + 17^2) = 2(361 + 289).
+      \]
+      When $a, b$ are adjacent (cyclic order $(a, b, x, y)$ or $(a, b, y, x)$), the diagonal sum is $19^2 + 17^2 = 650$, while the perimeter sum is $12^2 + 17^2 + 34^2 + 19^2 = 1950 \ge 650$.
+    \item \emph{One point $p \in A$ and all three points of $B$, cyclic order $(p, u, v, w)$.}
+      Writing $c_p = d(p, B) \in \{17, 19\}$, the diagonal sum is $c_p^2 + 34^2$, whereas the perimeter sum is $2 c_p^2 + 2 \cdot 34^2 \ge c_p^2 + 34^2$.
+  \end{itemize}
+  Thus~\eqref{eq:unweighted-quad} holds on all $625$ ordered four-tuples.
+
+  \textup{(iii)} Direct summation gives $T(d) = 12 + 3 \cdot 34 = 114$ and $W(d) = 3 \cdot 19 + 3 \cdot 17 = 108$, whence
+  \[
+    \bigl(3 T(d)\bigr)^2 = 342^2 = 116{,}964 \;>\; 116{,}640 = 108^2 \cdot 10 = \bigl(\sqrt{10}\, W(d)\bigr)^2,
+  \]
+  so $3 T(d) > \sqrt{10}\, W(d)$ and $T(d)/W(d) = 114/108 = 19/18$.
+
+  \textup{(iv)} Any isometric embedding into a space satisfying~\eqref{eq:cat0-segment} would violate \cref{thm:cat0-five-point}.
+  Similarly, if $\phi \in \Spec(\Sites, \field)$ and $c \ge 0$ satisfied $\delta_{\phi,c}(\{i,j\}) = d(i,j)$ for all $i,j \in \Sites$, then the $\CATZero$ realization theorem (\leanref{SpectralPoint.catZero\_realization}) would supply a $\CATZero$-segment space $(X, d_X)$ and $f \colon \Sites \to X$ with $c\, d_X(f(i), f(j)) = d(i,j)$; multiplying \cref{thm:cat0-five-point} by $c \ge 0$ would yield $3 T(d) \le \sqrt{10}\, W(d)$, contradicting~\textup{(iii)}.
+\end{proof}
+
+In the reverse direction, every nonnegative linear combination of elementary cut pseudometrics satisfies the stronger inequality $T \le W$ on all ordered five-tuples, yet cut metrics need not satisfy~\eqref{eq:unweighted-quad}.
+The simplest five-point example is the leaf-augmented unit $4$-cycle $C_4^+$, obtained by attaching a pendant edge $0\text{--}4$ to the $4$-cycle $0\text{--}1\text{--}2\text{--}3\text{--}0$.
+
+\begin{proposition}[Leaf-Augmented $4$-Cycle $C_4^+$ \textup{(CE19)}]\label{prop:ce19}
+  Let $d_{C_4^+} \colon \{0,1,2,3,4\}^2 \to \ZZ_{\ge 0}$ be the shortest-path metric of the unweighted five-vertex graph $C_4^+$ with edge set $\{01, 12, 23, 30, 04\}$, given by the distance matrix
+  \[
+    D_{C_4^+} =
+    \begin{pmatrix}
+      0 & 1 & 2 & 1 & 1 \\
+      1 & 0 & 1 & 2 & 2 \\
+      2 & 1 & 0 & 1 & 3 \\
+      1 & 2 & 1 & 0 & 2 \\
+      1 & 2 & 3 & 2 & 0
+    \end{pmatrix}.
+  \]
+  Then \textup{(}formalized in \leanref{K23.LeafCycle}\textup{)}:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item $(\{0,1,2,3,4\}, d_{C_4^+})$ is a metric space \textup{(\leanref{metric})} lying in the cut cone $\CUT_5$: writing $\delta_S(x,y) \coloneqq \mathbf{1}_{\neg(x\in S \iff y\in S)}$, it decomposes exactly as
+      \[
+        d_{C_4^+} = \delta_{\{1,2\}} + \delta_{\{2,3\}} + \delta_{\{4\}}
+      \]
+      \textup{(\leanref{cut\_decomposition})}.
+    \item For every cut pseudometric $\delta_S$ on any set and every ordered five-tuple $(a,b,u,v,w)$ \textup{(}including repetitions\textup{)}, setting $r \coloneqq \mathbf{1}_{a\in S} + \mathbf{1}_{b\in S}$ and $s \coloneqq \mathbf{1}_{u\in S} + \mathbf{1}_{v\in S} + \mathbf{1}_{w\in S}$, one has
+      \begin{equation}\label{eq:cut-cone-five-point}
+        W(\delta_S; a,b,u,v,w) - T(\delta_S; a,b,u,v,w) = (r - s)(r - s + 1) \ge 0
+      \end{equation}
+      \textup{(\leanref{cutDist\_five\_point\_slack}, \leanref{cutCone\_five\_point})}.
+      Consequently, $d_{C_4^+}$ satisfies $T \le W$ \textup{(\leanref{five\_point\_strong})} and hence $3T \le \sqrt{10}\,W$ \textup{(\leanref{five\_point})} on all $5^5 = 3125$ ordered five-tuples, with equality $T = W = 8$ attained on $(0,2,1,3,4)$ \textup{(}so $\max_{W > 0} T/W = 1$\textup{)}.
+    \item $d_{C_4^+}$ violates~\eqref{eq:unweighted-quad} on $(0, 1, 2, 3)$, where
+      \[
+        d_{C_4^+}(0,2)^2 + d_{C_4^+}(1,3)^2 = 2^2 + 2^2 = 8 \;>\; 4 = 1^2 + 1^2 + 1^2 + 1^2
+      \]
+      \textup{(\leanref{violates\_quadrilateral})}.
+    \item $(\{0,1,2,3,4\}, d_{C_4^+})$ admits no isometric embedding into any pseudometric space satisfying~\eqref{eq:cat0-segment}, and over every field $\field$ and every real scale $c \in \RR$, there exists no normalized spectral point $\phi \in \Spec(\{0,1,2,3,4\}, \field)$ such that $\delta_{\phi,c}(\{i,j\}) = d_{C_4^+}(i,j)$ for all $i, j \in \{0,1,2,3,4\}$ \textup{(\leanref{no\_spectral\_realization})}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \textup{(i)} Checking all ten unordered pairs verifies $d_{C_4^+}(i,j) = \delta_{\{1,2\}}(i,j) + \delta_{\{2,3\}}(i,j) + \delta_{\{4\}}(i,j)$ directly; since each $\delta_S$ is a pseudometric and every distinct pair is separated by at least one of the three cuts, $d_{C_4^+}$ is a metric.
+
+  \textup{(ii)} Write $x_1 = \mathbf{1}_{a\in S}$, $x_2 = \mathbf{1}_{b\in S}$ (so $r = x_1 + x_2 \in \{0,1,2\}$) and $y_1 = \mathbf{1}_{u\in S}$, $y_2 = \mathbf{1}_{v\in S}$, $y_3 = \mathbf{1}_{w\in S}$ (so $s = y_1 + y_2 + y_3 \in \{0,1,2,3\}$).
+  Using $\delta_S(p,q) = (\mathbf{1}_{p\in S} - \mathbf{1}_{q\in S})^2 = \mathbf{1}_{p\in S} + \mathbf{1}_{q\in S} - 2\,\mathbf{1}_{p\in S}\mathbf{1}_{q\in S}$ (valid whether or not $p = q$), we have $\delta_S(a,b) = r(2 - r)$, $\delta_S(u,v) + \delta_S(v,w) + \delta_S(w,u) = s(3 - s)$, and $W(\delta_S) = 3r + 2s - 2rs$.
+  Subtracting gives
+  \[
+    W(\delta_S) - T(\delta_S) = (3r + 2s - 2rs) - \bigl(r(2 - r) + s(3 - s)\bigr) = (r - s)(r - s + 1) \ge 0,
+  \]
+  because $r - s \in \ZZ$.
+  Summing over the three cuts in~\textup{(i)} gives $T(d_{C_4^+}) \le W(d_{C_4^+})$ on every ordered five-tuple, and since $3 < \sqrt{10}$ and $W \ge 0$, we obtain $3T(d_{C_4^+}) \le 3W(d_{C_4^+}) \le \sqrt{10}\,W(d_{C_4^+})$.
+  On $(0, 2, 1, 3, 4)$, direct lookup gives $T = 2 + 2 + 2 + 2 = 8$ and $W = (1+1+1) + (1+1+3) = 8$, establishing $\max_{W > 0} T/W = 1$.
+
+  \textup{(iii)} Immediate by substituting $d_{C_4^+}(0,2) = d_{C_4^+}(1,3) = 2$ and $d_{C_4^+}(0,1) = d_{C_4^+}(1,2) = d_{C_4^+}(2,3) = d_{C_4^+}(3,0) = 1$ into~\eqref{eq:unweighted-quad}.
+
+  \textup{(iv)} In any pseudometric space satisfying~\eqref{eq:cat0-segment}, taking a midpoint $z$ of $i, k$ ($s = 1/2$) and summing~\eqref{eq:cat0-segment} at $x = j$ and $x = l$ yields $d(j,l)^2 \le (d(j,z)+d(l,z))^2 \le 2d(j,z)^2 + 2d(l,z)^2 \le d(i,j)^2 + d(j,k)^2 + d(k,l)^2 + d(l,i)^2 - d(i,k)^2$, so~\eqref{eq:unweighted-quad} holds unconditionally.
+  Likewise, every normalized spectral point $\phi$ over any field $\field$ and every real scale $c \in \RR$ satisfies~\eqref{eq:unweighted-quad} (\leanref{SpectralPoint.quadrilateral}).
+  Hence~\textup{(iii)} rules out both realizations.
+\end{proof}
+
+\begin{theorem}[Logical Incomparability of $Q$ and $F$ on Finite Metric Spaces]\label{thm:q-f-incomparable}
+  On finite five-point metric spaces, the unweighted squared-quadrilateral inequality~\eqref{eq:unweighted-quad} and the five-point inequality~\eqref{eq:cat0-five-point} are logically incomparable \textup{(\leanref{K23.LeafCycle.incomparable})}: \textup{CE8} \textup{(\cref{prop:ce8})} satisfies~\eqref{eq:unweighted-quad} and violates~\eqref{eq:cat0-five-point}, whereas \textup{CE19} \textup{(\cref{prop:ce19})} satisfies~\eqref{eq:cat0-five-point} \textup{(}indeed $T \le W$\textup{)} and violates~\eqref{eq:unweighted-quad}.
+\end{theorem}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Exhaustive tuple violation counts on five-point integer metrics across all ordered triples ($5^3=125$), four-tuples ($5^4=625$), and five-tuples ($5^5=3125$).
+  Entries marked~$^*$ are proved in Lean~4 (\leanref{K23.Quadrilateral}, \leanref{K23.LeafCycle}): all metric axioms ($0$ triple violations), universal satisfaction of $Q$ for \textup{CE8} ($0$) and of $T \le W$ and $F$ for \textup{CE19} ($0$), together with existential violation witnesses ($T/W = 19/18$ on $(a,b,u,v,w)$ for \textup{CE8}; $8 > 4$ on $(0,1,2,3)$ for \textup{CE19}) and spectral non-realizability.
+  Entries marked~$^\dagger$ are exact integer/rational enumerations outside the Lean kernel (\leanref{scripts/verify\_counterexamples.py}, not formalized in Lean~4): exact nonzero violation counts ($12/3125$ for \textup{CE8}; $16/625$ for \textup{CE19}, comprising the $8$ dihedral orderings of $(0,1,2,3)$ giving $8 > 4$ and $8$ of $(4,1,2,3)$ giving $13 > 10$), global $\max_{W>0} T/W$ checks, all $\mathrm{cosq} \le 1$ counts, and the auxiliary H2 witness.}
+  \label{tab:q-f-counts}
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Five-point integer metric} & \textbf{Metric} & \textbf{$Q$ viol.} & \textbf{$\mathrm{cosq}\le 1^\dagger$ viol.} & \textbf{$F$ viol.} & \textbf{$\max_{W>0} T/W$} & \textbf{Certification} \\
+    & \textnormal{($125$)} & \textnormal{($625$)} & \textnormal{($625$)} & \textnormal{($3125$)} & & \\
+    \midrule
+    \textup{CE8} (\cref{prop:ce8}) & $0^*$ & $0^*$ & $24^\dagger$ & $12^\dagger$ & $(19/18)^\dagger$ & Lean~4$^*$ + exact $\QQ^\dagger$ \\
+    \textup{CE19} $= C_4^+$ (\cref{prop:ce19}) & $0^*$ & $16^\dagger$ & $16^\dagger$ & $0^*$ & $1^\dagger$ & Lean~4$^*$ + exact $\QQ^\dagger$ \\
+    Auxiliary H2 witness$^\dagger$ & $0^\dagger$ & $0^\dagger$ & $0^\dagger$ & $12^\dagger$ & $(556/527)^\dagger$ & Exact $\QQ^\dagger$ only \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Four-point versus five-point \CATZero{} hierarchy and literature context.}
+To place \cref{thm:cat0-five-point,thm:q-f-incomparable} accurately within metric geometry~\cite{reshetnyak1968inextensible,bridson1999metric}, it is essential to separate four levels of finite-point $\CATZero$ conditions (distinguishing cited external metric-geometry theorems from our Lean-formalized results):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \emph{Geodesic spaces:} On \emph{geodesic} metric spaces (without assuming completeness), Berg and Nikolaev~\cite{berg2008quasilinearization} (Theorem~6; see also Sato's elementary proof~\cite{sato2009alternative}, Theorem~1.1) proved that the unweighted squared-quadrilateral (Enflo roundness-$2$~\cite{enflo1970nonexistence}) inequality~\eqref{eq:unweighted-quad} already characterizes $\CATZero$ spaces, and is therefore \emph{equivalent} on geodesic spaces to the quadrilateral-cosine condition $\mathrm{cosq} \le 1$, i.e., $d(i,l)^2 + d(j,k)^2 - d(i,k)^2 - d(j,l)^2 \le 2\,d(i,j)\,d(k,l)$ (Reshetnyak's quadruple comparison~\cite{sturm2003probability}, Proposition~2.4).
+  \item \emph{Finite five-point spaces:} On non-geodesic (in particular, finite) five-point metric spaces, these conditions separate strictly.
+  Unweighted $Q$ is logically incomparable with $F$ (\cref{thm:q-f-incomparable}, Lean-formalized) and strictly weaker than $\mathrm{cosq} \le 1$: indeed \textup{CE8} fails $\mathrm{cosq} \le 1$ on $(a, u, v, b)$, where $12^2 + 34^2 - 19^2 - 17^2 = 650 > 646 = 2 \cdot 19 \cdot 17$.
+  Furthermore, $\mathrm{cosq} \le 1$ itself still does \emph{not} imply $F$ on finite five-point spaces: exact integer arithmetic (verified outside Lean in \leanref{scripts/verify\_counterexamples.py}, third row of \cref{tab:q-f-counts}) shows that the five-point integer metric $d_{ab}=2000$, $d_{au}=d_{bv}=2962$, $d_{bu}=d_{av}=3362$, $d_{aw}=d_{bw}=3162$, $d_{uv}=6012$, $d_{uw}=d_{vw}=6002$ obeys all metric axioms, $Q$, and $\mathrm{cosq} \le 1$ on all $625$ four-tuples ($\max \mathrm{cosq} = 1$), yet violates~\eqref{eq:cat0-five-point} on $12$ five-tuples ($T = 20016$, $W = 18972$, $T/W = 556/527$).
+  \item \emph{Full two-parameter four-point $\boxtimes$-inequalities:} By contrast, the complete two-parameter Gromov--Sturm $\boxtimes$-inequalities~\cite{gromov2004cat,sturm2003probability}---which are algebraically equivalent on four points to the $(2+2)$-comparison of Lebedeva and Petrunin~\cite{lebedeva2021fivepoint}---do imply~\eqref{eq:cat0-five-point} on every five-point metric space.
+  This follows both directly (our subdivision proof of \cref{thm:cat0-five-point} uses only the $(2+2)$-comparison on the three four-point subsets sharing $\{a,b\}$ at parameters $s_\pm = (1\pm t)/2$) and via the cited five-point $\CATZero$ embeddability theorems of Toyoda~\cite{toyoda2020intrinsic} and Lebedeva--Petrunin~\cite{lebedeva2021fivepoint} (which characterize five-point isometric $\CATZero$ embeddability by all four-point $\boxtimes$-inequalities).
+  \item \emph{Six-point threshold:} At six points, four-point $\boxtimes$-inequalities, five-point subset conditions, and even the full family of Andoni--Naor--Neiman quadratic metric inequalities~\cite{andoni2018snowflake} no longer characterize $\CATZero$ embeddability~\cite{toyoda2024andoni,toyoda2025six} (see also~\cite{eskenazis2019nonpositive} for coarse nonpositive-curvature obstructions).
+\end{enumerate}
+Within this landscape, \cref{thm:cat0-five-point,thm:cat0-quantitative} provide an explicit closed-form \emph{linear} ($1$-homogeneous) five-point inequality directly suited to certifying a uniform primal rate vector across $\Spec(\Sites, \field)$, proved directly in Lean from~\eqref{eq:cat0-segment} together with quantitative symmetry control and extremal rigidity.
+
+\subsection{Exact Hilbert Maximum}\label{subsec:k23-hilbert}
+
+We next determine the exact maximum of $\mathcal{H}_{\Ktt}$, showing that real Hilbert placements cannot match the cut bound $6$.
+
+\begin{proposition}[Exact Hilbert Maximum on Unit \Ktt{}]\label{prop:hilbert-k23}
+  Let $H$ be any real inner product space, and let $a, b, u, v, w \in H$ satisfy $\|i - j\| \le 1$ for all $i \in \{a, b\}$ and $j \in \{u, v, w\}$.
+  Then
+  \[
+    \|a - b\| + \|u - v\| + \|v - w\| + \|w - u\| \le \sqrt{31}
+  \]
+  \textup{(\leanref{K23.hilbert\_le})}.
+  Moreover, equality is attained in Euclidean $\RR^3$ with all six cross-distances equal to $1$ \textup{(\leanref{K23.hilbert\_attains})}, so $\max \mathcal{H}_{\Ktt} = \sqrt{31}$ \textup{(\leanref{K23.hilbert\_maximum})}.
+\end{proposition}
+
+\begin{proof}
+  For any five vectors $a, b, u, v, w \in H$, expanding the squared norm of six times the difference of the two part centroids gives the barycenter energy identity (\leanref{K23.hilbert\_energy})
+  \begin{equation}\label{eq:hilbert-barycenter}
+    \begin{aligned}
+      6 \sum_{i \in \{a,b\},\, j \in \{u,v,w\}} \|i - j\|^2
+      &- \Bigl(9\|a - b\|^2 + 4\bigl(\|u - v\|^2 + \|v - w\|^2 + \|w - u\|^2\bigr)\Bigr) \\
+      &= \bigl\|3(a + b) - 2(u + v + w)\bigr\|^2 \ge 0.
+    \end{aligned}
+  \end{equation}
+  Indeed, on both sides the coefficients of $\|a\|^2$ and $\|b\|^2$ equal $6 \cdot 3 - 9 = 9$, the coefficients of $\|u\|^2, \|v\|^2, \|w\|^2$ equal $6 \cdot 2 - 4 \cdot 2 = 4$, the coefficient of $\langle a, b\rangle$ equals $+18$, the coefficients of $\langle u,v\rangle, \langle v,w\rangle, \langle w,u\rangle$ equal $+8$, and every cross inner product $\langle i, j\rangle$ ($i \in A, j \in B$) enters with coefficient $-12$.
+
+  Since $\|i - j\|^2 \le 1$ for each of the six cross-edges, \eqref{eq:hilbert-barycenter} yields
+  \[
+    9\, d_{ab}^2 + 4\bigl(d_{uv}^2 + d_{vw}^2 + d_{wu}^2\bigr) \le 36,
+  \]
+  where $d_{xy} = \|x - y\|$.
+  By the Cauchy--Schwarz inequality,
+  \begin{align*}
+    T^2
+    &= \left(3 d_{ab} \cdot \frac{1}{3} + 2 d_{uv} \cdot \frac{1}{2} + 2 d_{vw} \cdot \frac{1}{2} + 2 d_{wu} \cdot \frac{1}{2}\right)^2 \\
+    &\le \bigl(9 d_{ab}^2 + 4 d_{uv}^2 + 4 d_{vw}^2 + 4 d_{wu}^2\bigr)\left(\frac{1}{9} + \frac{3}{4}\right)
+    \le 36 \cdot \frac{31}{36} = 31,
+  \end{align*}
+  whence $T \le \sqrt{31}$.
+
+  To realize equality in $\RR^3$, set $r = \sqrt{31}/31 = 1/\sqrt{31}$ and $s = \sqrt{27/124}$, and place $a, b$ symmetrically along the first axis and $u, v, w$ as an equilateral triangle centered at the origin in the perpendicular bisector plane $\{x_1 = 0\}$:
+  \[
+    a = (-2r,\, 0,\, 0), \qquad b = (2r,\, 0,\, 0), \qquad
+    u = (0,\, 2s,\, 0), \qquad v = \bigl(0,\, -s,\, \tfrac{9}{2}r\bigr), \qquad w = \bigl(0,\, -s,\, -\tfrac{9}{2}r\bigr).
+  \]
+  Using $r^2 = 1/31$ and $s^2 = 27/124$, direct calculation verifies all six cross-distances:
+  \[
+    \|a - u\|^2 = \|b - u\|^2 = 4r^2 + 4s^2 = \frac{4}{31} + \frac{27}{31} = 1,
+  \]
+  \[
+    \|a - v\|^2 = \|b - v\|^2 = \|a - w\|^2 = \|b - w\|^2 = 4r^2 + s^2 + \frac{81}{4}r^2 = \frac{16 + 27 + 81}{124} = 1.
+  \]
+  Likewise, the four intra-part distances are $\|a - b\| = 4r$, $\|v - w\| = 9r$, and
+  \[
+    \|u - v\|^2 = \|w - u\|^2 = 9s^2 + \frac{81}{4}r^2 = \frac{243 + 81}{124} = \frac{81}{31} = (9r)^2,
+  \]
+  so $T = 4r + 9r + 9r + 9r = 31 r = \sqrt{31}$.
+  Since $\RR^3$ is complete, $\sqrt{31} \in \mathcal{H}_{\Ktt}$, proving $\max \mathcal{H}_{\Ktt} = \sqrt{31}$.
+\end{proof}
+
+Observe the distinction between the two geometric constraints: \cref{prop:hilbert-k23} imposes the six \emph{individual} unit edge budgets $d(i,j) \le 1$, whereas \cref{thm:cat0-five-point} bounds $T$ by a multiple of the \emph{sum} $W$.
+In Hilbert space, relaxing individual budgets to a sum budget $W \le 6$ allows $T > \sqrt{31}$ (already on $\RR$, taking $a = b = u = 0$, $v = 1$, $w = -1$ gives $T = W = 4$, hence $T/W = 1 > \sqrt{31}/6$, while still obeying $T/W \le \sqrt{10}/3$).
+For single-point pricing under unit link prices, however, individual edge budgets $\delta_{\phi,c}(\{i,j\}) \le 1$ are the operative constraint, and Hilbert spaces remain capped at $\sqrt{31} < 6$.
+
+\subsection{Extremal Placement on the Three-Page Book and Proof of Main Theorem 2}\label{subsec:k23-book}
+
+To match the upper bound $2\sqrt{10}$ of \cref{cor:k23-uniform-feasible}, we pass from Hilbert space to the simplest non-Euclidean $\CATZero$ space branching along a line: the \emph{three-page Euclidean book} $\mathrm{Book}(\RR)$.
+
+Let $\mathrm{Tripod}$ be the union of three nonnegative coordinate rays $\{0, 1, 2\} \times \RR_{\ge 0}$ glued at their common origin $(0,0) \sim (1,0) \sim (2,0)$ with the path ($\ell^1$) metric: points $(k, r)$ and $(k', r')$ have distance $|r - r'|$ if $k = k'$ and $r + r'$ if $k \neq k'$.
+The three-page Euclidean book is the $\ell^2$ metric product $\mathrm{Book}(\RR) \coloneqq \mathrm{Tripod} \times_2 \RR$, consisting of three Euclidean half-planes glued isometrically along their common spine $\{0\} \times \RR$, with distance (\leanref{OAI.LinearAlgebra.SpectralBooks.book\_dist})
+\begin{equation}\label{eq:book-dist}
+  d_{\mathrm{Book}}\bigl((k, r, \xi),\, (k', r', \xi')\bigr)
+  = \sqrt{\bigl(\mathbf{1}_{k = k'}\,|r - r'| + \mathbf{1}_{k \neq k'}(r + r')\bigr)^2 + (\xi - \xi')^2}.
+\end{equation}
+At height $r = 0$, the point $(k, 0, \xi)$ is independent of the page $k$ and lies on the spine.
+
+\paragraph{Upstream spectral book existence (attribution).}
+The existence of a coherent family of spectral placement prices on $\mathrm{Book}(\RR)$ over every field $\field$ is imported from the upstream \texttt{openai/math} library \leanref{OAI.LinearAlgebra.SpectralBooks}~\cite{openai2026euclidean}, originally constructed for matrix multiplication rank lower bounds.
+Specifically, for every field $\field$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \leanref{matrix\_spectral\_plane} (in \leanref{EveryField.lean}) yields a spectral Euclidean plane on $\RR^2$ (an instance of \leanref{SpectralPlacementPrices}, constructed via a non-tree wire metric witness in \leanref{BorderVNP});
+  \item \leanref{SpectralPlacementPrices.catZero} (in \leanref{Theorem.lean}) establishes that complete geodesic spectral spaces are $\CATZero$; and
+  \item \leanref{exists\_planarBook\_prices\_of\_plane} (in \leanref{SpectralBookTheorem.lean}) upgrades the reindexed spectral plane to a coherent system of spectral placement prices on $\mathrm{Book}(\RR)$ (\leanref{K23.book\_exists}).
+\end{enumerate}
+Given such a book price system $Q$ and any \emph{injective} placement $f \colon \Sites \hookrightarrow \mathrm{Book}(\RR)$ of a finite nontrivial site set, \leanref{placement\_pair\_prices} (combining upstream \leanref{exists\_point\_diagonal\_map} and \leanref{diagonal\_pair}) extracts a \emph{single} normalized spectral point $\phi \in \Spec(\Sites, \field)$ and a single nonnegative scale $c \ge 0$ realizing all pairwise book distances simultaneously:
+\begin{equation}\label{eq:placement-pair-prices}
+  \delta_{\phi, c}(\{i, j\}) = d_{\mathrm{Book}}\bigl(f(i), f(j)\bigr)
+  \qquad \text{for all } i, j \in \Sites.
+\end{equation}
+This extraction is nonconstructive (it invokes classical choice and does not compute explicit coordinates of $\phi$).
+
+We now construct the extremal five-point placement of $\Ktt$ into $\mathrm{Book}(\RR)$ that saturates \cref{thm:cat0-five-point}.
+
+\begin{proposition}[Extremal Three-Page Book Placement and Single-Point Certificate]\label{prop:book-placement}
+  Define $f \colon \Sites \to \mathrm{Book}(\RR)$ \textup{(\leanref{K23.place})} by placing $a, b$ symmetrically on the spine at $\xi = \pm 1$ and $u, v, w$ on the three distinct pages at height $3$ above the spine origin:
+  \[
+    f(a) = (0, 0, -1), \quad f(b) = (0, 0, +1), \qquad
+    f(u) = (0, 3, 0), \quad f(v) = (1, 3, 0), \quad f(w) = (2, 3, 0).
+  \]
+  Then $f$ is injective \textup{(\leanref{K23.place\_injective})}, with exact book distances
+  \[
+    d_{\mathrm{Book}}(f(a), f(b)) = 2, \qquad
+    d_{\mathrm{Book}}(f(u), f(v)) = d_{\mathrm{Book}}(f(v), f(w)) = d_{\mathrm{Book}}(f(w), f(u)) = 6,
+  \]
+  and $d_{\mathrm{Book}}(f(i), f(j)) = \sqrt{10}$ for all $(i, j) \in A \times B$ \textup{(\leanref{K23.cross\_dist}, \leanref{K23.tip\_dist})}.
+  Consequently, for every field $\field$, there exist a single normalized spectral point $\phi \in \Spec(\Sites, \field)$ and a scale $c' > 0$ such that
+  \begin{equation}\label{eq:book-certificate}
+    \delta_{\phi, c'}(\{i, j\}) = 1 \quad \forall (i, j) \in A \times B,
+    \qquad\text{and}\qquad
+    c'\, w_\phi(Y_{\Ktt}) = 2\sqrt{10}
+  \end{equation}
+  \textup{(\leanref{K23.certificate\_of\_book}, \leanref{K23.certificate})}.
+\end{proposition}
+
+\begin{proof}
+  Substituting the coordinates into~\eqref{eq:book-dist} yields $d_{\mathrm{Book}}(f(a), f(b)) = |-1 - 1| = 2$; for any two distinct pages $k \neq k'$, $d_{\mathrm{Book}}((k, 3, 0), (k', 3, 0)) = 3 + 3 = 6$ (the geodesic traverses the spine origin $O = (0, 0, 0)$); and for every $i \in \{a, b\}$ and $x \in \{u, v, w\}$, $d_{\mathrm{Book}}(f(i), f(x)) = \sqrt{3^2 + (\pm 1)^2} = \sqrt{10}$.
+  All pairwise distances between distinct sites are strictly positive, so $f$ is injective.
+  (Up to global rescaling, placing tips at common height $h > 0$ gives normalized score $g(h) = (2 + 6h)/\sqrt{1 + h^2}$, whose derivative $(6 - 2h)(1+h^2)^{-3/2}$ vanishes uniquely at $h = 3$.)
+
+  Over any field $\field$, invoke upstream book existence (\leanref{K23.book\_exists}) and apply~\eqref{eq:placement-pair-prices} to the injective placement $f$ to obtain $\phi \in \Spec(\Sites, \field)$ and $c \ge 0$ with $\delta_{\phi, c}(\{i, j\}) = d_{\mathrm{Book}}(f(i), f(j))$ for all $i, j \in \Sites$.
+  Setting $c' \coloneqq c / \sqrt{10} \ge 0$ and using the linearity of $\delta_{\phi, \cdot}$ in the scale parameter gives $\delta_{\phi, c'}(\{i, j\}) = \sqrt{10}/\sqrt{10} = 1$ for every cross-edge $(i, j) \in A \times B$ (which in particular forces $c' > 0$), and
+  \begin{align*}
+    c'\, w_\phi(Y_{\Ktt})
+    &= \delta_{\phi, c'}(\{a,b\}) + \delta_{\phi, c'}(\{u,v\}) + \delta_{\phi, c'}(\{v,w\}) + \delta_{\phi, c'}(\{w,u\}) \\
+    &= \frac{2 + 6 + 6 + 6}{\sqrt{10}} = \frac{20}{\sqrt{10}} = 2\sqrt{10}. \qedhere
+  \end{align*}
+\end{proof}
+
+We now assemble these components to complete the proof of \cref{thm:k23-separation}.
+
+\begin{proof}[Proof of \cref{thm:k23-separation}]
+  Parts~\textup{(i)}, \textup{(ii)}, and~\textup{(iv)} are given directly by \cref{prop:hilbert-k23} and \cref{lem:k23-cut-routing}.
+  For part~\textup{(iii)}, \cref{prop:book-placement} exhibits $2\sqrt{10} \in \mathcal{S}_{\Ktt}(\field)$, while \cref{cor:k23-uniform-feasible} shows that the uniform rate vector $x \equiv \sqrt{10}/3$ is spectrally feasible and asymptotically achievable with total price $2\sqrt{10}$, and gives the weak-duality chain~\eqref{eq:k23-upper-chain}:
+  \[
+    2\sqrt{10} \le \sup \mathcal{S}_{\Ktt}(\field) \le \Csp(Y_{\Ktt}) = \Cinf(Y_{\Ktt}) \le 2\sqrt{10}.
+  \]
+  Hence equality holds throughout, with $2\sqrt{10}$ attained both as the greatest element of $\mathcal{S}_{\Ktt}(\field)$ and as the least element of the spectrally feasible price set (\leanref{K23.optima\_of\_book}).
+  Finally, squaring the four benchmarks gives $31 < 36 < 40 < 64$, so $\sqrt{31} < 6 < 2\sqrt{10} < 8$ (\leanref{K23.strict\_gap}).
+\end{proof}
+
+\subsection{Extremal Distance-Matrix Rigidity and Optimal Single-Price Certificates}\label{subsec:k23-rigidity}
+
+We now classify all equality cases of \cref{thm:cat0-five-point} in arbitrary pseudometric spaces with $\CATZero$ segments and deduce pairwise-distance rigidity for every optimal unit-budget single-price certificate on $\Ktt$.
+
+\begin{theorem}[Extremal Equality Conditions and Distance-Matrix Rigidity]\label{thm:extremal-rigidity}
+  Let $(X, d)$ be a pseudometric space, and let $\mathrm{pt} \colon \Sites \to X$ be any map, writing $a' = \mathrm{pt}(a), \dots, w' = \mathrm{pt}(w)$ and $D \coloneqq d(a', b') \ge 0$.
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \textup{(Degenerate case $D = 0$, arbitrary pseudometric space)} Even without assuming~\eqref{eq:cat0-segment}, if $D = 0$ and $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$, then $W(\mathrm{pt}) = 0$ and all ten pairwise distances among $\{a', b', u', v', w'\}$ vanish \textup{(\leanref{K23.five\_point\_equality\_degenerate})}.
+    \item \textup{(Balance and midpoint geometry)} Assume $(X, d)$ satisfies~\eqref{eq:cat0-segment} and $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$.
+      Then $d(a', x') = d(b', x')$ for all $x \in \{u, v, w\}$ \textup{(\leanref{K23.five\_point\_equality\_balanced})}, and every $\CATZero$ midpoint $m \in X$ of $a', b'$ \textup{(}satisfying~\eqref{eq:cat0-segment} at $s = 1/2$\textup{)} obeys
+      \[
+        d(a', m) = d(b', m) = \frac{D}{2}, \qquad
+        d(u', m) = d(v', m) = d(w', m) = \frac{3D}{2}
+      \]
+      \textup{(\leanref{K23.five\_point\_equality\_midpoint})}.
+    \item \textup{(Full distance-matrix rigidity)} Assume $(X, d)$ satisfies~\eqref{eq:cat0-segment}.
+      Then the following three conditions are equivalent \textup{(\leanref{K23.five\_point\_equality\_iff}, \leanref{K23.five\_point\_extremal\_metric\_rigidity})}:
+      \begin{enumerate}[label=\textup{(\alph*)}]
+        \item $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$;
+        \item there exists $D \ge 0$ such that $d(a', b') = D$, $d(u', v') = d(v', w') = d(w', u') = 3D$, and $d(i', j') = \frac{\sqrt{10}}{2}\,D$ for all $(i, j) \in A \times B$ \textup{(\leanref{K23.five\_point\_equality\_cross\_distances}, \leanref{K23.five\_point\_equality\_triangle\_distances})};
+        \item there exists a nonnegative global scale $c \ge 0$ \textup{(}namely $c = D/2$\textup{)} such that
+          \[
+            d\bigl(\mathrm{pt}(i), \mathrm{pt}(j)\bigr) = c\, d_{\mathrm{Book}}\bigl(f(i), f(j)\bigr)
+            \qquad \text{for all } i, j \in \Sites,
+          \]
+          where $f \colon \Sites \to \mathrm{Book}(\RR)$ is the canonical placement of \cref{prop:book-placement}.
+      \end{enumerate}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \textup{(i)} Suppose $D = d(a', b') = 0$ and $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$ in an arbitrary pseudometric space.
+  By the triangle inequality, $r_x \coloneqq d(a', x') = d(b', x')$ for each $x \in \{u,v,w\}$, so $W(\mathrm{pt}) = 2(r_u + r_v + r_w)$.
+  Applying the triangle inequality through $a'$ gives $d(u', v') \le r_u + r_v$, $d(v', w') \le r_v + r_w$, and $d(w', u') \le r_w + r_u$; summing yields $T(\mathrm{pt}) = d(u',v') + d(v',w') + d(w',u') \le W(\mathrm{pt})$.
+  Hence $(\sqrt{10} - 3) W(\mathrm{pt}) = 3(T(\mathrm{pt}) - W(\mathrm{pt})) \le 0$.
+  Since $\sqrt{10} - 3 > 0$ and $W(\mathrm{pt}) \ge 0$, this forces $W(\mathrm{pt}) = 0$, and nonnegativity of distances gives $d(a', x') = d(b', x') = 0$ and $d(u', v') = d(v', w') = d(w', u') = 0$.
+  (In a general pseudometric space, vanishing of all ten pairwise distances does not force equality of the underlying points in $X$, only collapse in the metric quotient.)
+
+  \textup{(ii)} Assume~\eqref{eq:cat0-segment} and $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$.
+  For each $x \in \{u, v, w\}$, \cref{thm:cat0-quantitative} (\eqref{eq:cat0-pointwise-imbalance}) gives
+  \[
+    0 \le (\sqrt{10} - 3)\bigl(d(a', x') - d(b', x')\bigr)^2 \le D\bigl(\sqrt{10}\,W(\mathrm{pt}) - 3T(\mathrm{pt})\bigr) = 0,
+  \]
+  which holds uniformly for $D > 0$ and $D = 0$; since $\sqrt{10} - 3 > 0$, we conclude $r_x \coloneqq d(a', x') = d(b', x')$.
+  Let $m \in X$ be any $\CATZero$ midpoint of $a', b'$, satisfying
+  \begin{equation}\label{eq:midpoint-cn}
+    d(z, m)^2 \le \frac{1}{2}\,d(z, a')^2 + \frac{1}{2}\,d(z, b')^2 - \frac{1}{4}\,D^2
+    \qquad \text{for all } z \in X.
+  \end{equation}
+  Evaluating~\eqref{eq:midpoint-cn} at $z = a'$ gives $d(a', m)^2 \le D^2/4$, so $d(a', m) \le D/2$, and symmetrically $d(b', m) \le D/2$.
+  The triangle inequality $D = d(a', b') \le d(a', m) + d(b', m) \le D$ forces $d(a', m) = d(b', m) = D/2$.
+
+  For each $x \in \{u, v, w\}$, set $s_x \coloneqq d(x', m) \ge 0$.
+  Substituting $z = x'$ into~\eqref{eq:midpoint-cn}, using $d(a', x') = d(b', x') = r_x$, and multiplying by $4$ gives $4 s_x^2 + D^2 \le 4 r_x^2$.
+  Combining this with the algebraic identity
+  \begin{equation}\label{eq:midpoint-slack-id}
+    10\bigl(4 s_x^2 + D^2\bigr) - (6 s_x + D)^2 = (2 s_x - 3D)^2 \ge 0
+  \end{equation}
+  yields $(6 s_x + D)^2 \le 10(4 s_x^2 + D^2) \le 40 r_x^2 = (2\sqrt{10}\,r_x)^2$, and taking nonnegative square roots gives
+  \begin{equation}\label{eq:midpoint-linear}
+    6 s_x + D \le 2\sqrt{10}\,r_x = \sqrt{10}\,\bigl(d(a', x') + d(b', x')\bigr).
+  \end{equation}
+  Adding the three triangle inequalities $d(u',v') \le s_u + s_v$, $d(v',w') \le s_v + s_w$, $d(w',u') \le s_w + s_u$, multiplying by $3$, adding $3D$, and summing~\eqref{eq:midpoint-linear} over $x \in \{u,v,w\}$ yields
+  \[
+    3T(\mathrm{pt})
+    \le 3D + 6(s_u + s_v + s_w)
+    = \sum_{x \in \{u, v, w\}} (6 s_x + D)
+    \le \sqrt{10}\,W(\mathrm{pt}).
+  \]
+  Since $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$, every inequality in this chain is an equality.
+  In particular, $6 s_x + D = 2\sqrt{10}\,r_x$ for each $x \in \{u,v,w\}$; squaring squeezes $(6 s_x + D)^2 = 10(4 s_x^2 + D^2) = 40 r_x^2$, so~\eqref{eq:midpoint-slack-id} forces $(2 s_x - 3D)^2 = 0$, hence $s_x = 3D/2$.
+
+  \textup{(iii)} \emph{(a) $\Rightarrow$ (b):} Given $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$, existence of a $\CATZero$ midpoint $m$ of $a', b'$ follows from~\eqref{eq:cat0-segment} at $s = 1/2$.
+  From the proof of~\textup{(ii)}, $s_x = 3D/2$ and $2\sqrt{10}\,r_x = 6 s_x + D = 10 D$, whence $d(a', x') = d(b', x') = r_x = \frac{\sqrt{10}}{2}\,D$ for every $x \in \{u, v, w\}$.
+  Equality in the three triangle inequalities through $m$ then gives $d(u', v') = s_u + s_v = 3D$, and similarly $d(v', w') = d(w', u') = 3D$.
+
+  \emph{(b) $\Rightarrow$ (c):} Set $c \coloneqq D/2 \ge 0$.
+  By \cref{prop:book-placement}, $f$ satisfies $d_{\mathrm{Book}}(f(a), f(b)) = 2$, $d_{\mathrm{Book}}(f(x), f(y)) = 6$ for distinct $x, y \in B$, $d_{\mathrm{Book}}(f(i), f(j)) = \sqrt{10}$ for $(i, j) \in A \times B$, and zero on the diagonal; multiplying by $c = D/2$ matches all $25$ ordered pairs $(i, j) \in \Sites^2$.
+
+  \emph{(c) $\Rightarrow$ (a):} Under~\textup{(c)}, $T(\mathrm{pt}) = c(2 + 6 + 6 + 6) = 20c$ and $W(\mathrm{pt}) = 6\sqrt{10}\,c$, so $3T(\mathrm{pt}) = 60c = \sqrt{10}\,W(\mathrm{pt})$.
+\end{proof}
+
+\begin{corollary}[Optimal Single-Price Certificate Distance Rigidity on \Ktt{}]\label{cor:single-price-rigidity}
+  \leavevmode
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \textup{($\CATZero$ placement; \leanref{K23.optimal\_single\_price\_catZero\_rigidity})} Let $(X, d)$ be a pseudometric space satisfying~\eqref{eq:cat0-segment}, and let $\mathrm{pt} \colon \Sites \to X$ satisfy $d(\mathrm{pt}(i), \mathrm{pt}(j)) \le 1$ for all $(i, j) \in A \times B$ and $T(\mathrm{pt}) = 2\sqrt{10}$.
+      Then $W(\mathrm{pt}) = 6$, every cross-edge satisfies $d(\mathrm{pt}(i), \mathrm{pt}(j)) = 1$,
+      \[
+        d(\mathrm{pt}(a), \mathrm{pt}(b)) = \frac{2}{\sqrt{10}}, \qquad
+        d(\mathrm{pt}(u), \mathrm{pt}(v)) = d(\mathrm{pt}(v), \mathrm{pt}(w)) = d(\mathrm{pt}(w), \mathrm{pt}(u)) = \frac{6}{\sqrt{10}},
+      \]
+      and $d(\mathrm{pt}(i), \mathrm{pt}(j)) = \frac{1}{\sqrt{10}}\,d_{\mathrm{Book}}(f(i), f(j))$ for all $i, j \in \Sites$.
+    \item \textup{(Spectral single-price certificate over any field; \leanref{K23.optimal\_single\_price\_spectral\_rigidity})} Let $\field$ be an arbitrary field, $\phi \in \Spec(\Sites, \field)$, and $c \ge 0$ satisfy $\delta_{\phi, c}(\{i, j\}) \le 1$ for all $(i, j) \in A \times B$ and $c\,w_\phi(Y_{\Ktt}) = 2\sqrt{10}$.
+      Then necessarily $c > 0$, $\sum_{(i,j)\in A\times B} \delta_{\phi,c}(\{i,j\}) = 6$, every cross-edge price satisfies $\delta_{\phi, c}(\{i, j\}) = 1$,
+      \[
+        \delta_{\phi, c}(\{a, b\}) = \frac{2}{\sqrt{10}}, \qquad
+        \delta_{\phi, c}(\{u, v\}) = \delta_{\phi, c}(\{v, w\}) = \delta_{\phi, c}(\{w, u\}) = \frac{6}{\sqrt{10}},
+      \]
+      and $\delta_{\phi, c}(\{i, j\}) = \frac{1}{\sqrt{10}}\,d_{\mathrm{Book}}(f(i), f(j))$ for all $i, j \in \Sites$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \textup{(i)} Summing the six unit edge budgets gives $W(\mathrm{pt}) \le 6$.
+  By \cref{thm:cat0-five-point}, $6\sqrt{10} = 3T(\mathrm{pt}) \le \sqrt{10}\,W(\mathrm{pt}) \le 6\sqrt{10}$, so $W(\mathrm{pt}) = 6$ and $3T(\mathrm{pt}) = \sqrt{10}\,W(\mathrm{pt})$.
+  Since each of the six summands in $W(\mathrm{pt})$ is at most $1$ and their sum is $6$, every cross-edge satisfies $d(\mathrm{pt}(i), \mathrm{pt}(j)) = 1$.
+  By \cref{thm:extremal-rigidity}\textup{(iii)}, there exists $c \ge 0$ with $d(\mathrm{pt}(i), \mathrm{pt}(j)) = c\,d_{\mathrm{Book}}(f(i), f(j))$; evaluating on $(a, u)$ gives $c\sqrt{10} = 1$, so $c = 1/\sqrt{10}$, determining all pairwise distances.
+
+  \textup{(ii)} We have $c > 0$ because $c = 0$ would give $0 = c\,w_\phi(Y_{\Ktt}) = 2\sqrt{10}$.
+  By \leanref{SpectralPoint.catZero\_realization}, there exist a complete metric space $(X, d_X)$ satisfying~\eqref{eq:cat0-segment} and a map $g \colon \Sites \to X$ such that $d_X(g(i), g(j)) = \delta_{\phi, 1}(\{i, j\})$ for all $i, j \in \Sites$.
+  Endowing $X$ with the rescaled metric $d_c(x, y) \coloneqq c\,d_X(x, y)$ preserves~\eqref{eq:cat0-segment} (multiplying both sides by $c^2 > 0$), satisfies $d_c(g(i), g(j)) = \delta_{\phi, c}(\{i, j\})$ for all $i, j \in \Sites$, and obeys $T(d_c \circ g) = c\,w_\phi(Y_{\Ktt}) = 2\sqrt{10}$ (\leanref{K23.price\_target}).
+  Applying part~\textup{(i)} to $(X, d_c)$ and $g$ yields all stated equalities.
+\end{proof}
+
+\begin{remark}[Scope Boundary of Rigidity]\label{rem:rigidity-scope}
+  \Cref{thm:extremal-rigidity,cor:single-price-rigidity} characterize only the $5 \times 5$ pairwise distance matrix of an extremal five-point subspace up to global scale.
+  In particular, they do \emph{not} imply:
+  (1)~that the ambient $\CATZero$ space $X$ is isometric to $\mathrm{Book}(\RR)$ (for instance, $\mathrm{Book}(\RR) \times \RR^k$ and any $k$-page book with $k \ge 3$ also contain isometric copies);
+  (2)~that the geodesic convex hull of the five points in $X$ is a three-page book;
+  (3)~that the underlying points coincide when $D = 0$ in a general pseudometric space;
+  (4)~that the normalized spectral point $\phi \in \Spec(\Sites, \field)$ in \cref{cor:single-price-rigidity}\textup{(ii)} is unique (higher-order and non-pairwise tensor evaluations of $\phi$ remain unconstrained); or
+  (5)~that optimal local linear maps, finite-block realizations, or asymptotic conversion schemes attaining rate $2\sqrt{10}$ are unique.
+\end{remark}
+
+\subsection{Asymmetric Demands and the Cut--Book Crossover}\label{subsec:k23-weighted}
+
+The adaptive two-point subdivision method of \cref{subsec:k23-cat0} extends beyond uniform unit demands on $\Ktt$ to asymmetric demand weights between the two parts $A$ and $B$, revealing both an exact solved regime and a sharp cut-versus-book breakdown threshold.
+Keep the unit supply network $\Net = \Ktt$ ($\Edges = A \times B$, $p_e = 1$), and for positive integers $k, m \ge 1$ define the asymmetric shared-index family $F_{\Ktt}(k, m)$ (\leanref{K23.weightedTarget}) assigning alphabet size $k$ to $\{a, b\}$ and alphabet size $m$ to each of the three triangle pairs $\{u, v\}, \{v, w\}, \{w, u\}$.
+Write $\alpha \coloneqq \log_2 k \ge 0$, $\beta \coloneqq \log_2 m \ge 0$, and (when $\beta > 0$) $\lambda \coloneqq \alpha / \beta \ge 0$.
+For any pseudometric $d$ on $\Sites$, abbreviate $D \coloneqq d(a, b)$, $S \coloneqq d(u,v) + d(v,w) + d(w,u)$, $W \coloneqq \sum_{i \in A,\, j \in B} d(i,j)$, and $\Delta_{\max} \coloneqq \max_{x \in B} |d(a,x) - d(b,x)|$.
+
+\begin{theorem}[Asymmetric Demand Weights on Unit \Ktt{}; \leanref{K23/WeightedAsym.lean}]\label{thm:k23-weighted}
+  \leavevmode
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \textup{(Weighted $\CATZero$ five-point inequality and quantitative stability)}
+      Let $(X, d)$ be any pseudometric space satisfying~\eqref{eq:cat0-segment}, and let $\alpha, \beta \ge 0$ satisfy $8\alpha^2 \le 9\beta^2$ \textup{(}in normalized form $\beta = 1$, $0 \le \lambda \le 3/\sqrt{8}$\textup{)}.
+      Then for all five points $a, b, u, v, w \in X$,
+      \begin{equation}\label{eq:weighted-five-point}
+        3(\alpha D + \beta S) \le \sqrt{9\beta^2 + \alpha^2}\, W
+      \end{equation}
+      and
+      \begin{equation}\label{eq:weighted-quantitative}
+        \bigl(\sqrt{9\beta^2 + \alpha^2} - 3\alpha\bigr)\,\Delta_{\max}^2
+        \le D\Bigl(\sqrt{9\beta^2 + \alpha^2}\, W - 3(\alpha D + \beta S)\Bigr)
+      \end{equation}
+      \textup{(\leanref{K23.weighted\_five\_point\_homog}, \leanref{K23.weighted\_five\_point\_quantitative\_homog}; normalized at $\beta = 1$ as \leanref{weighted\_five\_point\_of\_segments}, \leanref{weighted\_five\_point\_quantitative})}.
+    \item \textup{(Cut LP and routing costs for all $k, m \ge 1$)}
+      For all integers $k, m \ge 1$ \textup{(}with $\alpha = \log_2 k$ and $\beta = \log_2 m$\textup{)},
+      \[
+        \CutLP\bigl(h_{F_{\Ktt}(k, m)}\bigr) = \max(6\beta,\, 4\beta + 2\alpha),
+        \qquad
+        \RouteCost\bigl(F_{\Ktt}(k, m)\bigr) = 6\beta + 2\alpha
+      \]
+      \textup{(\leanref{K23.weighted\_cutBound}, \leanref{K23.weighted\_routingCost})}.
+    \item \textup{(Exact spectral and asymptotic cost over every field)}
+      Let $k, m \ge 1$ satisfy $8(\log_2 k)^2 \le 9(\log_2 m)^2$ \textup{(}in particular, $m = 2^n$ with $8(\log_2 k)^2 \le 9 n^2$\textup{)}.
+      Then over every field $\field$,
+      \begin{equation}\label{eq:weighted-exact-cost}
+        \Cinf\bigl(Y_{F_{\Ktt}(k, m)}\bigr)
+        = \Csp\bigl(Y_{F_{\Ktt}(k, m)}\bigr)
+        = 2\sqrt{(\log_2 k)^2 + 9(\log_2 m)^2}
+      \end{equation}
+      attained on the primal side by the uniform rate vector $x_e = \frac{1}{3}\sqrt{(\log_2 k)^2 + 9(\log_2 m)^2}$ \textup{(\leanref{K23.weighted\_uniform\_feasible})}, with the spectral and asymptotic equalities given by \textup{\leanref{K23.weighted\_spectral\_price\_general}}, \textup{\leanref{K23.weighted\_asymptotic\_price\_general}}, and \textup{\leanref{K23.weighted\_asymptotic\_price}}.
+      Whenever $k > 1$ and $m > 1$ \textup{(}with $8(\log_2 k)^2 \le 9(\log_2 m)^2$\textup{)}, the value~\eqref{eq:weighted-exact-cost} is attained on the dual side by a single three-page book spectral point \textup{(\leanref{K23.weighted\_certificate\_of\_book}, \leanref{K23.weighted\_single\_price\_maximum})} and is strictly separated from both cuts and routing \textup{(\leanref{K23.weighted\_strict\_gap})}:
+      \[
+        \max(6\log_2 m,\, 4\log_2 m + 2\log_2 k)
+        \;<\; 2\sqrt{(\log_2 k)^2 + 9(\log_2 m)^2}
+        \;<\; 6\log_2 m + 2\log_2 k.
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \textup{(i)} Follow Step~1 of the proof of \cref{thm:cat0-five-point}: for any $t \in [-1, 1]$, the $\CATZero$ segment point $z$ at fraction $(1+t)/2$ along $ab$ satisfies $4 d(x,z)^2 + D^2(1-t^2)^2 \le H_t(x)^2$ whenever $\Delta_x^2 \le (Dt)^2$.
+  Applying the exact Cauchy--Schwarz remainder identity for the weight vector $(3\beta, \alpha)$,
+  \[
+    (9\beta^2 + \alpha^2)\bigl(4 d(x, z)^2 + D^2(1 - t^2)^2\bigr)
+    - \bigl(6\beta\, d(x, z) + \alpha D(1 - t^2)\bigr)^2
+    = \bigl(2\alpha\, d(x, z) - 3\beta D(1 - t^2)\bigr)^2 \ge 0,
+  \]
+  and taking nonnegative square roots yields
+  \[
+    6\beta\, d(x, z) + \alpha D(1 - t^2) \le \sqrt{9\beta^2 + \alpha^2}\, H_t(x).
+  \]
+  Assuming without loss of generality $|\Delta_u| = \Delta_{\max}$, choosing $t \in [-1, 1]$ with $D t = \Delta_u$ (setting $t = 0$ if $D = 0$), and summing the six instances $(u,p)$ (twice), $(v,p)$, $(w,p)$, $(v,q)$, $(w,q)$ with triangle inequalities scaled by $\beta \ge 0$ gives, upon dividing by $2$,
+  \[
+    \bigl(\sqrt{9\beta^2 + \alpha^2} - 3\alpha\bigr)\, D t^2
+    \le \sqrt{9\beta^2 + \alpha^2}\, W - 3(\alpha D + \beta S).
+  \]
+  Because $\alpha, \beta \ge 0$ and $8\alpha^2 \le 9\beta^2$ imply $9\alpha^2 \le 9\beta^2 + \alpha^2$, we have $\sqrt{9\beta^2 + \alpha^2} - 3\alpha \ge 0$.
+  Dropping the nonnegative left-hand side proves~\eqref{eq:weighted-five-point}; multiplying by $D \ge 0$ and using $(Dt)^2 = \Delta_{\max}^2$ proves~\eqref{eq:weighted-quantitative}.
+
+  \textup{(ii)} Up to complementation, every proper cut $S \subset \Sites$ has $(|\CutBdry S|, h_{F_{\Ktt}(k,m)}(S))$ in one of five classes: $(2, 2\beta)$ on the three $B$-singletons, $(4, 2\beta)$ on $B$-pairs, $(3, \alpha)$ on $A$-singletons, $(3, \alpha + 2\beta)$ on the six mixed cuts $\{i, j\}$ ($(i, j) \in A \times B$), and $(6, 0)$ on the bipartition cuts $S = A$ and $S = B$ (accounting for all $6 + 6 + 4 + 12 + 2 = 30$ proper cuts).
+  Hence the uniform rate $r \coloneqq \max\bigl(\beta,\, (2\beta + \alpha)/3\bigr)$ is cut-LP feasible with total price $6r = \max(6\beta, 4\beta + 2\alpha)$.
+  Conversely, summing the three disjoint $B$-singleton cuts yields $\sum_e x_e \ge 6\beta$, while summing the six mixed cuts---each edge lying in exactly three of their boundaries---yields $3\sum_e x_e \ge 6(\alpha + 2\beta)$, i.e.\ $\sum_e x_e \ge 4\beta + 2\alpha$.
+  Thus $\CutLP(h_{F_{\Ktt}(k,m)}) = \max(6\beta, 4\beta + 2\alpha)$.
+  For routing, each of the four intra-part pairs has Steiner price $2$ on unit $\Ktt$, so $\RouteCost(F_{\Ktt}(k,m)) = 2\alpha + 3(2\beta) = 6\beta + 2\alpha$.
+
+  \textup{(iii)} By \leanref{SpectralPoint.catZero\_realization} and~\eqref{eq:weighted-five-point}, the uniform rate vector $x_e = \frac{1}{3}\sqrt{9\beta^2 + \alpha^2}$ is spectrally feasible over every field $\field$ with total price $2\sqrt{9\beta^2 + \alpha^2}$, giving $\Cinf = \Csp \le 2\sqrt{9\beta^2 + \alpha^2}$.
+  For the matching lower bound, consider two cases:
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item \emph{Nondegenerate case $k > 1$ and $m > 1$ ($\alpha, \beta > 0$):}
+      Define $f_{\alpha,\beta} \colon \Sites \to \mathrm{Book}(\RR)$ (\leanref{K23.weightedPlace}) by placing $a, b$ on the spine at $(0, 0, \pm\alpha)$ and $u, v, w$ on distinct pages at $(0, 3\beta, 0), (1, 3\beta, 0), (2, 3\beta, 0)$.
+      Then $d_{\mathrm{Book}}(a,b) = 2\alpha > 0$, $d_{\mathrm{Book}}(u,v) = d_{\mathrm{Book}}(v,w) = d_{\mathrm{Book}}(w,u) = 6\beta > 0$, and all six cross-distances equal $s \coloneqq \sqrt{9\beta^2 + \alpha^2} > 0$, so $f_{\alpha,\beta}$ is injective (\leanref{K23.weightedPlace\_injective}).
+      Extracting a single normalized spectral point $(\phi, c)$ via~\eqref{eq:placement-pair-prices} and rescaling to $c' = c/s$ saturates all six unit edge budgets and yields
+      \[
+        c'\, w_\phi\bigl(Y_{F_{\Ktt}(k,m)}\bigr)
+        = \frac{\alpha(2\alpha) + 3\beta(6\beta)}{\sqrt{9\beta^2 + \alpha^2}}
+        = 2\sqrt{9\beta^2 + \alpha^2} \le \Csp.
+      \]
+      Moreover, since $\alpha, \beta > 0$ and $8\alpha^2 \le 9\beta^2$ imply $4\alpha \le \sqrt{18}\,\beta < 5\beta$, squaring gives $(6\beta)^2 < 4(9\beta^2 + \alpha^2)$, $(4\beta + 2\alpha)^2 - 4(9\beta^2 + \alpha^2) = 4\beta(4\alpha - 5\beta) < 0$, and $(6\beta + 2\alpha)^2 - 4(9\beta^2 + \alpha^2) = 24\alpha\beta > 0$, proving the strict separation $\CutLP < \Cinf < \RouteCost$.
+    \item \emph{Degenerate case $k = 1$ ($\alpha = 0$):}
+      Here \leanref{K23.weightedPlace} at $(0, \beta)$ collapses $a$ and $b$ onto the spine origin and is not injective, so~\eqref{eq:placement-pair-prices} is not invoked.
+      Instead, $2\sqrt{9\beta^2 + 0} = 6\beta = \CutLP(h_{F_{\Ktt}(1,m)})$, and the lower bound $6\beta \le \Csp$ follows directly from the three $B$-singleton cuts.
+      (Finally, if $m = 1$, then $8\alpha^2 \le 9 \cdot 0$ forces $k = 1$, where both sides vanish.) \qedhere
+  \end{itemize}
+\end{proof}
+
+As a concrete asymmetric instance in the mixed-cut-dominated regime $\lambda \in (1, 3/\sqrt{8}]$, take $k = 9, m = 8$ ($\lambda = \frac{1}{3}\log_2 9 \approx 1.0566$): here the six mixed cuts dominate the $B$-singletons ($\CutLP = 12 + 2\log_2 9 \approx 18.340 > 18$), yet $\CutLP$ still strictly trails $\Cinf = 2\sqrt{(\log_2 9)^2 + 81} \approx 19.084 < \RouteCost \approx 24.340$.
+
+Above $\lambda_1 \coloneqq 3/\sqrt{8} \approx 1.0607$, the imbalance prefactor $\sqrt{9 + \lambda^2} - 3\lambda$ of the symmetric two-point $(\pm t)$ proof turns negative.
+However, $\lambda_1$ is only the proof threshold of the symmetric subdivision ansatz; the true cut-versus-book crossover occurs strictly higher, at $\lambda_2 \coloneqq 5/4 = 1.25$, where the mixed-cut line $4 + 2\lambda$ crosses the book curve $2\sqrt{9 + \lambda^2}$.
+
+\begin{proposition}[Breakdown Above the Cut-versus-Book Crossover $\lambda = 5/4$; \leanref{K23/WeightedAsym.lean}]\label{prop:k23-weighted-breakdown}
+  \leavevmode
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \textup{(Failure of the weighted $\CATZero$ inequality; \leanref{K23.weighted\_five\_point\_fails\_of\_gt\_five\_fourths})}
+      For every real $\lambda > 5/4$, the one-dimensional mixed-cut configuration $a = u = v = 0$, $b = w = 1$ in the $\CATZero$ space $\RR$ satisfies $D = 1$, $S = 2$, $W = 3$, and strictly violates~\eqref{eq:weighted-five-point}:
+      \[
+        3(\lambda D + S) = 3(\lambda + 2) \;>\; 3\sqrt{9 + \lambda^2} = \sqrt{9 + \lambda^2}\, W.
+      \]
+    \item \textup{(Mixed-cut dominance over the book formula; \leanref{K23.weighted\_asymptotic\_gt\_book\_of\_gt\_five\_fourths})}
+      For all integers $k \ge 1$ and $m > 1$ satisfying $4\log_2 k > 5\log_2 m$ \textup{(}equivalently $\lambda = \log_2 k / \log_2 m > 5/4$\textup{)}, over every field $\field$ the mixed-cut lower bound strictly exceeds the three-page book value:
+      \[
+        2\sqrt{(\log_2 k)^2 + 9(\log_2 m)^2}
+        \;<\; 4\log_2 m + 2\log_2 k
+        \;=\; \CutLP\bigl(h_{F_{\Ktt}(k, m)}\bigr)
+        \;\le\; \Cinf\bigl(Y_{F_{\Ktt}(k, m)}\bigr).
+      \]
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \textup{(i)} On $a = u = v = 0$, $b = w = 1$ in $\RR$, direct evaluation gives $D = 1$, $S = 0 + 1 + 1 = 2$, and $W = 0 + 0 + 1 + 1 + 1 + 0 = 3$.
+  For $\lambda > 5/4$, we have $\lambda + 2 > 0$ and $(\lambda + 2)^2 - (9 + \lambda^2) = 4\lambda - 5 > 0$, whence $\sqrt{9 + \lambda^2} < \lambda + 2$ and $\sqrt{9 + \lambda^2}\,W < 3(\lambda D + S)$.
+
+  \textup{(ii)} Write $\alpha = \log_2 k \ge 0$ and $\beta = \log_2 m > 0$ (using $m > 1$; note that at $m = 1$, $\beta = 0$ makes $2\sqrt{\alpha^2 + 0} = 2\alpha = 4\beta + 2\alpha$ an equality rather than a strict inequality).
+  Since $4\alpha > 5\beta$ and $\beta > 0$, we have $(4\beta + 2\alpha)^2 - 4(\alpha^2 + 9\beta^2) = 4\beta(4\alpha - 5\beta) > 0$, so $2\sqrt{\alpha^2 + 9\beta^2} < 4\beta + 2\alpha$.
+  By \cref{thm:k23-weighted}\textup{(ii)} and weak duality $\CutLP \le \Cinf$, we obtain $2\sqrt{\alpha^2 + 9\beta^2} < 4\beta + 2\alpha = \CutLP \le \Cinf$.
+\end{proof}
+
+\begin{remark}[Intermediate Window and Open Phase Transition]\label{rem:weighted-open}
+  \Cref{thm:k23-weighted,prop:k23-weighted-breakdown} separate the symmetric-routing proof threshold $\lambda_1 = 3/\sqrt{8} \approx 1.0607$ from the exact cut-versus-book crossover $\lambda_2 = 5/4 = 1.25$.
+  For integer-alphabet realizations $k \ge 1, m > 1$ with ratio $\lambda = \log_2 k / \log_2 m$ (a dense subset of $\RR_{\ge 0}$), define the per-triangle-bit normalized costs
+  \[
+    \overline{C}_\infty(\lambda) \coloneqq \frac{\Cinf\bigl(Y_{F_{\Ktt}(k, m)}\bigr)}{\log_2 m},
+    \qquad
+    \overline{L}_{\Net}(\lambda) \coloneqq \frac{\CutLP\bigl(h_{F_{\Ktt}(k, m)}\bigr)}{\log_2 m} = \max(6,\, 4 + 2\lambda),
+  \]
+  which depend only on $\lambda$ and extend homogeneously to real $\lambda \ge 0$ in the weighted spectral linear program; \cref{thm:k23-weighted} proves $\overline{C}_\infty(\lambda) = 2\sqrt{9 + \lambda^2}$ for all realizable ratios $\lambda \in [0, 3/\sqrt{8}]$, while \cref{prop:k23-weighted-breakdown} proves $\overline{C}_\infty(\lambda) \ge \overline{L}_{\Net}(\lambda) > 2\sqrt{9 + \lambda^2}$ for all realizable $\lambda > 5/4$.
+  As an open, non-formalized question (see \cref{sec:open-problems}), it remains to determine whether the book formula $2\sqrt{9 + \lambda^2}$ continues to give the exact $\CATZero$ bound and normalized asymptotic conversion cost $\overline{C}_\infty(\lambda)$ throughout the intermediate window $\lambda \in (3/\sqrt{8}, 5/4]$ and whether the spectral-versus-cut gap collapses completely ($\overline{C}_\infty(\lambda) = \overline{L}_{\Net}(\lambda) = 4 + 2\lambda$) for all $\lambda \ge 5/4$.
+  (Notice that if the single endpoint inequality $3(\tfrac{5}{4}D + S) \le \tfrac{13}{4}W$ holds in every $\CATZero$ space, adding $(\lambda - \tfrac{5}{4})$ times the triangle-inequality bound $3D \le W$ would immediately imply $3(\lambda D + S) \le (2 + \lambda)W$ and hence $\overline{C}_\infty(\lambda) = \overline{L}_{\Net}(\lambda)$ for all $\lambda \ge 5/4$.)
+\end{remark}

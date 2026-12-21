@@ -1,0 +1,656 @@
+\section{Network Tensor Conversion, Spectral Cost, and Arithmetic Stability}
+\label{sec:framework}
+
+This section develops the mathematical framework for exact and arithmetically stable tensor conversion on finite heterogeneous networks.
+Throughout the paper, all logarithms are base~$2$; in \cref{sec:framework,sec:four-point} we abbreviate $\ell(x) := \log_2 x$. Alphabet dimensions are positive integers, and logarithms are applied to ranks only after finite lower bounds guarantee positivity.
+Every numbered theorem, proposition, corollary, and lemma in this section matches the exact quantifiers, domains, units, and hypotheses of our Lean~4 formalization (\cref{sec:formalization}), with Lean declaration identifiers indicated in typewriter font; illustrative unformalized remarks are marked explicitly inline.
+
+\subsection{Heterogeneous Networks, Cuts, and Steiner Diversities}
+\label{sec:framework-networks}
+
+\begin{definition}[Heterogeneous Network, \leanref{Network}]
+\label{def:network}
+A \emph{finite heterogeneous network} $\Net = (\Sites, \Edges, l, r, L, p, B^{\to}, B^{\gets})$ consists of finite sets of \emph{sites} $\Sites$ and \emph{physical links} $\Edges$ together with endpoint maps $l, r \colon \Edges \to \Sites$ and link weights $L, p, B^{\to}, B^{\gets} \colon \Edges \to \RR$ satisfying:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Looplessness with parallel links:} $l_e \neq r_e$ for every $e \in \Edges$. Distinct links $e \neq e'$ may share the same unordered endpoint pair $\{l_e, r_e\}$; the set of links with endpoints $\{u,v\}$ is the \emph{bundle} $\operatorname{bundle}(u,v)$.
+  \item \emph{Connected skeleton:} the simple graph $\operatorname{skel}(\Net)$ on $\Sites$ obtained by merging parallel links is connected (in particular, $\Sites \neq \emptyset$; a single-site network with $\Edges = \emptyset$ is permitted).
+  \item \emph{Independent weights:} link lengths $L_e > 0$ are strictly positive; undirected unit prices $p_e \ge 0$ are nonnegative (zero-price links are permitted); directional bandwidths $B_e^{\to}, B_e^{\gets} > 0$ are strictly positive. No functional relation among $L$, $p$, and $(B^{\to}, B^{\gets})$ is assumed.
+\end{enumerate}
+\end{definition}
+
+The algebraic and arithmetic conversion costs studied in this paper depend solely on the undirected unit prices $p_e \ge 0$; link lengths $L_e > 0$ govern shortest-path geometry, while directional bandwidths belong to the deterministic causal protocol layer outside the scope of this article.
+
+For any subset $S \subseteq \Sites$, the \emph{physical cut boundary} is
+\[
+  \CutBdry S := \bigl\{\, e \in \Edges : |\{l_e, r_e\} \cap S| = 1 \,\bigr\},
+\]
+counting each parallel link individually (\leanref{Network.boundary}, agreeing with the multigraph edge cut in \leanref{Network.coe\_boundary}).
+Clearly $\CutBdry S^c = \CutBdry S$.
+A \emph{proper cut} is a subset $S \subseteq \Sites$ with $S \neq \emptyset$ and $S^c \neq \emptyset$; we write $\mathcal{C}(\Sites)$ for the finite family of all proper cuts (note that both orientations $S$ and $S^c$ belong to $\mathcal{C}(\Sites)$).
+Connectivity of $\operatorname{skel}(\Net)$ ensures $\CutBdry S \neq \emptyset$ for every $S \in \mathcal{C}(\Sites)$ (\leanref{Network.boundary\_nonempty}).
+
+A subset of links $M \subseteq \Edges$ \emph{connects} a terminal set $A \subseteq \Sites$ if every $u, v \in A$ lie in the same connected component of the subgraph on $\Sites$ spanned by $M$; relay sites outside $A$ are allowed (\leanref{Network.Connects}).
+For any edge weight $w \colon \Edges \to \RR$, the \emph{Steiner weight} of $A \subseteq \Sites$ is
+\[
+  \sigma_w(A) := \min\Bigl\{\,\sum_{e \in M} w_e : M \subseteq \Edges \text{ connects } A\,\Bigr\}
+\]
+(\leanref{Network.steiner}).
+Recall that a set function $\delta \colon 2^{\Sites} \to \RR$ is a \emph{pseudodiversity} (\leanref{IsPseudoDiversity}) if $\delta(A) \ge 0$ for all $A$, $\delta(A) = 0$ whenever $|A| \le 1$, $\delta$ is monotone under inclusion, and
+\[
+  \delta(A \cup C) \le \delta(A \cup B) + \delta(B \cup C) \qquad \text{whenever } B \neq \emptyset.
+\]
+It is a \emph{diversity} (\leanref{IsDiversity}) if in addition $\delta(A) = 0$ implies $|A| \le 1$.
+Restricting any pseudodiversity $\delta$ to pairs $d(u,v) := \delta(\{u,v\})$ yields a pseudometric on $\Sites$ (\leanref{IsPseudoDiversity.pseudoMetricSpace}).
+
+\begin{proposition}[Shortest-Path Metric and Steiner Diversity, \leanref{Network.metricSpace}, \leanref{Steiner}]
+\label{prop:metric-steiner}
+Let $\Net$ be a finite heterogeneous network.
+\begin{enumerate}[label=(\roman*)]
+  \item Defining the step length of each skeleton edge $\{u,v\}$ as $\min_{e \in \operatorname{bundle}(u,v)} L_e > 0$ and $d_{\Net}(u,v)$ as the minimum walk length over simple paths between $u$ and $v$ in $\operatorname{skel}(\Net)$ yields a metric $d_{\Net}$ on $\Sites$.
+  \item For every nonnegative weight $w \colon \Edges \to \RR_{\ge 0}$, the Steiner weight $\sigma_w$ is a pseudodiversity on $\Sites$ (\leanref{Network.steiner\_isPseudoDiversity}).
+  \item For positive link lengths $L$, $\sigma_L$ is a diversity on $\Sites$ (\leanref{Network.steiner\_isDiversity}) whose restriction to pairs recovers shortest-path distance: $\sigma_L(\{u,v\}) = d_{\Net}(u,v)$ for all $u,v \in \Sites$ (\leanref{Network.steiner\_pair}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), deleting cycles from any walk in $\operatorname{skel}(\Net)$ does not increase its length because step lengths are positive, so the minimum over all walks is attained by a simple path; reversal gives symmetry, concatenation gives the triangle inequality, and strict positivity of step lengths gives separation.
+For~(ii), nonnegativity, monotonicity, and vanishing on sets of size $\le 1$ (using $M = \emptyset$) are immediate.
+If $B \neq \emptyset$ and $M_1, M_2 \subseteq \Edges$ minimize $\sigma_w(A \cup B)$ and $\sigma_w(B \cup C)$, then choosing any $b \in B$ shows that $M_1 \cup M_2$ connects $A \cup C$ through $b$, and nonnegativity of $w$ gives $\sum_{e \in M_1 \cup M_2} w_e \le \sum_{e \in M_1} w_e + \sum_{e \in M_2} w_e$.
+For~(iii), $\sigma_L(\{u,v\}) \le d_{\Net}(u,v)$ follows by applying the pseudodiversity triangle inequality along a shortest path using the lightest link in each bundle, while any connecting subnetwork $M$ for $\{u,v\}$ contains a simple path from $u$ to $v$ whose edges belong to distinct bundles, giving $d_{\Net}(u,v) \le \sum_{e \in M} L_e$.
+Since $d_{\Net}(u,v) > 0$ for $u \neq v$, monotonicity implies $\sigma_L(A) > 0$ whenever $|A| \ge 2$.
+\end{proof}
+
+Note that $\sigma_p$ need not be a true diversity when zero-price links are present, since distinct sites joined by zero-price paths have $\sigma_p(\{u,v\}) = 0$.
+
+\subsection{Shared-Index Tensors, Restriction, and Flattening Bounds}
+\label{sec:framework-tensors}
+
+Fix a finite site set $\Sites$ and an arbitrary field $\field$.
+A \emph{raw site tensor} $X$ over $\field$ on $\Sites$ consists of finite local index sets $(A_v)_{v \in \Sites}$ and a coefficient array $X \colon \prod_{v \in \Sites} A_v \to \field$ (\leanref{SiteTensor.Raw}).
+
+\begin{definition}[Target-First Restriction and Tensor Semiring, \leanref{Restricts}]
+\label{def:restriction}
+Let $X$ (with local index sets $A_v$) and $Y$ (with local index sets $B_v$) be raw site tensors over $\field$ on $\Sites$.
+We say that \emph{$X$ restricts from $Y$}, written $X \Restricts Y$, if there exist local matrices $M_v \colon A_v \times B_v \to \field$ ($v \in \Sites$) such that
+\begin{equation}
+\label{eq:restriction}
+  X(x) = \sum_{y \in \prod_{v \in \Sites} B_v} Y(y) \prod_{v \in \Sites} M_v(x_v, y_v)
+  \qquad \text{for all } x \in \prod_{v \in \Sites} A_v.
+\end{equation}
+Mutual restriction $X \Restricts Y \Restricts X$ defines equivalence classes $[X] \in \mathrm{TensorClass}(\Sites, \field)$, which form a preordered commutative semiring under sitewise direct sum $+$ (disjoint union of local index sets at every site) and sitewise tensor product $\otimes$ (Cartesian product of local index sets at every site, written multiplicatively in the semiring), with additive identity $0$ and multiplicative unit $1$ (singleton local index sets with entry $1$).
+\end{definition}
+
+We emphasize the distinction between two additions on tensors: sitewise direct sum $X \oplus Y$ (the semiring addition) increases local index sets, whereas the \emph{ordinary coefficient sum} $X + Y$ requires identical local formats $(A_v)_{v \in \Sites}$ and adds entries pointwise.
+
+\begin{definition}[Shared-Index Families and Network Supply Tensors, \leanref{SharedFamily}, \leanref{Network.resource}]
+\label{def:shared-family}
+A \emph{shared-index family} $F = (J, (U_j)_{j \in J}, (d_j)_{j \in J})$ on $\Sites$ consists of a finite index set $J$ (possibly empty), a \emph{nonempty} support $U_j \subseteq \Sites$, and a positive integer alphabet dimension $d_j \ge 1$ for each $j \in J$.
+Supports may coincide, overlap, or nest.
+At each site $v \in \Sites$, set
+\[
+  B_v := \prod_{j \in J} \bigl(v \in U_j \to \mathrm{Fin}(d_j)\bigr),
+\]
+so labels with $v \notin U_j$ contribute a singleton factor.
+Each global assignment $a \in \prod_{j \in J} \mathrm{Fin}(d_j)$ induces a tuple $\tau(a) \in \prod_{v \in \Sites} B_v$ by $\tau(a)_v(j) = a_j$ for $v \in U_j$.
+Over any field $\field$, the \emph{shared-index tensor} $\SharedT$ (\leanref{SharedFamily.tensor}) has coefficients
+\[
+  \SharedT(x) := \begin{cases}
+    1 & \text{if } x = \tau(a) \text{ for some } a \in \prod_{j \in J} \mathrm{Fin}(d_j), \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+In the tensor semiring, $[\SharedT] = \prod_{j \in J} [D_{U_j}(d_j)]$ (\leanref{SharedFamily.ofRaw\_tensor}), where $D_U(d)$ denotes the single shared $d$-ary label supported on $U$.
+Since $\prod_{j \in J} \mathrm{Fin}(d_j)$ is nonempty, $\SharedT \neq 0$ over every field $\field$ (\leanref{SharedFamily.nonzero}).
+
+Given a network $\Net$ and positive integer edge dimensions $D \colon \Edges \to \NN_{>0}$, the \emph{single network resource} $\Supply(D)$ (\leanref{Network.resource}) is the shared-index tensor $Y_{W(D)}$ whose index set is $\Edges$ with supports $\{l_e, r_e\}$ and dimensions $D_e$.
+Its \emph{price} is
+\[
+  \Price(D) := \sum_{e \in \Edges} p_e \ell(D_e) \qquad (\text{\leanref{Network.cost}}).
+\]
+\end{definition}
+
+Note that $\Supply(D)$ allows arbitrary positive integers $D_e \ge 1$; $\ell(D_e) = \log_2 D_e$ need not be an integer.
+
+For any subset $S \subseteq \Sites$ and raw tensor $X$ over $\field$, the \emph{cut flattening} $X_S$ (\leanref{flatten}) is the matrix over $\field$ with rows $\prod_{v \in S} A_v$, columns $\prod_{v \notin S} A_v$, and entries $X_S(x_S, x_{S^c}) = X(x_S, x_{S^c})$; we write $\rank(X_S)$ for its matrix rank over $\field$ (\leanref{flatRank}).
+For a shared-index family $F$, define the \emph{crossing labels}, \emph{cut capacity}, and \emph{logarithmic cut demand} across $S$ by
+\[
+  J_S := \bigl\{\, j \in J : U_j \cap S \neq \emptyset \text{ and } U_j \setminus S \neq \emptyset \,\bigr\},
+  \quad
+  r_F(S) := \prod_{j \in J_S} d_j,
+  \quad
+  h_F(S) := \ell(r_F(S)) = \sum_{j \in J_S} \ell(d_j)
+\]
+(empty product $1$, empty sum $0$; \leanref{SharedFamily.crossing}, \leanref{capacity}, \leanref{demand}).
+
+\begin{proposition}[Flattening Rank Exactness and Cut Bounds, \leanref{Flattening}, \leanref{NetworkTensor}]
+\label{prop:flattening-rank}
+Let $\field$ be an arbitrary field and $S \subseteq \Sites$ any cut (including $S = \emptyset$ or $S = \Sites$).
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Identity subblocks and exact rank (\leanref{SharedFamily.identity\_block}, \leanref{rank\_flatten}):} For every shared-index family $F$, partition global assignments into left-internal, right-internal, and crossing assignments $(l, r', z) \in L_S \times R_S \times C_S$, where $|C_S| = r_F(S)$. Each pair $(l, r') \in L_S \times R_S$ indexes an $r_F(S) \times r_F(S)$ identity submatrix of $(\SharedT)_S$; distinct pairs $(l,r')$ occupy pairwise disjoint sets of matrix entries; and
+  \[
+    \rank\bigl((\SharedT)_S\bigr) = r_F(S).
+  \]
+  \item \emph{Multiplicativity and monotonicity (\leanref{rank\_flatten\_mul}, \leanref{rank\_flatten\_mono}):} For any raw tensors $X, Y$ over $\field$, $\rank((X \otimes Y)_S) = \rank(X_S)\rank(Y_S)$, and $X \Restricts Y$ implies $\rank(X_S) \le \rank(Y_S)$.
+  \item \emph{Cut capacity lower bound (\leanref{Network.rank\_resource}, \leanref{cut\_capacity}, \leanref{cut\_bits}):} For any network resource $\Supply(D)$, $\rank(\Supply(D)_S) = \prod_{e \in \CutBdry S} D_e$. Consequently, if $\SharedT \Restricts \Supply(D)$ over $\field$, then
+  \[
+    r_F(S) \le \prod_{e \in \CutBdry S} D_e
+    \qquad \text{and} \qquad
+    h_F(S) \le \sum_{e \in \CutBdry S} \ell(D_e).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because every support $U_j$ is nonempty, each $j \in J$ meets $S$, $S^c$, or both, giving a bijection $C_S \times L_S \times R_S \simeq \prod_{j \in J} \mathrm{Fin}(d_j)$ (\leanref{SharedFamily.join}).
+Each visible label can be read back from at least one site on its shore, so the maps $(l,z) \mapsto \rho(l,z)$ into rows and $(r',z) \mapsto \kappa(r',z)$ into columns are injective (\leanref{row\_eq}, \leanref{col\_eq}).
+Therefore, for any fixed $(l, r')$, the submatrix of $(\SharedT)_S$ on rows $\rho(l, \cdot)$ and columns $\kappa(r', \cdot)$ equals the $r_F(S) \times r_F(S)$ identity matrix, giving $\rank((\SharedT)_S) \ge r_F(S)$, and distinct $(l,r')$ never share a row-column pair $(\rho(l,z), \kappa(r',w))$.
+Conversely, defining $P_{x,z} := \sum_{l \in L_S} \mathbf{1}_{x = \rho(l,z)}$ and $Q_{z,y} := \sum_{r' \in R_S} \mathbf{1}_{y = \kappa(r',z)}$ yields $(\SharedT)_S = PQ$ over $\field$ without dividing by $|L_S|$ or $|R_S|$, so $\rank((\SharedT)_S) \le |C_S| = r_F(S)$.
+Part~(ii) follows by expressing $(X \otimes Y)_S$ as a row/column permutation of the Kronecker product $X_S \otimes Y_S$ and expressing $X_S = L Y_S R^{\mathsf{T}}$ from~\eqref{eq:restriction}.
+Part~(iii) applies~(i) and~(ii) to $W(D)$, whose crossing indices are precisely $\CutBdry S$.
+\end{proof}
+
+Part~(i) formalizes the shared-index cut-rank formula of \cite{openai2026arithmetic} and Zhou~\cite[Lemma~2.26]{zhou2026asymptotic} directly from coordinates in arbitrary characteristic (avoiding Gram-matrix arguments that fail in characteristic~$2$).
+
+\begin{remark}[Ordinary Coefficient Sums and the Three-Site Obstruction \textnormal{CE6}]
+\label{rem:ordinary-sum}
+For finitely many tensors $(Z_i)_{i \in I}$ in a common coordinate format over $\field$, subadditivity of matrix rank gives $\rank((\sum_{i \in I} Z_i)_S) \le \sum_{i \in I} \rank((Z_i)_S)$ (\leanref{flatRank\_sum\_le}).
+If $I \neq \emptyset$ and $Z_i \Restricts \Supply(D^{(i)})$ for each $i \in I$, then for every cut $S$ there exists a witnessing index $i = i(S) \in I$ with $\rank((\sum_t Z_t)_S) \le |I| \prod_{e \in \CutBdry S} D^{(i)}_e$ (\leanref{Network.sum\_capacity\_witness}).
+Crucially, however, $i(S)$ \emph{cannot} in general be chosen uniformly across cuts.
+Formalizing the three-site obstruction of \cite{openai2026arithmetic} as \textnormal{CE6} (\leanref{SumGap.ordinary\_gap}), let $\Sites = \{0,1,2\}$, fix any field $\field$ and any integer $d > 1$, let $T$ share a $d$-ary label on $\{0,1\}$ and $U$ share a $d$-ary label on $\{1,2\}$, and embed them into disjoint local blocks of the same format as $T \oplus U = (T \oplus 0) + (0 \oplus U)$.
+Writing $\operatorname{score}(X) := \ell(\rank(X_{\{0\}})) + \ell(\rank(X_{\{2\}}))$, the two summands have cut-rank pairs $(d,1)$ and $(1,d)$ with score $\ell(d)$, whereas their ordinary sum has cut-rank pair $(d+1, d+1)$ and score $2\ell(d+1) > \ell(d) + 2$ for every $d > 1$ (since $(d+1)^2 > 4d$).
+\end{remark}
+
+\subsection{Cut LP Duality, Routing Upper Bounds, and Tree Exactness}
+\label{sec:framework-lp}
+
+For any connected network $\Net$ and any real cut-demand function $h \colon \mathcal{C}(\Sites) \to \RR$ (not necessarily nonnegative), define the continuous \emph{cut-covering linear program} and its dual \emph{cut-packing linear program}:
+\begin{align}
+  \CutLP(h) &:= \inf\Bigl\{\,\sum_{e \in \Edges} p_e x_e : x \in \RR_{\ge 0}^{\Edges},\;\;
+    \sum_{e \in \CutBdry S} x_e \ge h(S) \;\; \forall S \in \mathcal{C}(\Sites)\,\Bigr\},
+    \label{eq:cut-lp-primal} \\
+  \CutLP^*(h) &:= \sup\Bigl\{\,\sum_{S \in \mathcal{C}(\Sites)} h(S) y_S : y \in \RR_{\ge 0}^{\mathcal{C}(\Sites)},\;\;
+    \sum_{S \in \mathcal{C}(\Sites) : e \in \CutBdry S} y_S \le p_e \;\; \forall e \in \Edges\,\Bigr\}
+    \label{eq:cut-lp-dual}
+\end{align}
+(\leanref{CutLP.Primal}, \leanref{CutLP.Dual}, \leanref{Network.cutBound}).
+Because both $S$ and $S^c$ belong to $\mathcal{C}(\Sites)$ with $\CutBdry S = \CutBdry S^c$, their dual multipliers $y_S$ and $y_{S^c}$ share the same price budget $p_e$ on every crossing link $e \in \CutBdry S$.
+
+\begin{theorem}[Cut LP Strong Duality, \leanref{CutLP.strong\_duality}, \leanref{Network.cutLP\_strong\_duality}, \leanref{cutBound\_eq\_dual}]
+\label{thm:cut-lp-duality}
+For every finite connected network $\Net$ (with arbitrary nonnegative prices $p_e \ge 0$, including zero-price links and single-site networks) and every real demand function $h \colon \mathcal{C}(\Sites) \to \RR$ (including negative entries), both optima~\eqref{eq:cut-lp-primal} and~\eqref{eq:cut-lp-dual} are attained and equal: there exist primal-feasible $x^*$ and dual-feasible $y^*$ such that
+\[
+  \sum_{e \in \Edges} p_e x^*_e = \CutLP(h) = \CutLP^*(h) = \sum_{S \in \mathcal{C}(\Sites)} h(S) y^*_S.
+\]
+\end{theorem}
+
+\begin{proof}
+Every $S \in \mathcal{C}(\Sites)$ satisfies $\CutBdry S \neq \emptyset$ by connectivity, so setting $x_e := \sum_{S \in \mathcal{C}(\Sites)} |h(S)|$ on every $e \in \Edges$ produces a primal-feasible point.
+Write the primal constraints in matrix form $A x \le b$ with $A = \bigl(\begin{smallmatrix} -B \\ -I \end{smallmatrix}\bigr)$ and $b = \bigl(\begin{smallmatrix} -h \\ 0 \end{smallmatrix}\bigr)$, where $B$ is the cut--link incidence matrix, and maximize $(-p) \cdot x$.
+Any recession direction $v$ with $A v \le 0$ satisfies $v \ge 0$, hence $(-p) \cdot v \le 0$ by $p \ge 0$.
+Applying the finite ordered-field LP trichotomy (\leanref{OAI.\allowbreak Optimization.\allowbreak LinearProgramming.\allowbreak PrimalDual.\allowbreak optimizationReply\_\allowbreak nonempty}) rules out both infeasibility and unboundedness, yielding primal-optimal $x^*$ and dual multipliers $w = (y^*, s^*) \ge 0$ with $B^{\mathsf{T}} y^* + s^* = p$ (so $B^{\mathsf{T}} y^* \le p$) and $p \cdot x^* = h \cdot y^*$.
+Weak duality implies that $x^*$ and $y^*$ attain the respective extrema.
+\end{proof}
+
+Allowing negative demands $h(S) < 0$ is technically essential below when passing shifted arithmetic cut rates $h_F(S) - \alpha$ into $\CutLP$ (constraints with $h(S) \le 0$ are automatically satisfied by $x \ge 0$).
+
+For a shared-index family $F$ and field $\field$, define the set of \emph{single-shot achievable algebraic costs} and the \emph{Steiner routing cost}:
+\[
+  \mathcal{A}_{\Net}(F; \field) := \bigl\{\, \Price(D) : D \in \NN_{>0}^{\Edges},\;\; \SharedT \Restricts \Supply(D) \text{ over } \field \,\bigr\},
+  \qquad
+  \RouteCost(F) := \sum_{j \in J} \sigma_p(U_j) \ell(d_j)
+\]
+(\leanref{Network.achievable}, \leanref{Network.routingCost}).
+
+\begin{proposition}[Single-Shot Cut and Routing Bounds, \leanref{Network.cut\_bound\_le\_cost}, \leanref{Network.bounds}]
+\label{prop:routing-bounds}
+For every connected network $\Net$, shared-index family $F$, and field $\field$, we have $\RouteCost(F) \in \mathcal{A}_{\Net}(F; \field)$ and
+\[
+  \CutLP(h_F) \le \inf \mathcal{A}_{\Net}(F; \field) \le \RouteCost(F).
+\]
+\end{proposition}
+
+\begin{proof}
+For the lower bound, if $\SharedT \Restricts \Supply(D)$, then $x_e := \ell(D_e) \ge 0$ is primal-feasible for~\eqref{eq:cut-lp-primal} by \cref{prop:flattening-rank}(iii), so $\CutLP(h_F) \le \sum_e p_e \ell(D_e) = \Price(D)$.
+For the upper bound, choose for each $j \in J$ a minimum-price connecting subnetwork $L_j \subseteq \Edges$ for $U_j$ ($\sum_{e \in L_j} p_e = \sigma_p(U_j)$).
+By induction on connected subnetworks (\leanref{Network.maskDiagonal\_le\_wires}), $[D_{U_j}(d_j)] \le \prod_{e \in L_j} [D_{\{l_e, r_e\}}(d_j)]$ over $\field$: starting from a single terminal in $U_j$, adjoining an incident link merges the shared label by a local equality-check matrix, and restricting away relay sites leaves $D_{U_j}(d_j)$.
+Multiplying over $j \in J$ and collecting edge loads $D_e := \prod_{j : e \in L_j} d_j$ yields $\SharedT \Restricts \Supply(D)$ (\leanref{Network.route\_restriction}) with $\Price(D) = \sum_e p_e \sum_{j : e \in L_j} \ell(d_j) = \RouteCost(F)$.
+\end{proof}
+
+\begin{theorem}[Tree Exactness, \leanref{Network.tree\_cutBound}, \leanref{Network.tree\_exact\_cost}]
+\label{thm:tree-exact}
+Let $\Net$ be a finite connected network whose skeleton $\operatorname{skel}(\Net)$ is a tree (parallel physical links are permitted).
+Then for every shared-index family $F$ and every field $\field$, the Steiner routing cost $\RouteCost(F)$ is the attained minimum of $\mathcal{A}_{\Net}(F; \field)$, and
+\[
+  \CutLP(h_F) = \min \mathcal{A}_{\Net}(F; \field) = \RouteCost(F).
+\]
+\end{theorem}
+
+\begin{proof}
+Select one minimum-price representative link $e_{\mathrm{rep}} \in \operatorname{bundle}(a)$ in each skeleton edge bundle $a$, forming a set $\mathrm{Rep} \subseteq \Edges$.
+Deleting the skeleton edge of $e \in \mathrm{Rep}$ from the tree $\operatorname{skel}(\Net)$ disconnects $\Sites$ into two shores; let $S_e \in \mathcal{C}(\Sites)$ be the shore containing $l_e$.
+Its physical boundary is precisely the entire bundle: $\CutBdry S_e = \operatorname{bundle}(l_e, r_e)$ (\leanref{Network.boundary\_cuts\_bundle}).
+For each $j \in J$, the subset $\{e \in \mathrm{Rep} : S_e \text{ splits } U_j\}$ connects $U_j$ because the unique tree path between any two terminals in $U_j$ traverses only bundles separating $U_j$ (\leanref{Network.representatives\_connect}).
+Therefore, for every primal-feasible $x \in \RR_{\ge 0}^{\Edges}$ of~\eqref{eq:cut-lp-primal},
+\begin{align*}
+  \RouteCost(F)
+  &\le \sum_{j \in J} \Bigl(\sum_{\substack{e \in \mathrm{Rep} \\ S_e \text{ splits } U_j}} p_e\Bigr) \ell(d_j)
+   = \sum_{e \in \mathrm{Rep}} p_e\, h_F(S_e)
+   \le \sum_{e \in \mathrm{Rep}} p_e \sum_{f \in \CutBdry S_e} x_f \\
+  &\le \sum_{e \in \mathrm{Rep}} \sum_{f \in \operatorname{bundle}(l_e, r_e)} p_f x_f
+   = \sum_{f \in \Edges} p_f x_f,
+\end{align*}
+using $p_e \le p_f$ for every $f \in \operatorname{bundle}(l_e, r_e)$ and the fact that the bundles partition $\Edges$.
+Taking the infimum over primal-feasible $x$ gives $\RouteCost(F) \le \CutLP(h_F)$; combining with \cref{prop:routing-bounds} completes the proof.
+\end{proof}
+
+Notice that \cref{thm:tree-exact} holds for \emph{arbitrary} site counts $|\Sites|$ and \emph{arbitrary} multipoint supports $U_j \subseteq \Sites$, and rules out any advantage from arbitrary local linear maps that mix labels on tree-skeleton networks.
+
+\begin{remark}[Single-Shot Integrality Gap on the Unit Triangle \textnormal{CE1}]
+\label{rem:triangle-gap}
+On cyclic networks, the continuous cut LP $\CutLP(h_F)$ can already separate strictly from the single-shot integral optimum $\min \mathcal{A}_{\Net}(F; \field)$ for purely integrality reasons (\leanref{Triangle.binary\_gap}, \leanref{Triangle.nonsquare\_gap}).
+On the unit triangle $K_3$ ($L_e = p_e = 1$) with a single full-support binary label ($U = \Sites = \{0,1,2\}$, $d = 2$), every proper cut has demand $1$ and boundary size $2$, so $\CutLP(h_F) = 3/2$ (attained by $x \equiv 1/2$ and singleton cut weights $1/2$).
+Yet any positive integers $(D_0, D_1, D_2)$ satisfying $D_0 D_1, D_1 D_2, D_2 D_0 \ge 2$ must have at least two edges $\ge 2$, forcing $\min \mathcal{A}_{K_3}(F; \field) = 2 > 3/2$ over every field $\field$.
+More generally, for any full-support family on $K_3$ whose total joint dimension $d = \prod_j d_j$ is not a perfect square, setting $k = \lfloor \sqrt{d} \rfloor$ yields $\CutLP(h_F) = \frac{3}{2}\ell(d) < \ell(d(k+1)) \le \min \mathcal{A}_{K_3}(F; \field)$.
+Unlike the asymptotic separation on $\Ktt$ in \cref{sec:five-point}, this nonsquare obstruction is purely single-shot and does not imply a positive asymptotic gap $\Cinf > \CutLP$: while $d^{2m} = (d^m)^2$ removes the cut-capacity integrality barrier at even block lengths, exact single-resource restriction $D_{\{0,1,2\}}(d^{2m}) \Restricts R_{K_3}(d^m, d^m, d^m)$ still fails for every $m \ge 1$ and $d \ge 2$ (both tensors have local dimension $d^{2m}$ at each site, whereas the matrix multiplication tensor $\langle d^m, d^m, d^m \rangle$ is not isomorphic to the unit tensor $\langle d^{2m} \rangle$); rather, the asymptotic cost on $K_3$ collapses to $\frac{3}{2}\ell(d)$ via Strassen's asymptotic subrank of matrix multiplication~\cite{strassen1988asymptotic,wigderson2026asymptotic} with sublinear edge overhead (a literature fact not needed in our Lean formalization).
+This distinction motivates using exact asymptotic and spectral costs to study obstructions beyond cut bounds.
+\end{remark}
+
+\subsection{Asymptotic Spectrum on Networks and \texorpdfstring{$\CATZero$}{CAT(0)} Realization}
+\label{sec:framework-spectrum}
+
+Following Strassen~\cite{strassen1988asymptotic,strassen1991degeneration} and \cite{openai2026euclidean}, fix a finite nonempty site set $\Sites$ and a field $\field$.
+Let $\Spec(\Sites, \field)$ (\leanref{SpectralPoint}) denote the \emph{normalized asymptotic spectrum}: the set of restriction-monotone semiring homomorphisms $\phi \colon \mathrm{TensorClass}(\Sites, \field) \to \RR_{\ge 0}$ (preserving $0, 1, +, \cdot$, with $[X] \le [Y] \implies \phi([X]) \le \phi([Y])$).
+Since the full-support binary label satisfies $[D_{\Sites}(2)] = 1 + 1$ in $\mathrm{TensorClass}(\Sites, \field)$ (\leanref{SpectralPoint.full\_diagonal}), every $\phi \in \Spec(\Sites, \field)$ automatically satisfies the normalization $\phi([D_{\Sites}(2)]) = 2$.
+On a finite nonempty set $\Sites$, the spectrum $\Spec(\Sites, \field)$ is nonempty if and only if $|\Sites| \ge 2$ (\leanref{SpectralPoint.nonempty\_iff}).
+
+For any nonzero raw tensor $X$ over $\field$ (so $1 \le [X]$ and hence $\phi([X]) \ge 1$) and any scale $c \in \RR$, define the \emph{spectral log-price} $w_\phi(X) := \ell(\phi([X]))$ and scaled price $c\,w_\phi(X)$ (\leanref{rawLogPrice}).
+For $c \in \RR$ and $A \subseteq \Sites$, define the \emph{spectral multipoint price}
+\[
+  \delta_{\phi, c}(A) := c\,w_\phi(D_A(2)) \qquad (\text{\leanref{SpectralPoint.diversity}}),
+\]
+taking $\delta_{\phi, c}(\emptyset) = 0$ by convention of the empty mask; note $\delta_{\phi, c}(\Sites) = c$, and $\delta_{\phi, c}$ is a pseudodiversity whenever $c \ge 0$ (\cref{prop:spectral-diversity}(i)).
+On a network $\Net$, write $a_\phi(e) := \delta_{\phi, 1}(\{l_e, r_e\})$ for the unit spectral wire price of link $e \in \Edges$ (\leanref{Network.wirePrice}).
+
+\begin{proposition}[Spectral Diversities, Steiner Domination, and Cut Points, \leanref{Spectrum}]
+\label{prop:spectral-diversity}
+Let $\Net$ be a finite connected network, $\field$ a field, $\phi \in \Spec(\Sites, \field)$, and $c \ge 0$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Pseudodiversity (\leanref{SpectralPoint.diversity\_isPseudoDiversity}):} $\delta_{\phi, c}$ is a pseudodiversity on $\Sites$; in particular, $d_{\phi, c}(u,v) := \delta_{\phi, c}(\{u,v\})$ is a pseudometric on $\Sites$ (distinct sites may have zero distance).
+  \item \emph{Additivity on shared-index families (\leanref{SpectralPoint.price\_shared}):} For every shared-index family $F$,
+  \[
+    c\,w_\phi(\SharedT) = \sum_{j \in J} \delta_{\phi, c}(U_j)\,\ell(d_j).
+  \]
+  \item \emph{Edgewise versus Steiner domination (\leanref{SpectralPoint.edge\_domination\_iff}):} For any edge weights $w \colon \Edges \to \RR$,
+  \[
+    \bigl(\forall e \in \Edges,\; \delta_{\phi, c}(\{l_e, r_e\}) \le w_e\bigr)
+    \iff
+    \bigl(\forall A \subseteq \Sites,\; \delta_{\phi, c}(A) \le \sigma_w(A)\bigr).
+  \]
+  In particular, $\sum_{e \in \Edges} a_\phi(e) \ge \delta_{\phi,1}(\Sites) = 1$ (\leanref{Network.wirePrice\_sum}).
+  \item \emph{Cut spectral points (\leanref{SpectralPoint.cut}, \leanref{cut\_price\_shared}, \leanref{cut\_diversity}):} Every proper cut $S \in \mathcal{C}(\Sites)$ induces a normalized spectral point $\phi_S \in \Spec(\Sites, \field)$ via $\phi_S([X]) := \rank(X_S)$, satisfying $c\,w_{\phi_S}(\SharedT) = c\,h_F(S)$ and $\delta_{\phi_S, c}(A) = c\cdot \mathbf{1}_{S \text{ splits } A}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows from monotonicity of $\phi$ under restriction and $[D_{A \cup C}(2)] \le [D_{A \cup B}(2)] \cdot [D_{B \cup C}(2)]$ whenever $B \neq \emptyset$.
+Part~(ii) applies $\phi([\SharedT]) = \prod_j \phi([D_{U_j}(d_j)])$ and $\phi([D_{U_j}(d_j)]) = \phi([D_{U_j}(2)])^{\ell(d_j)}$ (\leanref{rawLogPrice\_maskDiagonal}).
+For~(iii), if $\delta_{\phi, c}(\{l_e, r_e\}) \le w_e$ for all $e$, then for any connecting subnetwork $M$ of $A$, $[D_A(2)] \le \prod_{e \in M} [D_{\{l_e, r_e\}}(2)]$ implies $\delta_{\phi, c}(A) \le \sum_{e \in M} \delta_{\phi, c}(\{l_e, r_e\}) \le \sum_{e \in M} w_e$; the converse specializes to $A = \{l_e, r_e\}$ with $M = \{e\}$.
+Part~(iv) uses multiplicativity of flattening rank (\cref{prop:flattening-rank}) and additivity of flattening rank under sitewise direct sum across any proper cut (\leanref{cutSpectrum}).
+\end{proof}
+
+We now connect operational blockwise conversion to the full asymptotic spectrum.
+Fix a nonzero raw tensor $X$ over $\field$ on $\Sites$.
+\begin{itemize}
+  \item A rate vector $x \in \RR_{\ge 0}^{\Edges}$ is \emph{asymptotically achievable} for $X$ (\leanref{Network.AchievableRate}) if for every $\delta > 0$ there exist a block length $m \ge 1$ and positive integer edge dimensions $D \in \NN_{>0}^{\Edges}$ such that $[X]^m \le [\Supply(D)]$ and $\ell(D_e) \le m(x_e + \delta)$ for every $e \in \Edges$.
+  \item A rate vector $x \in \RR_{\ge 0}^{\Edges}$ is \emph{spectrally feasible} for $X$ (\leanref{Network.SpectralFeasible}) if
+  \begin{equation}
+  \label{eq:spectral-feasible}
+    w_\phi(X) \le \sum_{e \in \Edges} a_\phi(e)\, x_e \qquad \text{for every } \phi \in \Spec(\Sites, \field).
+  \end{equation}
+  \item The \emph{asymptotic algebraic cost} and \emph{spectral cost} of $X$ are
+  \begin{align*}
+    \Cinf(X) &:= \inf\Bigl\{\,\frac{\Price(D)}{m} : m \ge 1,\;\; D \in \NN_{>0}^{\Edges},\;\; [X]^m \le [\Supply(D)]\,\Bigr\}, \\
+    \Csp(X) &:= \inf\Bigl\{\,\sum_{e \in \Edges} p_e x_e : x \in \RR_{\ge 0}^{\Edges} \text{ is spectrally feasible for } X\,\Bigr\}
+  \end{align*}
+  (\leanref{Network.asymptoticCost}, \leanref{Network.spectralCost}).
+\end{itemize}
+When emphasizing the ground field $\field$, we write $\Cinf(X; \field)$ and $\Csp(X; \field)$.
+
+\begin{theorem}[Exact Spectral Characterization of Network Rate Region and Cost, \leanref{Network.rate\_iff\_spectral}, \leanref{asymptoticCost\_eq\_spectralCost}]
+\label{thm:asymptotic-eq-spectral}
+Let $\Net$ be a finite connected network, $\field$ an arbitrary field, and $X$ a nonzero raw site tensor over $\field$ on $\Sites$.
+\begin{enumerate}[label=(\roman*)]
+  \item A nonnegative rate vector $x \in \RR_{\ge 0}^{\Edges}$ is asymptotically achievable for $X$ if and only if it is spectrally feasible for $X$.
+  \item The asymptotic algebraic cost coincides with the spectral cost:
+  \[
+    \Cinf(X; \field) = \Csp(X; \field).
+  \]
+  \item For every shared-index family $F$,
+  \[
+    \CutLP(h_F) \le \Csp(\SharedT; \field) = \Cinf(\SharedT; \field) \le \RouteCost(F),
+  \]
+  with equality throughout whenever $\operatorname{skel}(\Net)$ is a tree (\leanref{Network.asymptotic\_bounds}, \leanref{tree\_asymptotic\_cost}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(\emph{Necessity in~(i).})
+If $[X]^m \le [\Supply(D)]$, monotonicity and multiplicativity of $\phi \in \Spec(\Sites, \field)$ yield $m\,w_\phi(X) \le \sum_{e \in \Edges} a_\phi(e) \ell(D_e)$ (\leanref{Network.power\_price\_le}).
+If $x$ is asymptotically achievable, then for any $\varepsilon > 0$ we choose $\delta := \varepsilon / \sum_{e \in \Edges} a_\phi(e) > 0$ (well-defined since $\sum_e a_\phi(e) \ge 1$ by \cref{prop:spectral-diversity}(iii)) and obtain $m\,w_\phi(X) \le m\bigl(\sum_e a_\phi(e) x_e + \varepsilon\bigr)$; dividing by $m > 0$ and letting $\varepsilon \downarrow 0$ yields~\eqref{eq:spectral-feasible}.
+
+(\emph{Sufficiency in~(i) via single-resource packing amplification.})
+Assume $x \in \RR_{\ge 0}^{\Edges}$ is spectrally feasible and fix $\delta > 0$.
+Choose an integer $m > 2/\delta$ and set $D_e := 2^{\lfloor m x_e \rfloor + 1}$ for each $e \in \Edges$, so that $m x_e < \ell(D_e) \le m x_e + 1$.
+For every $\phi \in \Spec(\Sites, \field)$, since $\sum_e a_\phi(e) \ge 1$ there exists at least one link $e_0$ with $a_\phi(e_0) > 0$, whence
+\[
+  \ell\bigl(\phi([X]^m)\bigr) = m\,w_\phi(X) \le \sum_{e \in \Edges} a_\phi(e) (m x_e) < \sum_{e \in \Edges} a_\phi(e) \ell(D_e) = \ell\bigl(\phi([\Supply(D)])\bigr),
+\]
+so $\phi([X]^m) < \phi([\Supply(D)])$ strictly for every $\phi \in \Spec(\Sites, \field)$.
+(On a single-site network $|\Sites| = 1$, where $\Edges = \emptyset$ and $\Spec(\Sites, \field) = \emptyset$, the strict comparison holds vacuously and is immediate directly: any two nonzero one-site tensors restrict to each other by linear maps with zero link cost, giving $\Cinf(X) = \Csp(X) = 0$.)
+By Strassen's strict spectral comparison theorem (\leanref{SiteTensor.strictSpectralComparison}), there exists an integer $c \ge 1$ such that $[X]^{mn} \le c \cdot [\Supply(D)]^n$ for all $n \ge 1$, where $c$ denotes the $c$-fold semiring direct sum of $1$.
+Now pack this constant direct-sum overhead back into a single network resource (\leanref{Network.amplify}): in the tensor semiring, $c = [D_{\Sites}(c)]$ (\leanref{full\_mask\_nat}), and because $\Net$ is connected, $D_{\Sites}(c)$ restricts from the uniform resource $\Supply(e \mapsto c)$ (\leanref{Network.nat\_le\_resource}).
+Multiplying alphabets per link gives $c \cdot [\Supply(D)]^n \le [\Supply(e \mapsto c D_e^n)]$ (\leanref{Network.pack\_power}), hence $[X]^{mn} \le [\Supply(e \mapsto c D_e^n)]$.
+Choosing an integer $n > \ell(c)$ gives, on every link $e \in \Edges$,
+\[
+  \ell(c D_e^n) = \ell(c) + n\ell(D_e) < n + n(m x_e + 1) = mn\Bigl(x_e + \frac{2}{m}\Bigr) < mn(x_e + \delta).
+\]
+
+(\emph{Proof of~(ii) and~(iii).})
+Every block realization $[X]^m \le [\Supply(D)]$ gives the spectrally feasible vector $x_e = \ell(D_e)/m$ of cost $\Price(D)/m$, so $\Csp(X) \le \Cinf(X)$.
+Conversely, for any spectrally feasible $x$ and any $\varepsilon > 0$, applying~(i) with $\delta := \varepsilon / (1 + \sum_{e \in \Edges} p_e)$ yields a block realization with $\Price(D)/m \le \sum_e p_e x_e + \varepsilon$, giving $\Cinf(X) \le \Csp(X)$ without assuming attainment or duality for the infinite family of constraints~\eqref{eq:spectral-feasible}.
+In~(iii), testing~\eqref{eq:spectral-feasible} on all cut spectral points $\phi_S$ (\cref{prop:spectral-diversity}(iv)) gives $\CutLP(h_F) \le \Csp(\SharedT; \field)$, while taking $m = 1$ with \cref{prop:routing-bounds} gives $\Cinf(\SharedT; \field) \le \RouteCost(F)$; equality on tree skeletons follows from \cref{thm:tree-exact}.
+\end{proof}
+
+Extending the spectral log-price to the zero tensor by the convention $w_\phi(0) := 0$ (\leanref{rawLogPrice\_zero}, preserving restriction monotonicity since $\phi([X]) \in \{0\} \cup [1, \infty)$), the spectral feasibility condition~\eqref{eq:spectral-feasible} and $\Csp(X; \field)$ apply to arbitrary raw tensors $X$ including $X = 0$ (where $x = 0$ is spectrally feasible and $\Csp(0; \field) = 0$).
+Although~\eqref{eq:spectral-feasible} imposes a potentially infinite family of constraints indexed by $\Spec(\Sites, \field)$, every fixed instance $(\Net, X, p)$ satisfies exact strong duality with a finite dual certificate supported on at most $|\Edges|$ spectral points.
+
+\begin{theorem}[Exact Finite Dual Spectral Certificate and Semi-Infinite Strong Duality, \leanref{FiniteCertificate}]
+\label{thm:finite-certificate}
+Let $\Net = (\Sites, \Edges)$ be a finite connected network with arbitrary nonnegative edge prices $p_e \ge 0$ (zero prices and $|\Sites| = 1$ are permitted), let $\field$ be an arbitrary field, and let $X$ be any raw site tensor over $\field$ on $\Sites$ (including $X = 0$).
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Support-$\le |\Edges|$ dual certificate (\leanref{Network.exists\_finite\_spectral\_certificate\_independent}, \leanref{exists\_finite\_asymptotic\_certificate}):} There exist an integer $k \le |\Edges|$, normalized spectral points $\phi_1, \dots, \phi_k \in \Spec(\Sites, \field)$, and strictly positive weights $w_1, \dots, w_k > 0$ such that the edge-price vectors $a_{\phi_1}, \dots, a_{\phi_k} \in \RR^{\Edges}$ are linearly independent over $\RR$ (in particular, $\phi_1, \dots, \phi_k$ are pairwise distinct),
+  \begin{equation}
+  \label{eq:finite-cert}
+    \sum_{i=1}^{k} w_i\, a_{\phi_i}(e) \le p_e \quad (\forall e \in \Edges),
+    \qquad\text{and}\qquad
+    \sum_{i=1}^{k} w_i\, w_{\phi_i}(X) = \Csp(X; \field)
+  \end{equation}
+  (with $\Csp(X; \field) = \Cinf(X; \field)$ whenever $X \neq 0$).
+  \item \emph{Semi-infinite strong duality (\leanref{Network.spectralCost\_eq\_sSup\_finiteDual}, \leanref{asymptoticCost\_eq\_sSup\_finiteDual}):} $\Csp(X; \field)$ equals the attained maximum of $\sum_{i=1}^{k} w_i w_{\phi_i}(X)$ over all finite nonnegative dual-feasible spectral weightings of cardinality $k \le |\Edges|$ (and equals $\Cinf(X; \field)$ when $X \neq 0$).
+  \item \emph{Primal attainment for positive prices and complementary slackness (\leanref{Network.spectralCost\_attained\_of\_price\_pos}, \leanref{complementary\_slackness}):} Whenever $p_e > 0$ for every $e \in \Edges$, there exists a spectrally feasible allocation $x^* \in \RR_{\ge 0}^{\Edges}$ attaining $\sum_{e \in \Edges} p_e x^*_e = \Csp(X; \field)$.
+  Moreover, for any primal-optimal $x^*$ and any exact finite dual certificate $(\phi_i, w_i)_{i=1}^{k}$, complementary slackness holds: $w_i > 0$ implies $w_{\phi_i}(X) = \sum_{e \in \Edges} a_{\phi_i}(e) x^*_e$, and $x^*_e > 0$ implies $\sum_{i=1}^{k} w_i a_{\phi_i}(e) = p_e$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Weak duality (\leanref{Network.finite\_spectral\_weak\_duality}) holds for every finite nonnegative dual-feasible weighting $(\phi_i, w_i)_{i=1}^{k}$ and every spectrally feasible $x \in \RR_{\ge 0}^{\Edges}$:
+\begin{equation}
+\label{eq:finite-weak-dual}
+  \sum_{i=1}^{k} w_i\, w_{\phi_i}(X)
+  \le \sum_{i=1}^{k} w_i \sum_{e \in \Edges} a_{\phi_i}(e)\, x_e
+  = \sum_{e \in \Edges} \Bigl(\sum_{i=1}^{k} w_i\, a_{\phi_i}(e)\Bigr) x_e
+  \le \sum_{e \in \Edges} p_e x_e.
+\end{equation}
+If $\Spec(\Sites, \field) = \emptyset$ (i.e., $|\Sites| = 1$) or $X = 0$, then $x = 0$ is spectrally feasible and $\Csp(X; \field) = 0$, so the empty certificate ($k = 0 \le |\Edges|$) satisfies~(i)--(ii).
+
+Assume now that $\Spec(\Sites, \field)$ is nonempty and $X \neq 0$.
+Because $X \neq 0$ implies $\phi([X]) \ge 1$ everywhere on $\Spec(\Sites, \field)$, the map $\Phi \colon \Spec(\Sites, \field) \to \RR^{\Edges} \times \RR$ defined by $\Phi(\phi) := (a_\phi, w_\phi(X))$ is continuous on the compact space $\Spec(\Sites, \field)$.
+By finite-dimensional Carath\'eodory compactness, the convex hull $C := \operatorname{conv}(\Phi(\Spec(\Sites, \field))) \subset \RR^{\Edges} \times \RR$ is compact; furthermore, \cref{prop:spectral-diversity}(iii) ($\sum_e a_\phi(e) \ge 1$) extends by convexity to $\sum_{e \in \Edges} c_{1,e} \ge 1$ for every $(c_1, c_2) \in C$.
+Define the dual epigraph cone
+\[
+  K_{\mathrm{dual}} := \bigl\{\,(a, b) \in \RR^{\Edges} \times \RR : \exists (c_1, c_2) \in C,\; \exists t \ge 0,\; t c_1 \le a \text{ and } b \le t c_2\,\bigr\}.
+\]
+Clearly $K_{\mathrm{dual}}$ is a convex cone containing $0$.
+To see that $K_{\mathrm{dual}}$ is closed, let $(a^{(n)}, b^{(n)}) \to (a, b)$ in $K_{\mathrm{dual}}$ with witnesses $(c^{(n)}, t_n) \in C \times \RR_{\ge 0}$.
+Since $a^{(n)}$ converges, $\sum_e a^{(n)}_e \le M$ for some finite $M \ge 0$, whence
+\[
+  0 \le t_n \le t_n \sum_{e \in \Edges} c^{(n)}_{1,e} \le \sum_{e \in \Edges} a^{(n)}_e \le M.
+\]
+Compactness of $C \times [0, M]$ yields a convergent subsequence $(c^{(n_r)}, t_{n_r}) \to (c, t) \in C \times [0, M]$, and passing to the limit gives $t c_1 \le a$ and $b \le t c_2$, so $(a, b) \in K_{\mathrm{dual}}$.
+
+We claim $(p, \Csp(X; \field)) \in K_{\mathrm{dual}}$.
+Suppose not; by geometric Hahn--Banach strict separation, there exists a linear functional $L(a, b) = \sum_{e \in \Edges} x_e a_e - \mu b$ with $L(p, \Csp(X; \field)) < 0 \le L(z)$ for all $z \in K_{\mathrm{dual}}$.
+Testing the slack rays $(\mathbf{1}_e, 0) \in K_{\mathrm{dual}}$ and $(0, -1) \in K_{\mathrm{dual}}$ forces $x_e \ge 0$ for all $e \in \Edges$ and $\mu \ge 0$.
+Since $p_e \ge 0$ and $x_e \ge 0$ imply $\sum_e p_e x_e \ge 0$ (even if some or all edge prices vanish), the strict inequality $\sum_e p_e x_e < \mu\,\Csp(X; \field)$ forces $\mu > 0$.
+Evaluating $L \ge 0$ on $\Phi(\phi) \in K_{\mathrm{dual}}$ shows that $x/\mu \in \RR_{\ge 0}^{\Edges}$ is spectrally feasible with cost $\sum_e p_e (x_e / \mu) < \Csp(X; \field)$, contradicting the definition of $\Csp(X; \field)$.
+Hence $(p, \Csp(X; \field)) \in K_{\mathrm{dual}}$; expanding its convex-hull representation in $C$ yields a finite nonnegative dual-feasible certificate $(\phi_i, w_i)_{i=1}^{k_0}$ with $\sum_i w_i w_{\phi_i}(X) \ge \Csp(X; \field)$, and hence equality by~\eqref{eq:finite-weak-dual}.
+
+To reduce the support to $k \le |\Edges|$, proceed by induction on $k_0$.
+Drop any zero weight $w_i = 0$ immediately.
+If all $w_i > 0$ and $(a_{\phi_i})_{i=1}^{k_0}$ are linearly dependent in $\RR^{\Edges}$, choose a nonzero vector $c \in \RR^{k_0}$ with $\sum_i c_i a_{\phi_i} = 0$, replacing $c$ by $-c$ if necessary so that $\sum_i c_i w_{\phi_i}(X) \ge 0$.
+Summing $\sum_i c_i a_{\phi_i}(e) = 0$ over $e \in \Edges$ yields $\sum_i c_i (\sum_e a_{\phi_i}(e)) = 0$; because $\sum_e a_{\phi_i}(e) \ge 1$ for every $i$, at least one entry $c_i$ must be strictly negative.
+Setting $t := \min_{c_i < 0} w_i / (-c_i) > 0$ and $w'_i := w_i + t c_i \ge 0$ preserves edge feasibility $\sum_i w'_i a_{\phi_i} = \sum_i w_i a_{\phi_i} \le p$, satisfies $\sum_i w'_i w_{\phi_i}(X) \ge \Csp(X; \field)$ (hence equality by~\eqref{eq:finite-weak-dual}), and zeros at least one weight, reducing support cardinality by at least~$1$.
+Termination produces strictly positive weights $w_i > 0$ and linearly independent vectors $(a_{\phi_i})_{i=1}^{k}$ in $\RR^{\Edges}$, forcing $k \le |\Edges|$ and injectivity of $i \mapsto \phi_i$.
+This proves~(i), and~(ii) follows immediately from~(i) and~\eqref{eq:finite-weak-dual}.
+
+For~(iii), assume $p_e > 0$ for every $e \in \Edges$.
+The spectrally feasible set is always nonempty (\leanref{Network.spectralPrices\_nonempty}): take $x_0 = 0$ when $X = 0$, and for $X \neq 0$ expand $X$ into finitely many pure tensors to obtain a single-shot realization $[X] \le [\Supply(D)]$ and set $x_{0,e} := \ell(D_e)$.
+Writing $r_0 := \sum_e p_e x_{0,e}$, the sublevel set $\{x \in \RR_{\ge 0}^{\Edges} : x \text{ spectrally feasible and } \sum_e p_e x_e \le r_0\}$ is nonempty, closed (an intersection of closed half-spaces), and contained in the compact box $\prod_{e \in \Edges} [0, r_0/p_e]$, so the continuous objective $\sum_e p_e x_e$ attains its minimum at some $x^*$.
+Finally, if $x^*$ and $(\phi_i, w_i)_{i=1}^{k}$ achieve equality across~\eqref{eq:finite-weak-dual}, then both inequalities in~\eqref{eq:finite-weak-dual} must hold with termwise equality, yielding complementary slackness.
+\end{proof}
+
+Note that when some link price vanishes ($p_{e_0} = 0$), general semi-infinite linear programs can fail to attain their primal infimum (as an illustrative unformalized analytic example, minimizing $x_1$ subject to $x_0, x_1 \ge 0$ and $x_1 + n^{-1} x_0 \ge 1 + n^{-1/2}$ for $n \ge 1$ has unattained infimum $1$).
+Proving \cref{thm:finite-certificate}(i)--(ii) directly via closedness of $K_{\mathrm{dual}}$ avoids any primal-attainment assumption.
+
+A second geometric pillar constrains the pairwise pseudometrics $d_{\phi, 1}(u,v) = \delta_{\phi, 1}(\{u,v\})$ realized by any individual spectral point.
+Recall that a metric space $(X, d_X)$ satisfies the \emph{$\CATZero$ segment inequality}~\cite{bridson1999metric} (\leanref{HasCATZeroSegments}) if for all $x, y \in X$ and $\theta \in [0, 1]$ there exists a point $m \in X$ such that
+\begin{equation}
+\label{eq:framework-cat0-segment}
+  d_X(z, m)^2 \le (1-\theta)\,d_X(z, x)^2 + \theta\,d_X(z, y)^2 - \theta(1-\theta)\,d_X(x, y)^2
+  \qquad \text{for all } z \in X.
+\end{equation}
+A distance function $d \colon \Sites \times \Sites \to \RR$ obeys the \emph{squared quadrilateral inequality} (\leanref{Squared\allowbreak Quadrilateral}) if
+\begin{equation}
+\label{eq:sq-quad}
+  d(a, u)^2 + d(b, v)^2 \le d(a, b)^2 + d(b, u)^2 + d(u, v)^2 + d(v, a)^2
+  \qquad \text{for all } a, b, u, v \in \Sites.
+\end{equation}
+
+\begin{proposition}[$\CATZero$ Realization of Spectral Pair Prices, \leanref{WireBridge}, \leanref{CATZero}]
+\label{prop:cat0-realization}
+Let $\Sites$ be finite and nonempty, $\field$ an arbitrary field, and $\phi \in \Spec(\Sites, \field)$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{$\CATZero$ completion (\leanref{SpectralPoint.catZero\_realization}):} There exist a complete metric space $(X, d_X)$ satisfying~\eqref{eq:framework-cat0-segment} and a (not necessarily injective) map $f \colon \Sites \to X$ such that $d_X(f(i), f(j)) = \delta_{\phi, 1}(\{i, j\})$ for all $i, j \in \Sites$.
+  \item \emph{Squared quadrilateral inequality (\leanref{quadrilateral\_of\_segments}, \leanref{SpectralPoint.quadrilateral}):} For every $c \in \RR$, the scaled pair prices $d(i,j) := \delta_{\phi, c}(\{i,j\})$ satisfy~\eqref{eq:sq-quad}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) transports $\phi$ to the wire-tensor formalism via \leanref{SpectralPoint.toWire} (in \leanref{WireBridge.lean}), verifying preservation of restriction (reversing argument order), direct sum, tensor product, and binary two-site wire prices (\leanref{SpectralPoint.wire\_distance}), and then invokes the upstream $\CATZero$ completion theorem \cite{openai2026euclidean} (\leanref{WireTensor.\allowbreak SpectralPoint.\allowbreak exists\_\allowbreak catZero\_\allowbreak completion}); see \cref{sec:formalization} for details of this bridge.
+For~(ii), take $c = 1$ and apply~\eqref{eq:framework-cat0-segment} with $\theta = 1/2$ to $f(a)$ and $f(u)$ to obtain a midpoint $m \in X$.
+Evaluating~\eqref{eq:framework-cat0-segment} at $z = f(b)$ and $z = f(v)$ gives
+\[
+  2 d_X(f(b), m)^2 \le d(a,b)^2 + d(b,u)^2 - \tfrac{1}{2} d(a,u)^2,
+  \qquad
+  2 d_X(f(v), m)^2 \le d(v,a)^2 + d(u,v)^2 - \tfrac{1}{2} d(a,u)^2.
+\]
+Adding these two inequalities and combining with the triangle inequality $d(b,v)^2 \le (d_X(f(b),m) + d_X(m,f(v)))^2 \le 2 d_X(f(b),m)^2 + 2 d_X(f(v),m)^2$ cancels $m$ and yields~\eqref{eq:sq-quad}.
+Scaling $\delta_{\phi, c} = c\,\delta_{\phi, 1}$ multiplies both sides of~\eqref{eq:sq-quad} by $c^2 \ge 0$.
+\end{proof}
+
+\subsection{Two-Error Arithmetic Flattening Stability and Sharpness}
+\label{sec:framework-arithmetic}
+
+We now turn from exact algebraic restriction to approximate tensor conversion with simultaneous arithmetic (divisibility and dyadic denominator) and Euclidean (Frobenius norm) errors, following \cite{openai2026arithmetic}.
+
+For a shared-index family $F$ on $\Sites$ and any $n \in \NN$, let $F^{(n)}$ (\leanref{SharedFamily.copies}) be the $n$-fold replicated family indexed by $\mathrm{Fin}(n) \times J$ with $U_{(t,j)} = U_j$ and $d_{(t,j)} = d_j$.
+Its concrete coordinate array $Y_{F^{(n)}}$ has entrywise product coefficients (\leanref{copies\_coeff}), Frobenius norm $\FrobNorm{Y_{F^{(n)}}} = \FrobNorm{\SharedT}^n = (\prod_{j \in J} d_j)^{n/2}$ (\leanref{copies\_norm}), cut capacities $r_{F^{(n)}}(S) = r_F(S)^n$ (\leanref{capacity\_copies}), and restriction class $[Y_{F^{(n)}}] = [\SharedT]^n$ (\leanref{copies\_class}).
+Crucially, every error decomposition below is posed in the \emph{fixed target coordinate basis} of $Y_{F^{(n)}}$ prior to selecting any cut; flattening across any cut $S \subseteq \Sites$ is a coordinate bijection and therefore preserves the Frobenius norm (\leanref{flat\_norm}).
+
+\begin{definition}[Coordinate Error Models and Controlled Arithmetic Cost, \leanref{SharedFamily.Approx}, \leanref{StableApprox}, \leanref{Network.arithmeticCost}]
+\label{def:arith-models}
+Let $F$ be a shared-index family on $\Sites$ and let $Y_{F^{(n)}}$ be its $n$-copy coordinate array over $\field \in \{\RR, \CC\}$ (embedding $\ZZ \subset \RR \subset \CC$).
+We distinguish four approximation regimes for an array $Z_n$ in the same coordinate format as $Y_{F^{(n)}}$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Exact:} $Y_{F^{(n)}} = Z_n$ (over an arbitrary field $\field$).
+  \item \emph{Pure divisibility:} $Y_{F^{(n)}} = Z_n + A_n$ over $\field \in \{\RR, \CC\}$, where $A_n \in 2^{q_n}\ZZ$ entrywise with $q_n \ge 1$ (no bound on $|A_n|$ and no denominator bound on $Z_n$).
+  \item \emph{Pure Frobenius norm:} $Y_{F^{(n)}} = Z_n + E_n$ over $\field \in \{\RR, \CC\}$, where $\FrobNorm{E_n} \le \varepsilon_n \FrobNorm{Y_{F^{(n)}}}$ (arbitrary complex entries permitted).
+  \item \emph{Simultaneous two-error:} $Y_{F^{(n)}} = Z_n + A_n + E_n$ with parameters $(b_n, q_n, \varepsilon_n) \in \NN \times \NN_{\ge 1} \times [0, 1)$, where $Z_n \in 2^{-b_n}\ZZ$ entrywise, $A_n \in 2^{q_n}\ZZ$ entrywise, and $\FrobNorm{E_n} \le \varepsilon_n \FrobNorm{Y_{F^{(n)}}}$.
+  (When posed over $\CC$, real dyadic $Z_n$ and integer $A_n$ force $E_n$ to be real as well.)
+\end{enumerate}
+A real sequence $(Z_n, A_n, E_n, b_n, q_n, \varepsilon_n)_{n \in \NN}$ is a \emph{stable two-error approximation} (\leanref{SharedFamily.StableApprox}) if $q_n \ge 1$ and $0 \le \varepsilon_n < 1$ hold for all $n \in \NN$, $\varepsilon_n \to 0$, and the two-error decomposition~\textnormal{(iv)} of $Y_{F^{(n)}}$ holds for all sufficiently large $n$.
+
+On a connected network $\Net$, the \emph{controlled two-error arithmetic cost} $\Carith(F)$ (\leanref{Network.arithmeticCost}) is the infimum of all real budgets $r \in \RR$ for which there exist a real stable two-error approximation $(Z_n, A_n, E_n, b_n, q_n, \varepsilon_n)$ satisfying the \emph{subexponential denominator condition}
+\[
+  \lim_{n \to \infty} \frac{\ell\bigl(1 + b_n/q_n\bigr)}{n} = 0
+\]
+and single-resource dimension tuples $D_n \in \NN_{>0}^{\Edges}$ such that $Z_n \Restricts \Supply(D_n)$ over $\RR$ for all sufficiently large $n$ and $\limsup_{n \to \infty} \Price(D_n)/n \le r$ (equivalently, $\Price(D_n)/n \le r + \delta$ eventually for every $\delta > 0$).
+\end{definition}
+
+Note carefully what is \emph{not} constrained in \cref{def:arith-models}: the denominator exponent $b_n$ and divisibility exponent $q_n$ apply only to the \emph{output} arrays $Z_n$ and $A_n$.
+The local linear maps witnessing $Z_n \Restricts \Supply(D_n)$ are arbitrary real matrices with no integrality or coefficient-height restriction, and no cost is charged for generating $A_n$.
+
+\begin{theorem}[Two-Error Arithmetic Flattening Stability and Cut-Rate Preservation, \leanref{Arithmetic.Blocks}, \leanref{Complex}, \leanref{Refinement}, \leanref{Modes}, \leanref{Network}]
+\label{thm:two-error-flattening}
+Let $F$ be a shared-index family on $\Sites$, let $S \subseteq \Sites$ be any cut, and write $r := r_F(S)$ and $R := \rank(Z_S)$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Finite two-error bound (\leanref{SharedFamily.rank\_two\_errors}, \leanref{rank\_two\_errors\_complex}):} If $\SharedT = Z + A + E$ over $\RR$ or $\CC$ with $Z \in 2^{-b}\ZZ$, $A \in 2^q\ZZ$ ($b \in \NN$, $q \ge 1$), and $\FrobNorm{E} \le \varepsilon \FrobNorm{\SharedT}$ ($0 \le \varepsilon < 1$), then with $t(\varepsilon) := 1 + \varepsilon / \sqrt{1 - \varepsilon^2}$,
+  \begin{equation}
+  \label{eq:t8-atg}
+    R \ge \frac{(1 - \varepsilon^2)\, r\, \bigl(q - \ell(t(\varepsilon))\bigr)}{q + b}.
+  \end{equation}
+  \item \emph{Refined real bound (\leanref{SharedFamily.rank\_two\_errors\_refined}, \leanref{approx\_rank\_uniform}):} Over $\RR$, the factor $t(\varepsilon)$ improves to $1 + \varepsilon$ (following Feng~\cite[\S4.3]{feng2026arithmetic}), yielding for every $q \ge 1$ and $\varepsilon \in [0, 1)$,
+  \begin{equation}
+  \label{eq:t8-refined}
+    R \ge \frac{(1 - \varepsilon^2)\, r\, \bigl(q - \ell(1 + \varepsilon)\bigr)}{q + b}
+      \ge \frac{(1 - \varepsilon^2)\bigl(1 - \ell(1 + \varepsilon)\bigr)\, r}{1 + b/q} > 0.
+  \end{equation}
+  Because \leanref{Arithmetic/Complex.lean} represents the complex two-error regime by embedding real dyadic $Z \in 2^{-b}\ZZ$ and real integer $A \in 2^q\ZZ$ into $\CC$ (forcing $E = \SharedT - Z - A$ to be real, with $\rank_{\CC} = \rank_{\RR}$ by scalar extension \leanref{Matrix.rank\_map}), the refined factor~\eqref{eq:t8-refined} extends directly to that complex two-error model as well; there is no intrinsic real-versus-complex gap here, whereas genuine Gaussian dyadic lattices $\ZZ[i]$ lie outside this reduction.
+  \item \emph{Single-error bounds (\leanref{SharedFamily.divisible\_only\_rank}, \leanref{norm\_only\_rank}):} Over $\field \in \{\RR, \CC\}$, pure divisibility ($E = 0$, $q \ge 1$) forces $R \ge r$ with no denominator hypothesis; pure Frobenius norm error ($A = 0$, $\varepsilon \ge 0$) forces $R \ge (1 - \varepsilon^2) r$ for arbitrary complex $Z, E$.
+  \item \emph{Asymptotic relative rank and LP cost rates (\leanref{Modes}, \leanref{Network}, \leanref{Refinement}):} Consider an approximation sequence $(Z_n, A_n, E_n,\allowbreak b_n, q_n, \varepsilon_n)$ for $Y_{F^{(n)}}$; for the network cost bounds below, let $\Net$ be a connected network with $Z_n \Restricts \Supply(D_n)$ eventually for $D_n \in \NN_{>0}^{\Edges}$.
+  \begin{enumerate}[label=(\alph*)]
+    \item For a real stable two-error approximation with $b_n / q_n \to \beta \ge 0$, every cut $S$ satisfies $\liminf_{n \to \infty} \rank((Z_n)_S) / r_F(S)^n \ge 1/(1+\beta)$ (\leanref{SharedFamily.StableApprox.relative\_of\_ratio}).
+    \item If $\frac{1}{n}\ell(1 + b_n/q_n) \to \alpha \ge 0$ and either $(Z_n, A_n, E_n, b_n, q_n, \varepsilon_n)$ is a real stable two-error approximation or it satisfies~\textnormal{(iv)} of \cref{def:arith-models} eventually over $\RR$ with a \emph{fixed} uniform error $\varepsilon_n \equiv \varepsilon \in [0, 1)$ and $q_n \ge 1$ eventually, then for every $\delta > 0$ and all sufficiently large $n$,
+    \[
+      \frac{\ell\bigl(\rank((Z_n)_S)\bigr)}{n} \ge h_F(S) - \alpha - \delta \quad (\forall S \subseteq \Sites),
+      \qquad\text{and}\qquad
+      \frac{\Price(D_n)}{n} \ge \CutLP(h_F - \alpha) - \delta
+    \]
+    (\leanref{Network.\allowbreak stable\_\allowbreak cost\_\allowbreak rate\_\allowbreak of\_\allowbreak loss\_\allowbreak rate}, \leanref{Network.\allowbreak bounded\_\allowbreak error\_\allowbreak cost\_\allowbreak rate}).
+    \item In particular, under $\frac{1}{n}\ell(1 + b_n/q_n) \to 0$ over $\RR$, or in the pure-divisibility regime ($q_n \ge 1$ eventually) or pure-norm regime (fixed $0 \le \varepsilon < 1$) over $\field \in \{\RR, \CC\}$, for every $\delta > 0$ and all sufficiently large $n$,
+    \[
+      \frac{\Price(D_n)}{n} \ge \CutLP(h_F) - \delta
+    \]
+    (\leanref{Network.stable\_cost\_rate}, \leanref{divisible\_only\_cost\_rate}, \leanref{norm\_only\_cost\_rate}).
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We outline the unified four-step proof of~(i)--(iv).
+
+\emph{Step~1: Disjoint-entry block selection (\leanref{SharedFamily.good\_block}).}
+By \cref{prop:flattening-rank}(i), $(\SharedT)_S$ contains $M := |L_S|\,|R_S|$ identity submatrices $I_r$ occupying pairwise disjoint sets of matrix entries, and $\FrobNorm{(\SharedT)_S}^2 = M r$.
+Summing the squared Frobenius norm of $E_S$ over these $M$ blocks yields at most $\FrobNorm{E_S}^2 \le \varepsilon^2 M r$, so by averaging there exists $(l, r') \in L_S \times R_S$ whose extracted $r \times r$ submatrix satisfies $I_r = Z' + A' + E'$ with $\FrobNorm{E'} \le \varepsilon \sqrt{r}$ and $\rank(Z') \le R$.
+(In the complex two-error case, real $Z, A$ force $E$ to be real and field extension $\RR \hookrightarrow \CC$ preserves rank; in the complex pure-norm case, applying the averaging step to the entrywise-modulus matrix yields the same block.)
+
+\emph{Step~2: Gram eigenbasis and Frobenius minor bound (\leanref{Norm}, \leanref{Refinement}).}
+Set $B := Z' + A' = I_r - E'$ and $s := \rank(B)$.
+Let $U$ be a unitary matrix whose columns form an orthonormal eigenbasis of $B^* B$.
+Every column $j$ in the $(r-s)$-dimensional kernel of $B$ satisfies $(E' U)_{\cdot, j} = U_{\cdot, j}$ and thus contributes $1$ to $\FrobNorm{E' U}^2 = \FrobNorm{E'}^2 \le \varepsilon^2 r$.
+Hence $r - s \le \varepsilon^2 r$, i.e., $s \ge (1 - \varepsilon^2) r$.
+This immediately proves the pure-norm bound in~(iii) for all $\varepsilon \ge 0$; when $\varepsilon < 1$, it additionally yields $s > 0$.
+
+Over $\RR$, let $P$ be obtained from $U$ by zeroing the $r - s$ kernel columns of $B U$, so $\FrobNorm{P}^2 = s$ and $\FrobNorm{P - BU}^2 + r = \FrobNorm{E' U}^2 + s$.
+Since $s \le r$ and $1 - \varepsilon^2 > 0$,
+\[
+  \FrobNorm{P - BU}^2 = \FrobNorm{E'}^2 - (r - s) \le \varepsilon^2 r - (r - s) = s - (1 - \varepsilon^2) r \le \varepsilon^2 s,
+\]
+so by the triangle inequality $\FrobNorm{B} = \FrobNorm{BU} \le \FrobNorm{P} + \FrobNorm{P - BU} \le (1 + \varepsilon)\sqrt{s}$ (\leanref{frobenius\_le\_of\_identity\_error}).
+Choose a nonsingular $s \times s$ submatrix $H$ of $B$ (not necessarily principal).
+Then $\FrobNorm{H} \le \FrobNorm{B} \le (1 + \varepsilon)\sqrt{s}$, whereas the cruder submatrix triangle inequality $\FrobNorm{H} \le \sqrt{s} + \varepsilon \sqrt{r} \le t(\varepsilon)\sqrt{s}$ gives~\eqref{eq:t8-atg}.
+Applying the AM--GM inequality to the $s$ nonnegative eigenvalues of $H^{\mathsf{T}} H$ (whose sum is $\FrobNorm{H}^2$) yields $|\det H| \le (1 + \varepsilon)^s$ (respectively, $|\det H| \le t(\varepsilon)^s$; \leanref{det\_le\_of\_frobenius}).
+
+\emph{Step~3: Unrestricted-divisibility determinant bound (\leanref{Divisibility}).}
+Clearing denominators writes $2^b H = Z'' + 2^{q+b} G$ with $Z'', G \in \ZZ^{s \times s}$ and $\rank(Z'') =: R' \le R$.
+Expanding $\det(Z'' + 2^{q+b} G)$ multilinearily by rows, any nonzero summand can draw at most $R'$ rows from $Z''$ (any $R'+1$ rows of $Z''$ are linearly dependent), so every nonzero summand draws at least $s - R'$ rows from $2^{q+b} G$.
+Thus $2^{(q+b)(s - R')}$ divides the nonzero integer $\det(2^b H)$ (\leanref{det\_dvd\_of\_rank}), whence
+\[
+  2^{(q+b)(s - R')} \le |\det(2^b H)| = 2^{bs} |\det H| \le 2^{bs} (1 + \varepsilon)^s.
+\]
+Taking base-$2$ logarithms gives $(q+b)R \ge (q+b)R' \ge s(q - \ell(1+\varepsilon))$.
+Since $q \ge 1$ and $\varepsilon \in [0, 1)$ imply $q - \ell(1+\varepsilon) > 0$, substituting $s \ge (1-\varepsilon^2)r$ gives~\eqref{eq:t8-refined}, and using $q - \ell(1+\varepsilon) \ge q(1 - \ell(1+\varepsilon))$ gives the second inequality of~\eqref{eq:t8-refined}.
+(For~\eqref{eq:t8-atg}, the case $q - \ell(t(\varepsilon)) < 0$ is trivial since $R \ge 0$.)
+In the pure-divisibility regime ($E = 0$), $Z' = I_r - A'$ is automatically integral ($b = 0$) and $H = I_r$, giving $2^{q(r - R')} \le 1$ and hence $R \ge R' = r$ (\leanref{rank\_divisible\_error}).
+
+\emph{Step~4: Passing to asymptotic LP rates (\leanref{Limit}, \leanref{Network.cost\_rate\_of\_cuts}).}
+Replacing $F$ by $F^{(n)}$ substitutes $r^n$ for $r$.
+For~\eqref{eq:t8-atg}, $\varepsilon_n \to 0$ and $q_n \ge 1$ ensure $(1-\varepsilon_n^2)(1 - \ell(t(\varepsilon_n))/q_n) \to 1$, giving~(iv)(a) directly and yielding $\ell(\rank((Z_n)_S))/n \ge h_F(S) - \alpha - \delta$ eventually; for fixed $\varepsilon \in [0, 1)$,~\eqref{eq:t8-refined} supplies a positive constant $(1-\varepsilon^2)(1-\ell(1+\varepsilon))$ whose logarithm divided by $n$ vanishes.
+To pass to the cut LP without assuming convergence of edge rates, let $y^*$ be a dual-optimal solution for $\CutLP(h_F - \alpha)$ (\cref{thm:cut-lp-duality}) and set $\eta := \delta / (1 + \sum_{S \in \mathcal{C}(\Sites)} y^*_S) > 0$.
+Because $\mathcal{C}(\Sites)$ is finite, all proper cuts simultaneously satisfy $\sum_{e \in \CutBdry S} \ell(D_{n,e})/n \ge h_F(S) - \alpha - \eta$ for all sufficiently large $n$; testing against $y^*$ via weak duality yields $\Price(D_n)/n \ge \CutLP(h_F - \alpha) - \eta \sum_S y^*_S \ge \CutLP(h_F - \alpha) - \delta$.
+\end{proof}
+
+\begin{corollary}[Arithmetic--Spectral--Routing Sandwich and Tree Equality, \leanref{Network.arithmetic\_bounds}, \leanref{arithmetic\_tree}]
+\label{cor:arith-sandwich}
+For every finite connected network $\Net$ and every shared-index family $F$,
+\begin{equation}
+\label{eq:arith-sandwich}
+  \CutLP(h_F) \le \Carith(F) \le \Cinf(\SharedT; \RR) = \Csp(\SharedT; \RR) \le \RouteCost(F).
+\end{equation}
+Whenever $\operatorname{skel}(\Net)$ is a tree, all quantities in~\eqref{eq:arith-sandwich} are equal.
+\end{corollary}
+
+\begin{proof}
+The lower bound $\CutLP(h_F) \le \Carith(F)$ follows immediately from \cref{thm:two-error-flattening}(iv)(c).
+For $\Carith(F) \le \Cinf(\SharedT; \RR)$ (\leanref{Network.block\_to\_arithmetic}), let $[\SharedT]^m \le [\Supply(D)]$ be any exact $m$-copy realization ($m \ge 1$).
+For each $n \in \NN$, set $k_n := \lfloor n/m \rfloor + 1$, so $n \le m k_n$.
+Because $\SharedT \neq 0$, we have $1 \le [\SharedT]$ and therefore $[Y_{F^{(n)}}] = [\SharedT]^n \le [\SharedT]^{m k_n} \le [\Supply(D)]^{k_n} \le [\Supply(e \mapsto D_e^{k_n})]$.
+Taking the exact sequence $Z_n = Y_{F^{(n)}}$, $A_n = E_n = 0$, $b_n = 0$, $q_n = n+1$ gives a valid real stable two-error approximation with $\frac{1}{n}\ell(1 + b_n/q_n) = 0$ and $\Price(e \mapsto D_e^{k_n})/n = (k_n/n)\Price(D) \le \Price(D)/m + \Price(D)/n \to \Price(D)/m$.
+Hence every normalized exact block cost is an admissible arithmetic budget, yielding $\Carith(F) \le \Cinf(\SharedT; \RR)$.
+Tree equality follows from \cref{thm:tree-exact}.
+\end{proof}
+
+In the arithmetic regime, real stable two-error approximations ($\varepsilon_n \to 0$) with $\frac{1}{n}\ell(1 + b_n/q_n) \to \alpha$ realized by ordinary sums $Z_n = \sum_{i \in I_n} Z_{n,i}$ with $\frac{1}{n}\ell(|I_n|) \to \gamma$ and $Z_{n,i} \Restricts \Supply(D_{n,i})$ similarly yield, for each cut $S$ and $\delta > 0$, an eventual cut-dependent summand $i = i(n,S) \in I_n$ with $\ell(\rank((Z_{n,i})_S))/n \ge h_F(S) - \alpha - \gamma - \delta$ (\leanref{Network.sum\_term\_rate\_of\_loss}); whenever a common componentwise envelope $D_{n,i,e} \le U_{n,e}$ holds (in particular, a shared resource $D_{n,i} = U_n$), eventually $\Price(U_n)/n \ge \CutLP(h_F - \alpha - \gamma) - \delta$ (\leanref{Network.sum\_cost\_rate\_of\_loss}, with the $\alpha = \gamma = 0$ shared-resource specialization in \leanref{Network.common\_sum\_cost\_rate}).
+
+At the single-cut asymptotic rank level, the denominator hypotheses in \cref{thm:two-error-flattening} cannot be relaxed.
+
+\begin{proposition}[Single-Cut Sharpness of Denominator Conditions and Weak-Denominator Rank-Halving, \leanref{DyadicCollapse}, \leanref{DyadicBlocks}, \leanref{K23.RankLoss}]
+\label{prop:arith-sharpness}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Total rank collapse under uncontrolled denominators (\textnormal{CE3}, \leanref{DyadicCollapse.rank\_one}):} For every $n \ge 1$, the $2^n \times 2^n$ identity matrix decomposes as $I_{2^n} = Z_n + A_n + E_n$ with
+  \[
+    (Z_n)_{ij} = 2^{n(i-j)}, \qquad
+    (A_n)_{ij} = -\mathbf{1}_{i > j}\, (Z_n)_{ij}, \qquad
+    (E_n)_{ij} = -\mathbf{1}_{i < j}\, (Z_n)_{ij}
+    \quad (0 \le i, j < 2^n),
+  \]
+  satisfying $Z_n \in 2^{-b_n}\ZZ$ with $b_n = n(2^n - 1)$, $A_n \in 2^n \ZZ$ ($q_n = n$), and relative Frobenius error $(\FrobNorm{E_n}/\FrobNorm{I_{2^n}})^2 \le 1/(4^n - 1) \to 0$, yet $\rank(Z_n) = 1$ (so $\frac{1}{n}\ell(\rank(Z_n)) = 0$).
+  \item \emph{Asymptotic single-cut tradeoff on blocks (\textnormal{CE3}, \leanref{DyadicBlocks.fixed\_size}, \leanref{binary\_tradeoff}):} Taking $m \ge 1$ diagonal copies of the $t \times t$ matrix $(2^q)^{i-j}$ ($q \ge 1$, $1 \le t \le 2^q$, $b = q(t-1)$) achieves relative rank $1/t = 1/(1 + b/q)$ with squared relative error $\le 1/(4^q - 1)$; for any fixed integer $t \ge 1$, setting $m_n = t^n$ and $q_n = t + n$ keeps $b_n/q_n = t - 1$ and relative rank $1/t$ on $I_{t^{n+1}}$ with vanishing error (for $t = 2$, recovering Feng~\cite[\S4.2]{feng2026arithmetic} up to signs and transpose).
+  For every $\alpha \in [0, 1]$ and $n \ge 1$, setting $k_n = \lfloor \alpha n \rfloor$, $t_n = 2^{k_n}$, $m_n = 2^{n - k_n}$, and $q_n = n$ yields decompositions of $I_{2^n}$ with $\varepsilon_n \to 0$, $\frac{1}{n}\ell(1 + b_n/q_n) \to \alpha$, and $\frac{1}{n}\ell(\rank(Z_n)) \to 1 - \alpha$.
+  \item \emph{Weak-denominator rank-halving on $\Ktt$ (\textnormal{CE9}, \leanref{K23.RankLoss.half\_rank}, \leanref{weak\_denominator}):} For the five-site $\Ktt$ shared-index target $Y_n$ of \cref{sec:five-point}, for any $n \ge 1$ and $q \ge 1$ (and algebraically for $q = 0$ with $\varepsilon = 1$), replacing a single $uv$ binary identity factor by the rank-$1$ matrix $\bigl(\begin{smallmatrix} 1 & 2^{-q} \\ 2^q & 1 \end{smallmatrix}\bigr)$ gives a two-error decomposition with $b = q$ and relative error bound $\varepsilon = 2^{-q}$ (exact ratio $2^{-q}/\sqrt{2}$) such that $Z_n \Restricts Y_n$, the $\{u\}$-cut rank is halved ($\rank((Z_n)_{\{u\}}) = 4^n / 2$), and every spectral price loses one $uv$ label:
+  \[
+    \delta_{\phi, c}(\{u,v\}) + c\,w_\phi(Z_n) = n \cdot c\,w_\phi(Y_1)
+    \qquad \forall \phi \in \Spec(\Sites, \RR),\; \forall c \in \RR.
+  \]
+  Setting $b_n = q_n = n + 1$ yields a real stable two-error approximation with relative error bound $\varepsilon_n = 2^{-(n+1)} \to 0$ and $\frac{1}{n}\ell(1 + b_n/q_n) = 1/n \to 0$ that halves the $\{u\}$-cut rank at every $n \ge 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~(i), $Z_n$ is the nonzero outer product of $(2^{ni})_i$ and $(2^{-nj})_j$, so $\rank(Z_n) = 1$; each column $j$ of $E_n$ has squared norm $\sum_{i < j} 4^{n(i-j)} = (1 - 4^{-nj})/(4^n - 1) \le 1/(4^n - 1)$, giving $\FrobNorm{E_n}^2 \le 2^n / (4^n - 1) = \FrobNorm{I_{2^n}}^2 / (4^n - 1)$.
+Part~(ii) takes the Kronecker product $I_m \otimes Z^{(t,q)}$, which multiplies rank by $m$ and leaves the per-column error bound unchanged; with $b = q(t-1)$ we have $1 + b/q = t$, and for $n \ge 1$, setting $t_n = 2^{\lfloor \alpha n \rfloor}$ gives $\ell(1 + b_n/q_n)/n = \lfloor \alpha n \rfloor / n \to \alpha$ and $\ell(\rank(Z_n))/n = (n - \lfloor \alpha n \rfloor)/n \to 1 - \alpha$.
+In~(iii), factoring out the rank-$1$ matrix on the first $uv$ label shows that $Z_n$ is restriction-equivalent to the $(4n-1)$-label family obtained by deleting that $uv$ label; this immediately yields $Z_n \Restricts Y_n$, $\rank((Z_n)_{\{u\}}) = 4^n/2$, and the spectral price identity, while flipping the first $uv$ bit at site $u$ embeds the error entries into the support of $Y_n$ and gives $\FrobNorm{E_n} \le 2^{-q}\FrobNorm{Y_n}$.
+\end{proof}
+
+\Cref{prop:arith-sharpness}(iii) clarifies an important subtlety: while the subexponential condition $\frac{1}{n}\ell(1 + b_n/q_n) \to 0$ always preserves logarithmic cut rates (\cref{thm:two-error-flattening}(iv)(c)), it does not prevent relative cut rank from dropping to $1/2$ at every positive block length; moreover, in this specific construction the per-copy spectral price still approaches the full exact value (losing only one $uv$ label, $O(1)/n \to 0$), so \textnormal{CE9} does not refute \cref{conj:k23-norm-arith}(b).
+
+\begin{remark}[Levels of Sharpness in Two-Error Arithmetic Stability]
+\label{rem:sharpness-levels}
+To avoid conflating distinct notions of tightness in \cref{thm:two-error-flattening,prop:arith-sharpness}, we distinguish five levels:
+\begin{enumerate}[label=(\Alph*),leftmargin=*,itemsep=1pt]
+  \item \emph{Finite-size single-cut rank bounds (\cref{thm:two-error-flattening}(i)--(ii)):} inequalities~\eqref{eq:t8-atg}--\eqref{eq:t8-refined} are lower bounds only; we do not claim that their finite-$\varepsilon$ prefactors are tight at fixed $\varepsilon > 0$.
+  \item \emph{Asymptotic single-cut rank rates as $\varepsilon_n \to 0$ (\cref{thm:two-error-flattening}(iv)(a)--(b), \cref{prop:arith-sharpness}(ii)):} tight on single binary cuts, matching $1/(1+\beta)$ on $I_{t^{n+1}}$ for every integer $\beta = t - 1 \ge 0$ and matching the binary log-rank rate $1 - \alpha$ on $I_{2^n}$ for every $\alpha \in [0, 1]$.
+  \item \emph{Shifted network cut-LP bound $\CutLP(h_F - \alpha)$ (\cref{thm:two-error-flattening}(iv)(b)):} a lower bound on general networks; no matching multi-cut upper bound is established for $\alpha > 0$.
+  \item \emph{True network arithmetic optimum $\Carith(F)$ (\cref{cor:arith-sandwich}):} coincides with $\CutLP(h_F)$ on tree-skeleton networks and on $|\Sites| \le 4$ pairwise networks (\cref{thm:four-point}), but remains in the unresolved range $[6, 2\sqrt{10}]$ on unit $\Ktt$.
+  \item \emph{Hypothesis-relaxation obstructions (\cref{prop:arith-sharpness}):} \textnormal{CE3} shows that $\varepsilon_n \to 0$ and $q_n \to \infty$ without denominator control permit rank-$1$ collapse, while \textnormal{CE9} separates logarithmic cut-rate preservation from relative-rank preservation.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[Attribution and Scope for \cref{sec:framework}]
+\label{rem:framework-attribution}
+The asymptotic spectrum of tensors originates with Strassen~\cite{strassen1988asymptotic,strassen1991degeneration} (see also \cite{zuiddam2018algebraic,vrana2021probabilistic,christandl2023universal,wigderson2026asymptotic}).
+The site-tensor restriction semiring, the two-error flattening inequality~\eqref{eq:t8-atg}, the three-site ordinary-sum obstruction \textnormal{CE6}, and the $\CATZero$ completion of wire spectral points are due to \cite{openai2026euclidean,openai2026arithmetic}, whose Lean~4 library supplies \leanref{SiteTensor}, \leanref{strictSpectralComparison}, \leanref{WireCATZero}, and \leanref{PrimalDual.Finite}.
+The shared-index cut-rank formula appears in \cite{openai2026arithmetic} and Zhou~\cite[Lemma~2.26]{zhou2026asymptotic}; the $2 \times 2$ dyadic example and the $1 + \varepsilon$ refinement~\eqref{eq:t8-refined} are due to Feng~\cite[\S4.2--4.3]{feng2026arithmetic}; and minor divisibility under unrestricted divisible errors relates to Nilsson~\cite{nilsson2026rank}.
+Within this framework, \cref{sec:framework} develops the heterogeneous-network formulation (allowing parallel links, zero prices, and negative cut demands), the Steiner diversity and tree-exactness theorems (\cref{prop:metric-steiner,thm:tree-exact}), single-resource packing amplification establishing $\Cinf = \Csp$ over arbitrary fields (\cref{thm:asymptotic-eq-spectral}), exact finite dual spectral certificates of support at most $|\Edges|$ and semi-infinite strong duality (\cref{thm:finite-certificate}), the explicit \leanref{WireBridge} transport (\cref{prop:cat0-realization}), the single-shot triangle integrality gap \textnormal{CE1} (\cref{rem:triangle-gap}), and the asymptotic arithmetic-cost framework including uniform fixed-error LP bounds, ordinary-sum rates, the sandwich \cref{cor:arith-sandwich}, and the block-sharpness and $\Ktt$ rank-halving constructions (\cref{prop:arith-sharpness}).
+\end{remark}

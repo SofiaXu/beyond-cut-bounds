@@ -1,0 +1,843 @@
+\section{Pure-Divisibility Stability for Arbitrary Real Local Maps}\label{sec:arithmetic}
+
+By \Cref{thm:k23-separation}, exact asymptotic tensor conversion on unit $\Ktt$ has cost $\Cinf = \Csp = 2\sqrt{10}$ over every field $\field$, strictly exceeding the continuous cut linear program $\CutLP = 6$.
+By contrast, the general two-error flattening bounds of \Cref{thm:two-error-flattening} operate one cut at a time.
+Summing the three singleton cuts $\{u\}, \{v\}, \{w\}$ on $\Ktt$ yields only $\Price(D) \ge 6n$ under pure divisibility ($Y_n - Z \in 2^q\ZZ$, $q \ge 1$, over $\RR$ or $\CC$; \leanref{K23.divisible\_lower}), $\Price(D) \ge 6n + 3\log_2(1 - \varepsilon^2)$ under pure relative Frobenius error $0 \le \varepsilon < 1$ over $\RR$ or $\CC$ (\leanref{K23.norm\_lower}), and the finite-block simultaneous two-error bound
+\[
+  \Price(D) \ge 6n + 3\log_2 \theta,
+  \qquad
+  \theta \coloneqq \frac{(1 - \varepsilon^2)\bigl(q - \log_2(1 + \varepsilon)\bigr)}{q + b} \in (0, 1],
+\]
+for all $n \ge 0$, $b \ge 0$, $q \ge 1$, and $0 \le \varepsilon < 1$ over $\RR$ (\leanref{K23.two\_error\_lower}).
+Summing instead the six mixed cuts $\{i, j\}$ ($(i, j) \in A \times B$)---each separating three binary demands (capacity $8^n = 2^{3n}$) while covering every cross-edge of $\Ktt$ exactly three times---sharpens the finite-block additive loss from $3\log_2\theta$ to $2\log_2\theta$, giving the Lean-verified bounds
+\begin{align*}
+  \Price(D) &\ge 6n + 2\log_2(1 - \varepsilon^2)
+  && (\text{over } \RR \text{ or } \CC,\ \leanref{K23.norm\_lower\_mixed}), \\
+  \Price(D) &\ge 6n + 2\log_2 \theta
+  && (\text{over } \RR,\ \leanref{K23.two\_error\_lower\_mixed})
+\end{align*}
+for all $n \ge 0$ (a strict finite-block improvement whenever $\theta < 1$), yet every cut family remains capped at the linear cut rate $6n$.
+Furthermore, under the weak-denominator condition $\log_2(1 + b_n/q_n)/n \to 0$, Counterexample~CE9 (\leanref{K23.RankLoss.weak\_denominator}) exhibits an approximation sequence with $b_n = q_n = n+1$ and $\varepsilon_n = 2^{-(n+1)}$ that cuts the $\{u\}$-flattening rank in half to $4^n/2$ at every $n \ge 1$ while losing only a single $uv$-label in every spectral price.
+
+A natural question therefore arises: \emph{can a pure divisibility perturbation $Y_n - Z \in 2^q\ZZ$ ($q \ge 1$) under arbitrary real local linear maps break the beyond-cut barrier $2\sqrt{10}$ on $\Ktt$?}
+In this section we prove unconditionally that it cannot: for \emph{every} single finite block $n \ge 0$, every $q \ge 1$, and arbitrary real local maps---with no integrality, coefficient-height, or perturbation-magnitude restriction whatsoever---one still has $\Price(D) \ge 2\sqrt{10}\,n$ (\Cref{thm:k23-real-divisible}).
+Moreover, the same transfer mechanism extends to finite ordinary sums $Z = \sum_{i=1}^L Z_i$ of unrestricted real restrictions of possibly distinct resources $D_i$, yielding $\max_{1 \le i \le L} \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$ (\Cref{thm:k23-ordsum-divisible}) and preserving the full beyond-cut rate $2\sqrt{10}$ for all subexponential summand counts $\log_2 L_n = o(n)$ (\Cref{cor:k23-ordsum-rate}).
+Along the way we establish a general dual-field paired spectral price transfer theorem (\Cref{thm:price-transfer}) that pairs spectral prices across $\Ftwo$ and $\RR$ without requiring any universal cross-characteristic spectral point.
+
+% ============================================================================
+\subsection{Warm-Up: Integral Local Maps versus Arbitrary Real Local Maps}\label{subsec:arith-warmup}
+% ============================================================================
+
+To isolate the core mathematical obstacle, we first record the elementary case in which the local linear maps generating $Z$ are themselves assumed to have integer entries.
+For shared-index families $F, G$ on a finite site set $\Sites$, we say that an array $Z$ in the coordinate format of $F$ admits an \emph{integral restriction} from $G$ (\leanref{SharedFamily.IntegralRestriction}) if there exist local matrices $M_v : \mathrm{Leg}_v(F) \times \mathrm{Leg}_v(G) \to \RR$ whose entries all lie in $\ZZ$ and satisfy
+\[
+  Z(x) = \sum_{y} Y_G(\RR)(y) \prod_{v \in \Sites} M_v(x_v, y_v)
+  \qquad\text{for all } x \in \prod_{v \in \Sites} \mathrm{Leg}_v(F).
+\]
+
+\begin{proposition}[Integral local maps reduce modulo $2$; \leanref{SharedFamily.IntegralRestriction.mod\_two}, \leanref{K23.integral\_divisible\_lower}]\label{prop:integral-warmup}
+  Let $\Net = (\Sites, \Edges)$ be a finite connected network with nonnegative edge prices, let $F$ be a shared-index family on $\Sites$, and let $D : \Edges \to \NN_{>0}$ be positive integer edge dimensions.
+  Suppose $q \ge 1$, $n \ge 0$, and $Z, A$ are real arrays in the coordinate format of $F^{(n)}$ such that $Y_F^{\otimes n} = Z + A$, $A(x) \in 2^q\ZZ$ for every coordinate $x$, and $Z$ admits an integral restriction from $\Supply(D)$.
+  Then reducing the local integer matrices modulo $2$ yields an exact restriction
+  \[
+    Y_F^{\otimes n}(\Ftwo) \Restricts \Supply(D; \Ftwo)
+  \]
+  of identical edge dimensions $D$.
+  In particular, for every $n \ge 1$ one has $\Cinf(\SharedT; \Ftwo) \le \Price(D)/n$; on unit $\Ktt$, this implies $\Price(D)/n \ge 2\sqrt{10}$ for all $n \ge 1$ (and hence $\Price(D) \ge 2\sqrt{10}\,n$ for all $n \ge 0$).
+\end{proposition}
+
+\begin{proof}
+  Write $M_v(x_v, y_v) = m_v(x_v, y_v) \in \ZZ$ and $A(x) = 2^q a(x)$ with $a(x) \in \ZZ$.
+  Because the basis tensor coefficients of both $F^{(n)}$ and $\Supply(D)$ lie in $\{0,1\} \subset \ZZ$, the defining equation
+  \[
+    Y_F^{\otimes n}(x)
+    = \sum_{y} \Supply(D)(y) \prod_{v \in \Sites} m_v(x_v, y_v) + 2^q a(x)
+  \]
+  is an equality of integers embedded in $\RR$; by injectivity of $\ZZ \hookrightarrow \RR$, it holds in $\ZZ$.
+  Applying the ring homomorphism $\ZZ \to \Ftwo$ kills $2^q a(x)$ since $q \ge 1$, showing that the reduced matrices $(m_v \bmod 2)$ witness $Y_F^{\otimes n}(\Ftwo) \Restricts \Supply(D; \Ftwo)$.
+  For $n \ge 1$, $\Price(D)/n$ belongs to the achievable block-price set over $\Ftwo$, so $\Cinf(\SharedT; \Ftwo) \le \Price(D)/n$ (\leanref{Network.asymptoticCost\_le\_of\_integral\_restriction}).
+  On unit $\Ktt$, \Cref{thm:k23-separation} gives $\Cinf(\SharedT; \Ftwo) = 2\sqrt{10}$, whence $\Price(D)/n \ge 2\sqrt{10}$.
+\end{proof}
+
+\paragraph{Why arbitrary real local maps break naive reduction.}
+In the general pure-divisibility model, the integrality condition $Y_n - Z \in 2^q\ZZ$ constrains only the \emph{output array} $Z$, not the local matrices producing it.
+Even for a single binary wire on two sites, the real local matrices $M_1 = \tfrac{1}{2} I_2$ and $M_2 = 2 I_2$ contract to the integer identity matrix $I_2$, yet $M_1$ has no reduction modulo $2$.
+In general, the real local matrices witnessing $Z \Restricts R_{\Ktt}(D)$ may contain arbitrary dyadic or non-dyadic denominators, irrational entries, and cancellations of unbounded magnitude, while the divisible perturbation $A \in 2^q\ZZ$ has no upper bound on its size (compare the unrestricted-magnitude integer minor bounds for matrix rank in~\cite{nilsson2026rank}).
+Because there is no ring homomorphism $\RR \to \Ftwo$, one cannot transport the restriction $Z \Restricts R_{\Ktt}(D)$ directly into characteristic~$2$.
+Note also that the hypothesis $q \ge 1$ is sharp: if $q = 0$ were permitted, setting $D_e = 1$ for all $e$, $Z = 0$, and $A = Y_1$ would give $\Price(D) = 0 < 2\sqrt{10}$.
+
+% ============================================================================
+\subsection{Cross-Field Coordinate Lifts and Theorems 3A and 3B}\label{subsec:arith-headlines}
+% ============================================================================
+
+Instead of attempting to reduce the real local maps, we mediate between $\Ftwo$ and $\RR$ through a global integer witness tensor that faces the two ground fields in \emph{opposite} restriction directions.
+For a finite nonempty site set $I$ and commutative ring $R$, let $\mathcal{T}_I(R)$ denote the restriction semiring of equivalence classes of finite coordinate tensors on $I$ over $R$ (so $\mathcal{T}_I(\field) = \mathrm{TensorClass}(I, \field)$ in the notation of \Cref{sec:framework}), and let $\mathcal{T}_I^{\neq 0}(\field) \subset \mathcal{T}_I(\field)$ denote the multiplicative commutative monoid of nonzero tensor classes over a field $\field$ (which we write additively when working with logarithmic spectral prices).
+
+\begin{definition}[Cross-field coordinate integer lift; \leanref{Lift}]\label{def:lift}
+  Let $I$ be a finite nonempty site set.
+  For tensor classes $A \in \mathcal{T}_I(\Ftwo)$ and $B \in \mathcal{T}_I(\RR)$, write $\Lift(A, B)$ if there exists an integer tensor class $T \in \mathcal{T}_I(\ZZ)$ such that
+  \[
+    A \Restricts (T \otimes_{\ZZ} \Ftwo) \quad\text{over } \Ftwo
+    \qquad\text{and}\qquad
+    (T \otimes_{\ZZ} \RR) \Restricts B \quad\text{over } \RR.
+  \]
+\end{definition}
+
+The defining design principle of $\Lift$ is asymmetric: whenever we need a concrete integer array matching a prescribed $\Ftwo$-target format, we lift \emph{only} the $\Ftwo$-side restriction matrices to $\{0,1\} \subset \ZZ$, leaving the real local maps untouched.
+
+\begin{lemma}[Closure, format realization, and divisibility encoding; \leanref{Lift.in\_format}, \leanref{SharedFamily.lift\_of\_divisible}]\label{lem:lift-properties}
+  Let $I$ be a finite nonempty site set.
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+    \item \emph{Semiring and grouping closure:} $\Lift$ is downward closed on the left ($A' \Restricts A$) and upward closed on the right ($B \Restricts B'$); contains $(0,0)$, $(1,1)$, and $(D_S(d; \Ftwo), D_S(d; \RR))$ for every $S \subseteq I$ and $d \in \NN$; is closed under finite local direct sums, tensor products, powers, and site groupings $\mathrm{groupClass}_\sigma : \mathcal{T}_I(R) \to \mathcal{T}_J(R)$ (\leanref{Lift.group}) for any map $\sigma : I \to J$ to a finite nonempty site set $J$---where for a raw tensor $X$ on $I$, $X.\mathrm{group}(\sigma)$ assigns to each $j \in J$ the fiber-product leg $\prod_{i \in \sigma^{-1}(j)} \mathrm{Leg}_i(X)$ (merging legs on colliding sites and placing a $1$-dimensional trivial scalar leg on unoccupied sites $j \notin \sigma(I)$), preserving the coefficient array up to bijection and hence preserving non-vanishing (\leanref{Raw.group\_ne\_zero\_iff}); and preserves non-vanishing: $\Lift(A, B)$ with $A \neq 0$ implies $B \neq 0$.
+    \item \emph{Format realization (\leanref{Lift.in\_format}):} If $\Lift(A, B)$ and $X$ is any raw coordinate tensor over $\Ftwo$ with $[X] = A$, then there exists an integer coefficient array $T_{\ZZ} : \prod_{i \in I} \mathrm{Leg}_i(X) \to \ZZ$ in the \emph{exact coordinate format of $X$} such that
+    \[
+      T_{\ZZ}(x) \equiv X(x) \pmod{2} \quad\text{for all } x,
+      \qquad\text{and}\qquad
+      [T_{\ZZ} \otimes_{\ZZ} \RR] \Restricts B \quad\text{over } \RR.
+    \]
+    \item \emph{Divisibility encoding (\leanref{SharedFamily.lift\_of\_divisible}):} Let $F$ be a shared-index family on $I$, let $X$ be a raw tensor over $\RR$, and let $Z, A$ be real arrays in the format of $F$.
+    If $Z \Restricts X$ over $\RR$, $q \ge 1$, $\SharedT(\RR) = Z + A$, and $A(x) \in 2^q\ZZ$ for every coordinate $x$, then $\Lift([\SharedT(\Ftwo)], [X])$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (i)~Monotonicity, semiring operations, mask diagonals, and grouping follow immediately from functoriality of scalar extension $\ZZ \to \Ftwo$ and $\ZZ \to \RR$ on tensor classes.
+  Non-vanishing follows from~(ii): if $B = 0$ then $[T_{\ZZ} \otimes_{\ZZ} \RR] = 0$, forcing $T_{\ZZ}(x) = 0$ in $\RR$, hence $T_{\ZZ}(x) = 0$ in $\ZZ$, hence $X(x) = 0$ in $\Ftwo$, so $A = 0$.
+
+  (ii)~Let $Y$ be a raw integer representative of the witness class $T \in \mathcal{T}_I(\ZZ)$, so $X \Restricts (Y \bmod 2)$ via local matrices $M_i$ over $\Ftwo$ and $(Y \otimes_{\ZZ} \RR) \Restricts B$.
+  Lift each entry of $M_i$ to its canonical representative $m_i(a,b) \in \{0,1\} \subset \ZZ$ and define
+  \[
+    T_{\ZZ}(x) \coloneqq \sum_{y} Y(y) \prod_{i \in I} m_i(x_i, y_i) \in \ZZ.
+  \]
+  Reducing modulo $2$ reproduces $X(x)$ identically, while casting the same $\{0,1\}$ matrices $m_i$ to $\RR$ shows $(T_{\ZZ} \otimes_{\ZZ} \RR) \Restricts (Y \otimes_{\ZZ} \RR) \Restricts B$, without ever modifying the real restriction to $B$.
+
+  (iii)~Write $A(x) = 2^q a(x)$ with $a(x) \in \ZZ$ and set $T_{\ZZ}(x) \coloneqq \SharedT(x) - 2^q a(x) \in \ZZ$, where $\SharedT(x) \in \{0,1\}$.
+  Since $q \ge 1$, $T_{\ZZ}(x) \equiv \SharedT(x) \pmod{2}$, while in $\RR$ we have $T_{\ZZ}(x) = Z(x)$, so $[T_{\ZZ} \otimes_{\ZZ} \RR] = [Z] \Restricts [X]$.
+\end{proof}
+
+We now state the two main theorems of this section.
+For a finite nontrivial site set $I$ ($|I| \ge 2$), let $\Spec_I(\field) \coloneqq \Spec(I, \field)$ denote the compact nonempty normalized asymptotic spectrum of $\mathcal{T}_I(\field)$ from \Cref{sec:framework}.
+For $f \in \Spec_I(\field)$ and $X \in \mathcal{T}_I^{\neq 0}(\field)$, write $\ell_f(X) \coloneqq \log_2 f(X) = w_f(X) \ge 0$; a \emph{spectral price} on $\mathcal{T}_I^{\neq 0}(\field)$ is an additive map $g = c\,\ell_f$ with $c > 0$ and $f \in \Spec_I(\field)$ (extended to all of $\mathcal{T}_I(\field)$ via $g(0) = 0$ as in \leanref{classPrice}; note that Lean's predicate \leanref{IsSpectralPrice} formally permits the degenerate zero map $c = 0$, which is ruled out throughout this section by the strict anchor $h(U) > 0$ in~(H2)).
+
+\begin{theorem}[Theorem 3A: Abstract Dual-Field Paired Spectral Price Transfer; \leanref{PriceTransfer.protect}, \leanref{PriceTransfer.pair}]\label{thm:price-transfer}
+  Let $I$ be a finite site set with $|I| \ge 2$, let $(M, +, 0)$ be a commutative monoid of formal products, and let $G \le M$ be a submonoid.
+  Suppose we are given monoid homomorphisms
+  \[
+    \mathrm{two} : (M, +, 0) \to (\mathcal{T}_I^{\neq 0}(\Ftwo), \otimes, 1),\;\;
+    \mathrm{real} : (M, +, 0) \to (\mathcal{T}_I^{\neq 0}(\RR), \otimes, 1),\;\;
+    h : (M, +, 0) \to (\RR_{\ge 0}, +, 0)
+  \]
+  satisfying the following four axioms:
+  \begin{enumerate}[label=(H\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Self-lift:} $\Lift(\mathrm{two}(x), \mathrm{real}(x))$ for every $x \in M$.
+    \item \emph{Anchor with vanishing cut:} there exist $U \in G$ with $h(U) > 0$ and a real spectral point $\phi_0 \in \Spec_I(\RR)$ such that $\ell_{\phi_0}(\mathrm{real}(U)) = 0$.
+    \item \emph{Scale controller:} there exists $F \in M$ such that $2 \Restricts \mathrm{two}(F)$ over $\Ftwo$ and $2 \Restricts \mathrm{real}(F)$ over $\RR$, where $2 = 1 \oplus 1 \cong D_I(2)$.
+    \item \emph{Uniform lift-sum budget bound:} there exists $C \in \RR$ such that for all $x \in G$, all $L \ge 1$, and all $y_1, \dots, y_L \in M$,
+    \[
+      \Lift\Bigl(\mathrm{two}(x),\; \bigoplus_{i=1}^{L} \mathrm{real}(y_i)\Bigr)
+      \;\Longrightarrow\;
+      \exists i \in \{1, \dots, L\},\;\; h(x) \le h(y_i) + C \log_2 L.
+    \]
+  \end{enumerate}
+  Define the set of admissible real spectral price pairs
+  \[
+    \mathcal{P}_{\RR} \coloneqq \Bigl\{(f, c) \in \Spec_I(\RR) \times \RR_{\ge 0} :\;
+      \forall x \in M,\; c\,\ell_f(\mathrm{real}(x)) \le h(x),\ \text{and}\
+      \forall x \in G,\; c\,\ell_f(\mathrm{real}(x)) = h(x)\Bigr\}.
+  \]
+  Then:
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+    \item \emph{Single-lift real protection (\leanref{PriceTransfer.protect}):} For every $t \in G$ and every $T \in \mathcal{T}_I^{\neq 0}(\RR)$ with $\Lift(\mathrm{two}(t), T)$, there exists $(f, c) \in \mathcal{P}_{\RR}$ (necessarily with $c > 0$) such that $c\,\ell_f(T) \ge h(t)$.
+    \item \emph{Dual-field paired spectral selection (\leanref{PriceTransfer.pair}):} For every nonzero $A \in \mathcal{T}_I(\Ftwo)$ and every $B \in \mathcal{T}_I(\RR)$ with $\Lift(A, B)$, there exist spectral prices $g_2 = c_2 \ell_{f_2}$ on $\Ftwo$ and $g_{\RR} = c_{\RR} \ell_{f_{\RR}}$ on $\RR$ ($c_2, c_{\RR} > 0$) such that
+    \begin{align*}
+      g_2(\mathrm{two}(x)) &\le h(x) \quad\text{and}\quad g_{\RR}(\mathrm{real}(x)) \le h(x) &&\text{for all } x \in M, \\
+      g_2(\mathrm{two}(x)) &= h(x) \quad\text{and}\quad g_{\RR}(\mathrm{real}(x)) = h(x) &&\text{for all } x \in G,
+    \end{align*}
+    and simultaneously
+    \[
+      g_2(A) \le g_{\RR}(B).
+    \]
+  \end{enumerate}
+\end{theorem}
+
+Note that \Cref{thm:price-transfer} is independent of $\Ktt$ and neither asserts nor requires any universal cross-field spectral homomorphism: for a single fixed lift $\Lift(A, B)$, \leanref{PriceTransfer.pair} selects paired spectral prices $(g_2, g_{\RR})$ tailored specifically to $(A, B)$, and the selection is purely existential (invoking compactness and classical choice rather than an explicit algorithm).
+In our proof of \Cref{thm:k23-real-divisible} below, \Cref{thm:price-transfer} is invoked \emph{twice}---first on planar binary wire products to obtain paired whole-plane spectral systems, and second on doubled-grid binary diagonals to obtain paired qualified grid prices.
+
+\begin{theorem}[Theorem 3B: $\Ktt$ Finite-Block Pure-Divisibility Lower Bound; \leanref{K23.cost\_of\_lift}, \leanref{K23.real\_divisible\_lower}]\label{thm:k23-real-divisible}
+  On the unit $\Ktt$ network with target $Y_n = \SharedT^{\otimes n}$, let $n \ge 0$ be any block length and $D : \Edges \to \NN_{>0}$ any positive integer edge-dimension tuple.
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+    \item \emph{Lift form (\leanref{K23.cost\_of\_lift}):} If $\Lift([Y_n(\Ftwo)], [R_{\Ktt}(D; \RR)])$, then
+    \[
+      \Price(D) = \sum_{e \in \Edges} \log_2 D_e \ge 2\sqrt{10}\,n.
+    \]
+    \item \emph{Pure-divisibility form (\leanref{K23.real\_divisible\_lower}):} In particular, for every integer $q \ge 1$ and arbitrary real arrays $Z, A$ in the format of $Y_n$, if $Z \Restricts R_{\Ktt}(D; \RR)$ over $\RR$ via arbitrary real local linear maps (with no integrality, height, or norm bounds), $Y_n = Z + A$, and $A(x) \in 2^q\ZZ$ for every coordinate $x$, then
+    \[
+      \Price(D) \ge 2\sqrt{10}\,n.
+    \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/transfer-pipeline}
+  \caption{Architecture of the arbitrary-real pure-divisibility lower bound on $\Ktt$ (\Cref{thm:k23-real-divisible}).
+  Panel~(a) traces the dual-field transfer pipeline linking the $\Ftwo$ target track and the $\RR$ supply track without reducing real local maps modulo~$2$: Pillars~1--3 construct the meshwise selection engine \leanref{K23.grid\_pair} (verifying~(H4) for \leanref{K23.GridProduct.data}), which is applied at each mesh level $l$ to the grouped input lift $\Lift(\mathrm{groupClass}_{\sigma_l}([Y_n]), \mathrm{groupClass}_{\sigma_l}([R_{\Ktt}(D)]))$ along $\sigma_l : \Sites \to I_l$ to select lift-specific paired grid prices $(g_2^{(l)}, g_{\RR}^{(l)})$ prior to the synchronized ultralimit in Pillar~4.
+  Panel~(b) shows the five-point metric readout in the limiting $\CATZero$ space $Y$: the proof uses only the two isometric charts $C_B, C_C : [-2,2]^2 \to Y$, their coincidence on the shared inner square $[-1,1]^2$, and the cross-slab tip distance $d(v,w) = 2$ certified by \leanref{doubled\_cube\_cross\_distance} (without asserting an isometric embedding of the full glued union $[-2,2]^2 \cup_{[-1,1]^2} [-2,2]^2$).}
+  \label{fig:transfer-pipeline}
+\end{figure}
+
+\paragraph{Roadmap and attribution of upstream engines.}
+The proof of \Cref{thm:price-transfer,thm:k23-real-divisible} combines four mechanisms developed in \Cref{subsec:pillar1-pairing,subsec:pillar2-transfer,subsec:pillar3-stretch,subsec:pillar4-limit} (summarized in \Cref{fig:transfer-pipeline}, and extended to ordinary sums in \Cref{subsec:arith-ordsum}) with four black-box engines imported verbatim from the pinned \texttt{openai/math} snapshot~\cite{openai2026euclidean,openai2026arithmetic}:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+  \item \emph{Upstream planar robust-price obstruction} (\leanref{RobustPrice.obstruction}~\cite{openai2026arithmetic}, assembled without extra axioms from $13$ upstream modules in \leanref{Arithmetic/Robust.lean}), upgraded by \textbf{Block-Pairing Amplification} (\Cref{subsec:pillar1-pairing}) to handle fixed mod-$2$ lifts without height bounds.
+  \item \emph{Upstream strict spectral comparison and finite-comparison selector} (\leanref{strictSpectralComparison}, \leanref{select\_spectral\_price\_of\_finite\_comparison}~\cite{openai2026euclidean}; cf.~\cite{strassen1988asymptotic,wigderson2026asymptotic}), combined with \textbf{Coordinate Lift $\Lift$ and Dual-Field Paired Price Selection} (\Cref{subsec:pillar2-transfer}) to prove \Cref{thm:price-transfer} and lift it to paired whole-plane systems.
+  \item \emph{Upstream balanced-word permutation pullbacks and covers} (\leanref{PermutationStretch}, \leanref{exists\_balanced\_permutation\_covers}~\cite{openai2026euclidean}), adapted by \textbf{Cross-Field Congruence Permutation Stretch on Non-Integral Summands} (\Cref{subsec:pillar3-stretch}), which replaces the single-field ordinary-sum equality of upstream \leanref{StretchOrdinary.lean} with a single global integer witness $T_{\ZZ}$.
+  \item \emph{Upstream $\CATZero$ metric extensions, doubled-grid ultralimits, and outward-normal cross-slab distances} (\leanref{DoubledGridPrices}, \leanref{metricLimit}, \leanref{doubled\_cube\_cross\_distance}~\cite{openai2026euclidean}), driven by the \textbf{Synchronized Doubled-Square Ultrafilter Limit and Geometric Readout} (\Cref{subsec:pillar4-limit}) to close \Cref{thm:k23-real-divisible}.
+\end{enumerate}
+
+% ============================================================================
+\subsection{Pillar 1: Block-Pairing Amplification and Planar Wire Obstruction}\label{subsec:pillar1-pairing}
+% ============================================================================
+
+We first recall the exact upstream planar arithmetic obstruction~\cite{openai2026arithmetic} (pinned at \texttt{openai/math} commit \texttt{d8a83e95f278}, in \leanref{OAI.NumberTheory.Transcendence.Tensor.Layout}, \leanref{Price}, \leanref{Price.Width}, \leanref{Price.Sums}, \leanref{Robust.Spec}, \leanref{Robust.TargetPrice}, and \leanref{Robust.Final}).
+A \emph{planar layout} $L$ on a finite index set $X$ (\leanref{Layout}) specifies site-consistency equivalence relations at points of $\RR^2$ with finite support $\supp(L) \subset \RR^2$ (so nonempty $X$ identifies with a product of local legs over $\supp(L)$).
+For a tensor $T : X \to \CC$ and $p, r \in \RR$:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt]
+  \item \emph{Exact wire supply} (\leanref{Supply} in \leanref{Price.lean}): $T$ is an exact complex local restriction of a finite wire network $W$ placed in $\RR^2$ (auxiliary sites in $\RR^2$ permitted, local matrix entries unconstrained) of total Euclidean bit-cost $\sum_i \|a_i - b_i\|_2 \log_2 |A_i| \le p$.
+  \item \emph{Short supply} (\leanref{ShortSupply} in \leanref{Price.lean}): $T = \sum_{i \in I} U_i$ is an ordinary sum of $|I| \le 2^r$ exact wire supplies each of cost $\le p$.
+  \item \emph{Asymptotic tensor price upper bound} (\leanref{TP} in \leanref{Price.lean}): $\mathrm{TP}(L, T, p)$ holds if for every $\varepsilon > 0$ and all sufficiently large $n \in \NN$, the power $T^{\otimes n}$ admits a \leanref{ShortSupply} at layout $L^{\otimes n}$ with wire cost at most $(p + \varepsilon)n$ and log-cardinality budget at most $\varepsilon n$; it is closed under tensor products (adding prices) and complex local restrictions (preserving prices).
+  \item \emph{Sharing width} (\leanref{Width} in \leanref{Price.lean}, \leanref{Price/Width.lean}, \leanref{Price/Sums.lean}): a constant $C \ge 0$ satisfies $\mathrm{Width}(A, C)$ for $A \subseteq \RR^2$ if every finite shared-index tensor on sites in $A$ with finite alphabet $B$ satisfies $\mathrm{TP}(\mathrm{shared}, C \log_2 |B|)$.
+  Every finite subset $A \subset \RR^2$ admits a width constant $C \ge 0$ (\leanref{Layout.exists\_width}, constructed via half-perimeter polygon degeneration), yielding the ordinary-sum rule $\mathrm{TP}(L, \sum_{i \in J} T_i, p + C \log_2 |J|)$ (\leanref{TP.sum}) and hence $\mathrm{TP}(L, T \pm U, \max(p, q) + C)$ (\leanref{TP.add}, \leanref{TP.sub}).
+  \item \emph{Planar target} (\leanref{IsTarget} in \leanref{Robust/Spec.lean}, \leanref{Robust/TargetPrice.lean}): $\mathrm{IsTarget}(L, Y, w)$ is generated inductively from finite-alphabet planar wires (nominal price $\|a - b\|_2 \log_2 |A|$) and planar triples (nominal price $\mathrm{perim}_3(a,b,c)\log_2 |A|$, where $\mathrm{perim}_3(a,b,c) \coloneqq \frac{1}{2}(\|a - b\|_2 + \|b - c\|_2 + \|c - a\|_2)$) under finite products (\leanref{prod}, \leanref{pi}) and layout-preserving bijective reindexing (\leanref{reindex}); in particular, every entry of $Y$ lies in $\{0, 1\}$ and $\mathrm{TP}(L, Y, w)$ holds (\leanref{IsTarget.tp}).
+\end{itemize}
+
+\begin{theorem}[Upstream planar robust-price obstruction; \leanref{RobustPrice.obstruction}~\cite{openai2026arithmetic}]\label{thm:upstream-robust}
+  Let $\mathrm{IsTarget}(L, Y, w)$ be a planar target on a finite index set $X$.
+  Let $u, v \in \NN$, $g > 0$, and $h \ge 0$ satisfy $u h < v g$.
+  Then for all sufficiently large $m \in \NN$, there do \emph{not} exist $Z, D : X^m \to \CC$ satisfying all five conditions:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $\mathrm{TP}(L^{\otimes m}, Z, (w - g)m)$ and $\mathrm{TP}(L^{\otimes m}, D, (w + h)m)$;
+    \item $Z(x) \in 2^{-um}\ZZ$ and $D(x) \in 2^{vm}\ZZ$ for all $x \in X^m$;
+    \item $\sum_{x \in X^m} |Y^{\otimes m}(x) - Z(x) - D(x)| \le 2^{-m}$.
+  \end{enumerate}
+\end{theorem}
+
+Crucially, \Cref{thm:upstream-robust} requires the divisible remainder $D$ to be divisible by $2^{vm}$---an exponent growing \emph{linearly} with the tensor power $m$.
+Starting from a single mod-$2$ lift $Y - T \in 2\ZZ$, taking $m$-th tensor powers directly yields only $Y^{\otimes m} - T^{\otimes m} \in 2\ZZ$ (terms with a single factor of $Y - T$ remain only divisible by $2$, not by $2^m$), and without a height bound on $T$ we cannot control norm errors.
+Block-pairing amplification overcomes this obstacle by pairing two $k$-blocks so that the expensive remainder becomes divisible by $4$.
+
+\begin{lemma}[Block-Pairing Amplification; \leanref{target\_le\_of\_even\_lift} in \leanref{WireObstruction.lean}]\label{lem:even-lift-amplification}
+  Let $\mathrm{IsTarget}(L, Y, w)$ be a planar target on a finite index set $X$, and let $T : X \to \CC$ satisfy $Y(x) - T(x) \in 2\ZZ$ for all $x \in X$ and $\mathrm{TP}(L, T, p)$.
+  Then $w \le p$.
+\end{lemma}
+
+\begin{proof}
+  We first establish a general \emph{paired bound} (\leanref{paired\_bound}): suppose $\mathrm{IsTarget}(L', Y', w')$ on a finite set $X'$ decomposes as $Y' = G + H$, where $H(x) \in 4\ZZ$ for all $x \in X'$, $\mathrm{TP}(L', G, p')$, $\mathrm{TP}(L', H, q')$, $p' \le q'$, and $L'$ has width constant $C \ge 0$.
+  We claim that
+  \begin{equation}\label{eq:paired-bound}
+    w' \le \frac{p' + q'}{2} + C.
+  \end{equation}
+  Suppose for contradiction that $g \coloneqq w' - \bigl(\frac{p'+q'}{2} + C\bigr) > 0$.
+  Apply \Cref{thm:upstream-robust} to $Y'$ with denominator exponent $u = 0$, divisibility exponent $v = 1$, discount $g > 0$, and overhead $h = C \ge 0$; note that $u h = 0 < g = v g$ holds automatically.
+  Choose $m \ge 1$ sufficiently large that the conclusion of \Cref{thm:upstream-robust} holds at power $m$.
+  Expanding the $m$-th tensor power gives
+  \[
+    (Y')^{\otimes m} = (G + H)^{\otimes m} = \sum_{f \in \{0,1\}^m} \mathrm{term}(G, H, f),
+  \]
+  where the $i$-th factor of $\mathrm{term}(G, H, f)$ is $H$ if $f(i) = 1$ and $G$ if $f(i) = 0$.
+  Define the $2$-adic order weight $\mathrm{ord}(f) \coloneqq 2 \#\{i : f(i) = 1\}$, and split the expansion into
+  \[
+    Z \coloneqq \sum_{f : \mathrm{ord}(f) < m} \mathrm{term}(G, H, f),
+    \qquad
+    D \coloneqq (Y')^{\otimes m} - Z = \sum_{f : \mathrm{ord}(f) \ge m} \mathrm{term}(G, H, f).
+  \]
+  We verify all five hypotheses of \Cref{thm:upstream-robust}:
+  \begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \emph{Price of $Z$:} Every $f$ with $\mathrm{ord}(f) < m$ has $s = \#\{i : f(i) = 1\}$ satisfying $2s \le m$.
+    Since $q' - p' \ge 0$, its tensor-product price satisfies
+    \[
+      (m - s) p' + s q' = m p' + 2s \cdot \frac{q' - p'}{2} \le m p' + m \cdot \frac{q' - p'}{2} = \frac{p' + q'}{2}\,m.
+    \]
+    Summing over all $2^m$ masks $f \in \{0,1\}^m$ (taking $0$ when $\mathrm{ord}(f) \ge m$) adds at most $C \log_2(2^m) = C m$, yielding $\mathrm{TP}((L')^{\otimes m}, Z, (\frac{p'+q'}{2} + C)m) = \mathrm{TP}((L')^{\otimes m}, Z, (w' - g)m)$.
+    \item \emph{Price of $D$:} Because $D = (Y')^{\otimes m} - Z$ and $(w' - g)m \le w' m$, subtracting adds at most $C \le C m$ (as $m \ge 1$ and $C \ge 0$), giving $\mathrm{TP}((L')^{\otimes m}, D, (w' + C)m)$.
+    \item \emph{Divisibility of $D$ and integrality of $Z$:} Every entry of $Y'$ lies in $\{0,1\} \subset \ZZ$ and every entry of $H$ lies in $4\ZZ$, so $G = Y' - H$ has entries in $\ZZ$.
+    For each $f$ with $\mathrm{ord}(f) = 2s \ge m$, the product $\mathrm{term}(G, H, f)$ contains $s$ factors of $H \in 4\ZZ$ and $m - s$ integral factors of $G$, hence lies entrywise in $2^{2s}\ZZ = 2^{2s - m} \cdot 2^m\ZZ \subseteq 2^m\ZZ$.
+    Summing gives $D(x) \in 2^m\ZZ$ for all $x$, and therefore $Z(x) = (Y')^{\otimes m}(x) - D(x) \in \ZZ$ (exponent $u = 0$).
+    \item \emph{Zero $\ell^1$ remainder:} $(Y')^{\otimes m} - Z - D = 0$ identically, so the $\ell^1$ norm is $0 \le 2^{-m}$.
+  \end{itemize}
+  This contradicts \Cref{thm:upstream-robust} and proves~\eqref{eq:paired-bound}.
+
+  Now return to $Y$ and $T$ with $Y - T \in 2\ZZ$ and $\mathrm{TP}(L, T, p)$, and suppose for contradiction that $p < w$.
+  Let $C \ge 0$ be a width constant for the finite planar set $\supp(L)$ (\leanref{Layout.exists\_width}).
+  Crucially, because $\mathrm{Width}(A, C)$ depends only on the finite support set $A \subset \RR^2$ and $\supp(L^{\otimes k}) = \supp(L^{\otimes k} \times L^{\otimes k}) = \supp(L)$ for every $k \ge 1$, the constant $C$ is independent of the amplification exponent $k$ (and likewise independent of $m$ inside~\eqref{eq:paired-bound}).
+  Choose $k \in \NN$ such that $k(w - p) > 6C$, and set
+  \[
+    U \coloneqq Y^{\otimes k}, \qquad A \coloneqq T^{\otimes k}, \qquad B \coloneqq U - A.
+  \]
+  Because $Y(x) \in \{0,1\}$ and $Y(x) - T(x) \in 2\ZZ$, a direct induction on $k$ (\leanref{even\_power}) shows $B(x) = U(x) - A(x) \in 2\ZZ$ for every $x \in X^k$.
+  Moreover, $\mathrm{TP}(L^{\otimes k}, U, kw)$, $\mathrm{TP}(L^{\otimes k}, A, kp)$, and (since $kp \le kw$) $\mathrm{TP}(L^{\otimes k}, B, kw + C)$.
+  Pair two $k$-blocks via the exact algebraic identity
+  \[
+    U \otimes U = G + H, \qquad
+    G \coloneqq A \otimes U + B \otimes A, \qquad
+    H \coloneqq B \otimes B.
+  \]
+  Then $U \otimes U$ is a planar target of nominal price $w' = 2kw$, and every entry of $H = B \otimes B$ lies in $(2\ZZ)(2\ZZ) = 4\ZZ$.
+  The prices of $A \otimes U$ and $B \otimes A$ are $kp + kw$ and $kp + kw + C$ respectively, so $\mathrm{TP}$ of $G$ is at most $p' \coloneqq kp + kw + 2C$, while $\mathrm{TP}$ of $H = B \otimes B$ is at most $q' \coloneqq 2kw + 2C$.
+  Since $p < w$, we have $p' \le q'$.
+  Applying~\eqref{eq:paired-bound} yields
+  \[
+    2kw \le \frac{(kp + kw + 2C) + (2kw + 2C)}{2} + C = \frac{kp + 3kw}{2} + 3C,
+  \]
+  which rearranges to $k(w - p) \le 6C$, contradicting the choice of $k$.
+\end{proof}
+
+Applying \Cref{lem:even-lift-amplification} to finite products of binary wires placed in the Euclidean plane yields the uniform direct-sum budget estimate needed for our first instantiation of \Cref{thm:price-transfer}.
+For a finite nonempty site set $V$, a planar placement $p : V \to \RR^2$, and a multiplicity function $w : V \times V \to \NN$, define the binary wire product class $\mathrm{wireClass}_{\field}(w) \coloneqq \prod_{e \in V \times V} [D_{\{e_1, e_2\}}(2; \field)]^{w(e)}$ and its Euclidean wire cost $\mathrm{planeWireCost}_p(w) \coloneqq \sum_{e \in V \times V} w(e)\,\|p(e_1) - p(e_2)\|_2$.
+
+\begin{corollary}[Uniform planar wire obstruction; \leanref{plane\_wire\_obstruction} in \leanref{WireLayout.lean}]\label{cor:plane-wire-obstruction}
+  For any finite nonempty site set $V$ and any planar placement $p : V \to \RR^2$, there exists $C \ge 0$ (depending only on the finite set $p(V)$) such that for all $X : V \times V \to \NN$, all $L \in \NN$, and all $Y_1, \dots, Y_L : V \times V \to \NN$,
+  \begin{multline*}
+    \Lift\Bigl(\mathrm{wireClass}_{\Ftwo}(X),\;
+      \bigoplus_{i=1}^{L} \mathrm{wireClass}_{\RR}(Y_i)\Bigr) \\
+    \Longrightarrow\;
+      \exists i \in \{1, \dots, L\},\;\;
+      \mathrm{planeWireCost}_p(X)
+      \le \mathrm{planeWireCost}_p(Y_i) + C \log_2 L.
+  \end{multline*}
+\end{corollary}
+
+\begin{proof}
+  Let $C \ge 0$ be a width constant for the finite planar set $p(V)$.
+  Because $\mathrm{wireClass}_{\Ftwo}(X) \neq 0$, \Cref{lem:lift-properties}(i) forces $L \ge 1$; pick $i^* \in \{1,\dots,L\}$ maximizing $\mathrm{planeWireCost}_p(Y_j)$.
+  Build the canonical integer wire product $R$ representing $\mathrm{wireClass}(X)$, whose planar layout $L_R$ satisfies $\supp(L_R) \subseteq p(V)$ and $\mathrm{IsTarget}(L_R, R_{\CC}, \mathrm{planeWireCost}_p(X))$.
+  By \Cref{lem:lift-properties}(ii) (\leanref{Lift.in\_format}), there exists an integer array $T$ in the exact coordinate format of $R$ with $T \equiv R \pmod{2}$ and $[T_{\RR}] \Restricts \bigoplus_{j=1}^L \mathrm{wireClass}_{\RR}(Y_j)$.
+  Splitting the restriction from a local direct sum into an ordinary sum of restrictions of the summands (\leanref{images\_of\_le\_sum}) writes $T_{\RR} = \sum_{j=1}^L z_j$ with $[z_j] \Restricts \mathrm{wireClass}_{\RR}(Y_j)$ over $\RR$.
+  Embedding each real local restriction into $\CC$ gives $\mathrm{TP}(L_R, z_j, \mathrm{planeWireCost}_p(Y_j)) \le \mathrm{TP}(L_R, z_j, \mathrm{planeWireCost}_p(Y_{i^*}))$, so $\mathrm{TP.sum}$ yields $\mathrm{TP}(L_R, T_{\CC}, \mathrm{planeWireCost}_p(Y_{i^*}) + C \log_2 L)$.
+  Since $R(x) - T(x) \in 2\ZZ$ for every $x$, \Cref{lem:even-lift-amplification} concludes $\mathrm{planeWireCost}_p(X) \le \mathrm{planeWireCost}_p(Y_{i^*}) + C \log_2 L$.
+\end{proof}
+
+% ============================================================================
+\subsection{Pillar 2: Proof of Theorem 3A and Paired Whole-Plane Spectral Prices}\label{subsec:pillar2-transfer}
+% ============================================================================
+
+We now prove \Cref{thm:price-transfer}.
+First we turn a direct-sum budget estimate with logarithmic loss into an exact finite-comparison principle via a two-stage power amplification that eliminates both the Strassen copy count and the number of supplies.
+
+\begin{lemma}[Power-amplified strict comparison; \leanref{PriceTransfer.compare}]\label{lem:power-compare}
+  Let $I$ be a finite site set with $|I| \ge 2$, $\field$ a field, $(M, +, 0)$ a commutative monoid, $\mathrm{eval} : (M, +, 0) \to (\mathcal{T}_I^{\neq 0}(\field), \otimes, 1)$ and $h : (M, +, 0) \to (\RR, +, 0)$ monoid homomorphisms, $X \in \mathcal{T}_I^{\neq 0}(\field)$, and $a, C \in \RR$.
+  Assume that for all $m, L \ge 1$ and all $z_1, \dots, z_L \in M$,
+  \[
+    X^{\otimes m} \Restricts \bigoplus_{i=1}^{L} \mathrm{eval}(z_i)
+    \;\Longrightarrow\;
+    \exists i \in \{1, \dots, L\},\;\; m a \le h(z_i) + C \log_2 L.
+  \]
+  If $y_1, \dots, y_J \in M$ strictly dominate $X$ pointwise on $\Spec_I(\field)$, i.e.\ for every $f \in \Spec_I(\field)$ there exists $j \in \{1, \dots, J\}$ with $\ell_f(X) < \ell_f(\mathrm{eval}(y_j))$, then there exists $j$ such that $a \le h(y_j)$.
+\end{lemma}
+
+\begin{proof}
+  Since $|I| \ge 2$, $\Spec_I(\field)$ is nonempty, forcing $J \ge 1$; choose $i^* \in \{1,\dots,J\}$ maximizing $h(y_j)$.
+  Fix any $k \ge 1$.
+  Multiplying the pointwise inequalities by $k$ gives $\forall f \in \Spec_I(\field),\; \exists j,\; \ell_f(X^{\otimes k}) < \ell_f(\mathrm{eval}(y_j)^{\otimes k})$.
+  By the upstream strict spectral comparison theorem (\leanref{strict\_comparison\_of\_log\_power\_cover}~\cite{openai2026euclidean}), there exists $r = r_k \ge 1$ (which may depend arbitrarily on $k$) such that for every $n \ge 1$,
+  \[
+    X^{\otimes kn}
+    \Restricts r \cdot \Bigl(\bigoplus_{j=1}^{J} \mathrm{eval}(y_j)^{\otimes k}\Bigr)^{\otimes n}
+    = \bigoplus_{(q, u) \in [r] \times [J]^n} \mathrm{eval}\Bigl(\sum_{t=1}^{n} k\,y_{u(t)}\Bigr).
+  \]
+  Applying the budget hypothesis to this direct sum of $L = r J^n$ words yields some $(q, u)$ with
+  \[
+    k n a \le \sum_{t=1}^{n} k\,h(y_{u(t)}) + C \log_2(r J^n)
+    \le n\bigl(k\,h(y_{i^*}) + C \log_2 J\bigr) + C \log_2 r.
+  \]
+  Holding $k$ fixed and letting $n \to \infty$ eliminates $C \log_2 r$, giving $k a \le k\,h(y_{i^*}) + C \log_2 J$.
+  Now letting $k \to \infty$ eliminates $C \log_2 J$ and yields $a \le h(y_{i^*})$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:price-transfer}]
+  We first establish two elementary properties of $\mathcal{P}_{\RR}$:
+  for every $f \in \Spec_I(\field)$ and $u \in \mathcal{T}_I^{\neq 0}(\field)$ with $2 \Restricts u$, monotonicity gives $f(u) \ge f(2) = 2$ and hence $\ell_f(u) \ge 1$ (\leanref{log\_full}).
+  By~(H3), every $(f, c) \in \mathcal{P}_{\RR}$ therefore satisfies $0 \le c \le c\,\ell_f(\mathrm{real}(F)) \le h(F)$ (\leanref{scale\_le}).
+  Since $\Spec_I(\RR)$ is compact and each $f \mapsto \ell_f(\mathrm{real}(x))$ is continuous, $\mathcal{P}_{\RR}$ is a closed subset of the compact product $\Spec_I(\RR) \times [0, h(F)]$, hence $\mathcal{P}_{\RR}$ is \emph{compact} (\leanref{compact\_good}).
+  Moreover, by~(H2), any $(f, c) \in \mathcal{P}_{\RR}$ satisfies $c\,\ell_f(\mathrm{real}(U)) = h(U) > 0$, forcing $c > 0$.
+
+  Note also that combining \Cref{lem:power-compare} with~(H4) yields the real comparison principle (\leanref{real\_compare}): for any $x \in G$ and $T \in \mathcal{T}_I^{\neq 0}(\RR)$ with $\Lift(\mathrm{two}(x), T)$, if $y_1, \dots, y_J \in M$ satisfy $\forall f \in \Spec_I(\RR),\; \exists i,\; \ell_f(T) < \ell_f(\mathrm{real}(y_i))$, then $\exists i,\; h(x) \le h(y_i)$.
+  Indeed, if $T^{\otimes m} \Restricts \bigoplus_{i=1}^L \mathrm{real}(z_i)$, then $\Lift(\mathrm{two}(mx), \bigoplus_{i=1}^L \mathrm{real}(z_i))$ by \Cref{lem:lift-properties}(i), so~(H4) gives $m h(x) \le h(z_i) + C \log_2 L$.
+
+  \medskip
+  \noindent\emph{Proof of~(a) (\leanref{PriceTransfer.protect} in \leanref{RealSelection.lean}).}
+  Fix $t \in G$ and $T \in \mathcal{T}_I^{\neq 0}(\RR)$ with $\Lift(\mathrm{two}(t), T)$.
+  Define the closed (hence compact) subset of $\Spec_I(\RR)$
+  \[
+    S \coloneqq \bigl\{f \in \Spec_I(\RR) :\; h(t)\,\ell_f(\mathrm{real}(U)) \le h(U)\,\ell_f(T)\bigr\}.
+  \]
+  By~(H2), the point $\phi_0$ satisfies $\ell_{\phi_0}(\mathrm{real}(U)) = 0 \le h(U)\,\ell_{\phi_0}(T)$, so $S$ is nonempty.
+  We claim the \emph{restricted finite comparison} (\leanref{restricted\_comparison}): for every $x \in G$ and $y_1, \dots, y_J \in M$, if
+  \begin{equation}\label{eq:restricted-cover}
+    \forall f \in S,\;\; \exists i \in \{1, \dots, J\},\;\; \ell_f(\mathrm{real}(x)) < \ell_f(\mathrm{real}(y_i)),
+  \end{equation}
+  then $\exists i,\; h(x) \le h(y_i)$.
+
+  To prove this claim, let $K \coloneqq \{f \in \Spec_I(\RR) : \forall i,\; \ell_f(\mathrm{real}(y_i)) \le \ell_f(\mathrm{real}(x))\}$, which is closed and hence compact.
+  If $K = \emptyset$, then $y_1, \dots, y_J$ cover all of $\Spec_I(\RR)$, so \leanref{real\_compare} applied to $\Lift(\mathrm{two}(x), \mathrm{real}(x))$ immediately yields $\exists i,\; h(x) \le h(y_i)$.
+  Assume now that $K \neq \emptyset$.
+  By~\eqref{eq:restricted-cover}, $K$ is disjoint from $S$, so every $f \in K$ satisfies
+  \[
+    h(U)\,\ell_f(T) < h(t)\,\ell_f(\mathrm{real}(U)).
+  \]
+  Since $h(U)\,\ell_f(T) \ge 0$ and $h(t) \ge 0$, this forces $\ell_f(\mathrm{real}(U)) > 0$ on $K$.
+  By compactness of $K$, the continuous ratio $\ell_f(T) / \ell_f(\mathrm{real}(U))$ attains a maximum strictly below $h(t)/h(U)$.
+  Choosing a positive rational $s/r$ ($r \ge 1$, $s \ge 1$) strictly between this maximum and $h(t)/h(U)$ gives the uniform rational separation (\leanref{separate}):
+  \begin{equation}\label{eq:rat-sep}
+    s\,h(U) < r\,h(t)
+    \qquad\text{and}\qquad
+    \forall f \in K,\;\; r\,\ell_f(T) < s\,\ell_f(\mathrm{real}(U)).
+  \end{equation}
+  Next, by compactness of $\Spec_I(\RR)$ and $\ell_f(\mathrm{real}(F)) \ge 1$, choose $k_0 \in \NN$ exceeding $\max_{f \in \Spec_I(\RR)} \ell_f(T)$ and set $v \coloneqq k_0 F \in M$, so that $\ell_f(T) \le \ell_f(\mathrm{real}(v))$ for all $f \in \Spec_I(\RR)$ (\leanref{log\_ceiling}).
+  Also $J \ge 1$ since $\phi_0 \in S$ is covered by~\eqref{eq:restricted-cover}; let $i^*$ maximize $h(y_i)$.
+  Suppose for contradiction that $h(y_{i^*}) < h(x)$, and choose $d \in \NN_{>0}$ so large that $r\,h(v) < d\bigl(h(x) - h(y_{i^*})\bigr)$.
+  Consider the combined target $x' \coloneqq d x + r t \in G$, which satisfies $\Lift(\mathrm{two}(x'), T')$ for $T' \coloneqq \mathrm{real}(x)^{\otimes d} \otimes T^{\otimes r}$ by~(H1) and \Cref{lem:lift-properties}(i), together with the $J + 1$ supplies
+  \[
+    z_0 \coloneqq d x + s U,
+    \qquad
+    z_j \coloneqq d y_j + r v \quad (1 \le j \le J).
+  \]
+  For every $f \in \Spec_I(\RR)$:
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item if $f \in K$, then~\eqref{eq:rat-sep} gives $\ell_f(T') = d\,\ell_f(\mathrm{real}(x)) + r\,\ell_f(T) < d\,\ell_f(\mathrm{real}(x)) + s\,\ell_f(\mathrm{real}(U)) = \ell_f(\mathrm{real}(z_0))$;
+    \item if $f \notin K$, then some $j$ satisfies $\ell_f(\mathrm{real}(x)) < \ell_f(\mathrm{real}(y_j))$, and since $d > 0$ and $\ell_f(T) \le \ell_f(\mathrm{real}(v))$, we obtain $\ell_f(T') < d\,\ell_f(\mathrm{real}(y_j)) + r\,\ell_f(\mathrm{real}(v)) = \ell_f(\mathrm{real}(z_j))$.
+  \end{itemize}
+  Thus $z_0, \dots, z_J$ strictly dominate $T'$ on all of $\Spec_I(\RR)$, so \leanref{real\_compare} yields some $m \in \{0,\dots,J\}$ with $h(d x + r t) \le h(z_m)$.
+  If $m = 0$, this says $d\,h(x) + r\,h(t) \le d\,h(x) + s\,h(U)$, contradicting~\eqref{eq:rat-sep}.
+  If $m = j \ge 1$, then $d\,h(x) \le d\,h(x) + r\,h(t) \le d\,h(y_j) + r\,h(v) \le d\,h(y_{i^*}) + r\,h(v) < d\,h(x)$, again a contradiction.
+  This establishes the restricted finite comparison~\eqref{eq:restricted-cover}.
+
+  We now apply the upstream finite-comparison spectral selector (\leanref{select\_spectral\_price\_of\_finite\_comparison}~\cite{openai2026euclidean}) to the compact nonempty space $S$, with anchor $U \in G$ ($h(U) > 0$) and strict positivity witness $F$ ($\ell_f(\mathrm{real}(F)) \ge 1 > 0$).
+  This yields $f \in S$ and $c > 0$ such that $(f, c) \in \mathcal{P}_{\RR}$.
+  Since $U \in G$, we have $c\,\ell_f(\mathrm{real}(U)) = h(U)$.
+  Multiplying the defining inequality of $S$ by $c > 0$ yields $h(t)\,h(U) = c\,h(t)\,\ell_f(\mathrm{real}(U)) \le h(U)\cdot c\,\ell_f(T)$, and cancelling $h(U) > 0$ gives $h(t) \le c\,\ell_f(T)$, proving~(a).
+
+  \medskip
+  \noindent\emph{Proof of~(b) (\leanref{PriceTransfer.pair}).}
+  Let $A \in \mathcal{T}_I(\Ftwo)$ be nonzero and $\Lift(A, B)$; then $B \neq 0$ by \Cref{lem:lift-properties}(i).
+  Applying part~(a) to $t = 0 \in G$ and $\Lift(1, 1)$ shows that $\mathcal{P}_{\RR}$ is nonempty.
+  Because $\mathcal{P}_{\RR}$ is compact and $(f, c) \mapsto c\,\ell_f(B)$ is continuous, there exists $(f_{\RR}, c_{\RR}) \in \mathcal{P}_{\RR}$ attaining the maximum
+  \[
+    w \coloneqq \max_{(f, c) \in \mathcal{P}_{\RR}} c\,\ell_f(B) = c_{\RR}\,\ell_{f_{\RR}}(B) \ge 0.
+  \]
+  As noted above, $c_{\RR} > 0$, so $g_{\RR} \coloneqq c_{\RR}\,\ell_{f_{\RR}}$ is an admissible real spectral price.
+
+  Now adjoin $A$ over $\Ftwo$ with budget $w$: form the commutative monoid $M' \coloneqq M \times \NN$, the exactness submonoid $G' \coloneqq G \times \{0\}$, and the monoid homomorphisms
+  \[
+    \mathrm{eval}_2(x, n) \coloneqq \mathrm{two}(x) \otimes A^{\otimes n},
+    \qquad
+    h'(x, n) \coloneqq h(x) + n w \ge 0.
+  \]
+  We verify the uniform direct-sum budget bound on $\Ftwo$ with loss constant $h(F)$ (\leanref{appended\_bound}): let $x \in G$, $L \ge 1$, and $(z_1, n_1), \dots, (z_L, n_L) \in M \times \NN$ satisfy
+  \[
+    \mathrm{two}(x) \Restricts \bigoplus_{i=1}^{L} \bigl(\mathrm{two}(z_i) \otimes A^{\otimes n_i}\bigr)
+    \qquad\text{over } \Ftwo.
+  \]
+  By~(H1), $\Lift(A, B)$, and \Cref{lem:lift-properties}(i), we obtain a single lift
+  \[
+    \Lift\bigl(\mathrm{two}(x),\; T\bigr),
+    \qquad\text{where}\qquad
+    T \coloneqq \bigoplus_{i=1}^{L} \bigl(\mathrm{real}(z_i) \otimes B^{\otimes n_i}\bigr) \in \mathcal{T}_I^{\neq 0}(\RR),
+  \]
+  with $T \neq 0$ since $\mathrm{two}(x) \neq 0$.
+  Apply part~(a) to this \emph{single} lifted sum $T$ to select a temporary real price $(f, c) \in \mathcal{P}_{\RR}$ with $h(x) \le c\,\ell_f(T)$.
+  By additivity of $f \in \Spec_I(\RR)$ on direct sums, $f(T) = \sum_{i=1}^L f(\mathrm{real}(z_i) \otimes B^{\otimes n_i}) \le L \max_i f(\mathrm{real}(z_i) \otimes B^{\otimes n_i})$, so taking base-$2$ logarithms yields some $i \in \{1,\dots,L\}$ with $\ell_f(T) \le \ell_f(\mathrm{real}(z_i)) + n_i \ell_f(B) + \log_2 L$ (\leanref{log\_sum}).
+  Multiplying by $c \ge 0$ and using $(f, c) \in \mathcal{P}_{\RR}$---specifically $c\,\ell_f(\mathrm{real}(z_i)) \le h(z_i)$, $c\,\ell_f(B) \le w$ (by maximality of $w$), and $c \le h(F)$ (\leanref{scale\_le})---gives
+  \[
+    h(x) \le h(z_i) + n_i w + h(F) \log_2 L = h'(z_i, n_i) + h(F) \log_2 L.
+  \]
+  Notice the essential role of $w$: the temporary real price $(f, c)$ is chosen \emph{after} the direct sum is formed, yet $w$ uniformly bounds $c\,\ell_f(B)$ across all $(f, c) \in \mathcal{P}_{\RR}$.
+
+  Combining \leanref{appended\_bound} with \Cref{lem:power-compare} (applied over $\Ftwo$ with loss constant $h(F)$) establishes the finite-comparison hypothesis for \leanref{select\_spectral\_price\_of\_finite\_comparison} on the compact nonempty space $\Spec_I(\Ftwo)$ with anchor $(U, 0) \in G'$ and positivity witness $(F, 0)$ (since $2 \Restricts \mathrm{two}(F)$ by~(H3)).
+  This outputs $f_2 \in \Spec_I(\Ftwo)$ and $c_2 > 0$ such that $g_2 \coloneqq c_2 \ell_{f_2}$ satisfies $g_2(\mathrm{eval}_2(z, n)) \le h'(z, n)$ on $M'$ and equality on $G'$.
+  Evaluating at $(x, 0)$ gives the upper bounds on $M$ and equalities on $G$; evaluating at $(0, 1)$ gives
+  \[
+    g_2(A) = g_2(\mathrm{eval}_2(0, 1)) \le h'(0, 1) = w = g_{\RR}(B). \qedhere
+  \]
+\end{proof}
+
+\paragraph{First application: Paired whole-plane spectral systems.}
+We immediately instantiate \Cref{thm:price-transfer} on planar wire products to obtain whole-plane spectral placement price systems over $\Ftwo$ and $\RR$ preserving any given lift.
+
+\begin{proposition}[Paired whole-plane spectral prices; \leanref{Lift.plane}, \leanref{plane\_diagonal}]\label{prop:plane-transfer}
+  Let $I$ be a finite nonempty site set, let $A$ be a nonzero raw tensor over $\Ftwo$ and $B$ a raw tensor over $\RR$ with $\Lift([A], [B])$, and let $p : I \to \RR^2$ be any planar placement (site collisions allowed).
+  Then there exist whole-plane spectral placement price systems $H_2$ over $\Ftwo$ and $H_{\RR}$ over $\RR$ on $\RR^2$ (depending on $(A, B, p)$, with no cross-field coupling assumed beyond the following bound) such that
+  \[
+    H_2(A; p) \le H_{\RR}(B; p).
+  \]
+  Moreover, for any field $\field$, any whole-plane spectral placement price system $H$ over $\field$, and every nonempty finite $S \subset \RR^2$, the binary diagonal price obeys the flat law $H.\mathrm{diagonal}(S) = \mathrm{meanWidth}(S)$ (\leanref{plane\_diagonal}).
+\end{proposition}
+
+\begin{proof}
+  For any finite subset $S \subset \RR^2$, form the finite site set $V_S \coloneqq \{0,1,2\} \sqcup S$ mapped into $\RR^2$ by sending $0, 1, 2$ to $(0,0), (1,0), (2,0)$ and $S$ identically, and map $I \to V_S$ via $\sigma_S(i) = p(i)$ if $p(i) \in S$ and $\sigma_S(i) = 0$ otherwise.
+  Instantiate \Cref{thm:price-transfer} on $V_S$ (\leanref{PlaneWire.data}) with $M = \NN^{V_S \times V_S}$, $\mathrm{two}/\mathrm{real} = \mathrm{wireClass}$, $h = \mathrm{planeWireCost}$, exactness submonoid $G = M$, anchor $U = \mathrm{single}(0, 1)$ (cost $1 > 0$, vanishing on the proper cut $\{2\}$ isolating the third point), full controller $F = \mathrm{star}(0)$ (a binary star rooted at $0$ supplies $D_{V_S}(2) = 2$), and uniform lift-sum bound from \Cref{cor:plane-wire-obstruction}.
+  Since $\mathrm{groupClass}_{\sigma_S}([A]) \neq 0$ and $\Lift(\mathrm{groupClass}_{\sigma_S}([A]), \mathrm{groupClass}_{\sigma_S}([B]))$, \Cref{thm:price-transfer}(b) yields $(g_2, g_{\RR})$ on $V_S$ matching all pairwise Euclidean distances on $S$ and satisfying $g_2(\mathrm{groupClass}_{\sigma_S}([A])) \le g_{\RR}(\mathrm{groupClass}_{\sigma_S}([B]))$.
+  Realizing $g_2$ and $g_{\RR}$ as finite metric price spaces (\leanref{PlaneWire.realize}) and taking the metric blowup limit along a \emph{single} ultrafilter $\omega$ extending the directed filter of finite subsets $S \subset \RR^2$ (\leanref{PlaneWire.of\_finite}, \leanref{tendsto\_blowupFamily\_price}) produces whole-plane systems $(H_2, H_{\RR})$ preserving $H_2(A; p) \le H_{\RR}(B; p)$.
+  The flat diagonal law follows from joint convexity of raw binary diagonals on the Euclidean plane (\leanref{flatDiagonalLaw\_isometry}).
+\end{proof}
+
+% ============================================================================
+\subsection{Pillar 3: Cross-Field Congruence Permutation Stretch on Non-Integral Summands}\label{subsec:pillar3-stretch}
+% ============================================================================
+
+We now pass from the Euclidean plane to the doubled planar square at resolution level $l \in \NN$.
+Take the finite $(l+1)^{-1}$-net \leanref{cubeGrid} of $[-2, 2]^2 \subset \RR^2$ (constructed via compactness and augmented with the origin $0$ and the four outer corners $\{\pm 2\}^2$).
+Let $B_l$ and $C_l$ be two disjoint copies of the noncentral grid points (excluding the origin), sharing a single center site $o$ (\leanref{gridCenter}), and adjoin the four corners $O$ of the inner square $[-1, 1]^2$ as auxiliary sites.
+This defines the finite site set $I_l \coloneqq \{o\} \sqcup B_l \sqcup C_l \sqcup O$ (\leanref{DoubledGridSite}), with joint non-auxiliary support $J_l \coloneqq \{o\} \cup B_l \cup C_l$.
+Following~\cite{openai2026euclidean} (\leanref{gridPlacement}), define three placements $p_0, p_B, p_C : I_l \to [-1, 1]^2$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $p_0$ (\emph{shared page}): sends $o \mapsto 0$, scales every $x \in B_l \cup C_l$ to $\frac{1}{2}x$, and sends each $z \in O$ to its corner $z \in [-1, 1]^2$;
+  \item $p_B$ (\emph{private page $B$}): scales $B_l$ to $\frac{1}{2}x$ and collapses $o, C_l, O$ to $0$;
+  \item $p_C$ (\emph{private page $C$}): scales $C_l$ to $\frac{1}{2}x$ and collapses $o, B_l, O$ to $0$.
+\end{itemize}
+For any whole-plane spectral placement price system $H$ over $\field$, we first define three spectral prices on the \emph{full} doubled-grid site set $I_l = \{o\} \sqcup B_l \sqcup C_l \sqcup O$ (including arbitrary nontrivial legs on the auxiliary corners $O$) by extracting a spectral price on $\mathcal{T}_{I_l}^{\neq 0}(\field)$ at each of the three placements $p_0, p_B, p_C$ (\leanref{K23.gridPagePrice}, extended by $0$ on the zero class):
+\[
+  \tilde{a}_H(X) \coloneqq H(X; p_0), \qquad
+  \tilde{b}_H(X) \coloneqq H(X; p_B), \qquad
+  \tilde{c}_H(X) \coloneqq H(X; p_C),
+\]
+together with their three-page sum (\leanref{K23.gridEvaluation})
+\[
+  v_H(X) \coloneqq \tilde{a}_H(X) + \tilde{b}_H(X) + \tilde{c}_H(X)
+  \qquad \text{for all } X \in \mathcal{T}_{I_l}^{\neq 0}(\field),
+\]
+which is monotone under restriction on $I_l$ (\leanref{K23.grid\_mono}).
+For any book tensor $T$ over $\{o\} \sqcup B_l \sqcup C_l$, let $\iota_O(T)$ denote its canonical padding with $1$-dimensional trivial slots on the auxiliary corners $O$ (\leanref{Raw.withTrivial}, \leanref{bookProduct}); restricting $\tilde{a}_H, \tilde{b}_H, \tilde{c}_H$ along $\iota_O$ yields the three book-tensor evaluations (\leanref{K23.pageEval})
+\[
+  a_H(T) \coloneqq \tilde{a}_H\bigl(\iota_O(T)\bigr), \qquad
+  b_H(T) \coloneqq \tilde{b}_H\bigl(\iota_O(T)\bigr), \qquad
+  c_H(T) \coloneqq \tilde{c}_H\bigl(\iota_O(T)\bigr),
+\]
+which satisfy $v_H(\iota_O(T)) = a_H(T) + b_H(T) + c_H(T)$ (\leanref{K23.grid\_value}).
+Denote the inner-square mean width by $D_0 \coloneqq \mathrm{meanWidth}([-1, 1]^2) > 0$ (\leanref{innerCubeWidth}).
+By \Cref{prop:plane-transfer} (\leanref{plane\_diagonal}) and collapse invariance (\leanref{K23.pageEval\_laws}), for every planar system $H$ over either field $\field \in \{\Ftwo, \RR\}$:
+(i)~$a_H, b_H, c_H$ are additive on binary tensor products and assign price $D_0$ to the joint binary diagonal $D_{J_l}(2)$;
+(ii)~$a_H$ assigns price $D_0$ to both private binary diagonals $D_{\{o\}\cup B_l}(2)$ and $D_{\{o\}\cup C_l}(2)$;
+(iii)~$b_H$ agrees with $a_H$ on tensors private to $\{o\}\cup B_l$ and is monotone under linear maps grouping $\{o\} \cup C_l$, and symmetrically for $c_H$;
+(iv)~$a_H$ and $c_H$ satisfy the ordinary-sum bound with constant $D_0$.
+
+\paragraph{Why upstream same-field stretching cannot be applied directly.}
+Suppose $S = \iota_O\bigl(D_{J_l}(R) \otimes P \otimes Q\bigr)$ over $\Ftwo$, where $R = 2^k$ ($k \ge 0$), $P$ and $Q$ are nonzero private tensors on $\{o\}\cup B_l$ and $\{o\}\cup C_l$, and the auxiliary slots $O$ are $1$-dimensional; suppose further that $\Lift([S], \bigoplus_{i=1}^L Y_i)$ for arbitrary nonzero real classes $Y_1, \dots, Y_L \in \mathcal{T}_{I_l}^{\neq 0}(\RR)$ (which may carry nontrivial legs on $O$).
+Upstream same-field permutation stretching (\leanref{StretchOrdinary.lean}~\cite{openai2026euclidean}) requires an \emph{exact} ordinary-sum identity $S = \sum_{i=1}^N T_i$ inside a single field $\field$.
+Here, realizing the lift in the coordinate format of $S$ (\leanref{Lift.book\_sum}) yields an integer book tensor $T_{\ZZ} \equiv D_{J_l}(R) \otimes P \otimes Q \pmod{2}$ (padded trivially on $O$) whose real image decomposes as $(T_{\ZZ})_{\RR} = \sum_{i=1}^N T_i$ ($1 \le N \le L$, dropping zero summands, each $\iota_O(T_i) \Restricts Y_{r_i}$ over $\RR$ on $I_l$), \emph{but the individual real summands $T_i$ need not be integral!}
+Only their sum $T_{\ZZ}$ is integral and congruent to $D_{J_l}(R) \otimes P \otimes Q$ modulo~$2$.
+
+We overcome this obstruction by performing the tagged tensor power on the \emph{single global integer witness} $T_{\ZZ}$ first, and applying the two scalar maps $\ZZ \to \Ftwo$ and $\ZZ \to \RR$ separately afterward.
+
+\begin{lemma}[Cross-field congruence permutation stretch; \leanref{Lift.independent}, \leanref{stretch\_lower}, \leanref{stretch\_upper}, \leanref{K23.grid\_bound}]\label{lem:grid-stretch}
+  Fix a mesh level $l \in \NN$, let $S = \iota_O\bigl(D_{J_l}(R) \otimes P \otimes Q\bigr)$ over $\Ftwo$ as above (with $R = 2^k$, $k \ge 0$, $P \neq 0$, $Q \neq 0$), and let $Y_1, \dots, Y_L \in \mathcal{T}_{I_l}^{\neq 0}(\RR)$ ($L \ge 1$) satisfy $\Lift([S], \bigoplus_{i=1}^L Y_i)$.
+  Assume there exist $A \in \RR$ and $b_1, \dots, b_L \in \RR$ such that:
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item $A \le v_{H_2}([S])$ for every whole-plane spectral system $H_2$ over $\Ftwo$;
+    \item $v_{H_{\RR}}(Y_i) \le b_i$ for every whole-plane spectral system $H_{\RR}$ over $\RR$ and every $i \in \{1, \dots, L\}$.
+  \end{itemize}
+  Then
+  \[
+    A \le \max_{1 \le i \le L} b_i + 3 D_0 \log_2 L.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Set $b_{\max} \coloneqq \max_i b_i$.
+  Applying \Cref{lem:lift-properties}(ii) and splitting the direct-sum restriction (\leanref{Lift.book\_sum}) yields an integer $1 \le N \le L$, an integer book tensor $T_{\ZZ}$ in the exact coordinate format of $S_0 \coloneqq D_{J_l}(R) \otimes P \otimes Q$ with $T_{\ZZ} \equiv S_0 \pmod{2}$, and nonzero real book tensors $T_1, \dots, T_N$ with $(T_{\ZZ})_{\RR} = \sum_{i=1}^N T_i$ and each $\iota_O(T_i) \Restricts Y_{r_i}$ over $\RR$ on the full site set $I_l$.
+  By monotonicity of $v_{H_{\RR}}$ on $I_l$ (\leanref{K23.grid\_mono}) and \leanref{K23.grid\_value}, every $H_{\RR}$ and every $i \in \{1,\dots,N\}$ satisfy $a_{H_{\RR}}(T_i) + b_{H_{\RR}}(T_i) + c_{H_{\RR}}(T_i) = v_{H_{\RR}}(\iota_O(T_i)) \le v_{H_{\RR}}(Y_{r_i}) \le b_{\max}$.
+
+  Fix any integer $r \ge 1$, set $m \coloneqq R r$, let $W \coloneqq \mathrm{BalancedWords}(R, r) \subset [R]^m$ be the set of length-$m$ words in which every letter of $[R]$ occurs exactly $r$ times, and let $\mathrm{perm} : \mathrm{Tag} \to S_m$ be a finite permutation family covering all ordered pairs in $W$: for all $i, j \in W$ there exists $t \in \mathrm{Tag}$ with $j \circ \mathrm{perm}(t) = i$.
+  Form the \emph{global integer witness} $Z_{\ZZ}$ by taking the $m$-th tensor power $T_{\ZZ}^{\otimes m}$, adjoining a tag index $t \in \mathrm{Tag}$ at the center site $o$, and permuting the $m$ power coordinates at every site of $C_l$ by $\mathrm{perm}(t)$.
+  We read $Z_{\ZZ}$ in the two fields separately (\leanref{Lift.independent}):
+  \begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \emph{Reduction modulo $2$:} Since $T_{\ZZ} \equiv S_0 \pmod{2}$, $Z_{\ZZ} \bmod 2$ is exactly the tagged $m$-th power of $S_0 = D_{J_l}(R) \otimes P \otimes Q$ over $\Ftwo$.
+    By the upstream local coordinate pullback (\leanref{PermutationStretch.independent\_restriction}~\cite{openai2026euclidean}), this supplies the nonzero independent-diagonal book tensor
+    \[
+      I_{W, m}(P, Q) \coloneqq D_{\{o\} \cup B_l}(W) \otimes D_{\{o\} \cup C_l}(W) \otimes P^{\otimes m} \otimes Q^{\otimes m}
+    \]
+    over $\Ftwo$ (embedded in $I_l$ via $\iota_O$).
+    \item \emph{Real expansion:} Because $(T_{\ZZ})_{\RR} = \sum_{i=1}^N T_i$, expanding the $m$-th tensor power over $\RR$ distributes into the ordinary sum of $N^m$ tagged real word products:
+    \[
+      (Z_{\ZZ})_{\RR} = \sum_{\omega \in [N]^m} \mathrm{tag}_{\mathrm{perm}}(X_\omega),
+      \qquad\text{where}\qquad
+      X_\omega \coloneqq \bigotimes_{j=1}^{m} T_{\omega_j}.
+    \]
+  \end{itemize}
+  Hence $\Lift\bigl([\iota_O(I_{W,m}(P, Q))], [\iota_O(\sum_{\omega \in [N]^m} \mathrm{tag}_{\mathrm{perm}}(X_\omega))]\bigr)$.
+  Applying \Cref{prop:plane-transfer} (\leanref{Lift.plane}) at the shared placement $p_0$ yields a pair of planar systems $(H_2, H_{\RR})$ (which may depend on $m$ and $\mathrm{perm}$) such that
+  \begin{equation}\label{eq:stretch-bridge}
+    z_2 \coloneqq a_{H_2}\bigl(I_{W,m}(P, Q)\bigr)
+    \le a_{H_{\RR}}\!\Bigl(\sum_{\omega \in [N]^m} \mathrm{tag}_{\mathrm{perm}}(X_\omega)\Bigr)
+    =\vcentcolon z_{\RR}.
+  \end{equation}
+
+  \emph{Lower bound on $2 z_2$ over $\Ftwo$ (\leanref{stretch\_lower}).}
+  On $H_2$, the collapsed page $b_{H_2}$ retains $P$ and the $R$-diagonal (at price $D_0 \log_2 R$) while killing $Q$, and symmetrically $c_{H_2}$ retains $Q$ and the $R$-diagonal while killing $P$, giving the target increment $b_{H_2}(S_0) + c_{H_2}(S_0) = a_{H_2}(S_0) + D_0 \log_2 R$.
+  Hence $A \le v_{H_2}([S]) = a_{H_2}(S_0) + b_{H_2}(S_0) + c_{H_2}(S_0) = 2 a_{H_2}(S_0) + D_0 \log_2 R$, i.e.\ $2 a_{H_2}(S_0) \ge A - D_0 \log_2 R$.
+  Meanwhile, on the shared page $a_{H_2}$, $I_{W,m}(P, Q)$ replaces $m$ copies of $D_{J_l}(R)$ (price $m D_0 \log_2 R$) by two independent $W$-diagonals (price $2 D_0 \log_2 |W|$), so $z_2 = m\bigl(a_{H_2}(S_0) - D_0 \log_2 R\bigr) + 2 D_0 \log_2 |W|$.
+  Multiplying by $2$ yields
+  \begin{equation}\label{eq:stretch-low}
+    m\bigl(A - 3 D_0 \log_2 R\bigr) + 4 D_0 \log_2 |W| \le 2 z_2.
+  \end{equation}
+
+  \emph{Upper bound on $2 z_{\RR}$ over $\RR$ via one selected word (\leanref{stretch\_upper}).}
+  Applying the ordinary-sum bound of $a_{H_{\RR}}$ (constant $D_0$) to the $N^m$-term sum selects a \emph{single} word $\omega \in [N]^m$ such that, writing $z \coloneqq a_{H_{\RR}}(\mathrm{tag}_{\mathrm{perm}}(X_\omega))$,
+  \[
+    z_{\RR} \le z + D_0 \log_2(N^m) = z + D_0 m \log_2 N.
+  \]
+  We now bound this \emph{same} number $z$ in two complementary ways (imported from upstream \leanref{taggedWord\_price\_upper\_a} and \leanref{taggedWord\_price\_upper\_bc}~\cite{openai2026euclidean}):
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=1pt]
+    \item Controlling the tag permutation on $C_l$ by a $|\mathrm{Tag}|$-ary diagonal on $\{o\} \cup C_l$ gives
+    \[
+      z \le a_{H_{\RR}}(X_\omega) + D_0 \log_2 |\mathrm{Tag}|.
+    \]
+    \item Applying the upstream collapsed-slice inequality $a_{H_{\RR}}(Z) \le b_{H_{\RR}}(Z) + c_{H_{\RR}}(Z)$ (\leanref{collapsed\_slice\_price\_le} in \leanref{OAI.LinearAlgebra.SpectralBooks.SlicePrice}~\cite{openai2026euclidean}, wrapped locally as \leanref{slice\_le} in \leanref{Arithmetic/StretchValues.lean}, proved for any nonzero book tensor $Z$ via the sitewise product restriction $Z \Restricts \mathrm{groupRight}(Z) \otimes \mathrm{groupLeft}(Z)$ of \leanref{GroupedProduct}, \leanref{BinaryProductAdditive} of $a_{H_{\RR}}$, private agreement \leanref{AgreesB}/\leanref{AgreesC} of $b_{H_{\RR}}, c_{H_{\RR}}$ with $a_{H_{\RR}}$, and grouped-site monotonicity \leanref{MonoGroupedC}/\leanref{MonoGroupedB} giving $b_{H_{\RR}}(\mathrm{groupRight}(Z)) \le b_{H_{\RR}}(Z)$ and $c_{H_{\RR}}(\mathrm{groupLeft}(Z)) \le c_{H_{\RR}}(Z)$) to the nonzero tagged word $Z = \mathrm{tag}_{\mathrm{perm}}(X_\omega)$ (\leanref{tagged\_permutations\_ne\_zero}): on page~$B$, $C_l$ is collapsed onto $o$, so the controlled permutation acts purely locally at $\{o\} \cup C_l$ at zero cost, giving $b_{H_{\RR}}(Z) \le b_{H_{\RR}}(X_\omega)$; on page~$C$, grouping tags $t$ according to the reordered word $q = \omega \circ \mathrm{perm}(t)^{-1} \in [N]^m$ decomposes $Z$ as an ordinary sum of at most $N^m$ tensors, each supplied from $X_\omega$ by a single grouped map on $\{o\} \cup B_l$ and coordinate reordering, so the ordinary-sum bound of $c_{H_{\RR}}$ gives $c_{H_{\RR}}(Z) \le c_{H_{\RR}}(X_\omega) + D_0 m \log_2 N$.
+    Hence
+    \[
+      z \le b_{H_{\RR}}(X_\omega) + c_{H_{\RR}}(X_\omega) + D_0 m \log_2 N.
+    \]
+  \end{enumerate}
+  Adding twice $z_{\RR} \le z + D_0 m \log_2 N$ to~(1) and~(2), and \emph{only then} applying word-product additivity together with the uniform three-page bound $a_{H_{\RR}}(T_i) + b_{H_{\RR}}(T_i) + c_{H_{\RR}}(T_i) \le b_{\max}$ letter-by-letter, gives
+  \begin{equation}\label{eq:stretch-high}
+    \begin{aligned}
+      2 z_{\RR}
+      &\le a_{H_{\RR}}(X_\omega) + b_{H_{\RR}}(X_\omega) + c_{H_{\RR}}(X_\omega)
+        + D_0 \log_2 |\mathrm{Tag}| + 3 D_0 m \log_2 N \\
+      &\le m\,b_{\max} + D_0 \log_2 |\mathrm{Tag}| + 3 D_0 m \log_2 N.
+    \end{aligned}
+  \end{equation}
+
+  \emph{Cancellation in the cover limit (\leanref{stretch\_limit}).}
+  Combining~\eqref{eq:stretch-bridge}, \eqref{eq:stretch-low}, and~\eqref{eq:stretch-high} and dividing by $m = R r > 0$ gives
+  \[
+    A - 3 D_0 \log_2 R + 4 D_0 \frac{\log_2 |W|}{m}
+    \le b_{\max} + D_0 \frac{\log_2 |\mathrm{Tag}|}{m} + 3 D_0 \log_2 N.
+  \]
+  By the upstream balanced-word permutation cover theorem (\leanref{exists\_balanced\_permutation\_covers}~\cite{openai2026euclidean}), there exist covers $\mathrm{Tag}_r$ such that both $\frac{1}{m}\log_2 |W| \to \log_2 R$ and $\frac{1}{m}\log_2 |\mathrm{Tag}_r| \to \log_2 R$ as $r \to \infty$.
+  Passing to the limit $r \to \infty$, the terms $(-3 + 4) D_0 \log_2 R$ on the left and $+D_0 \log_2 R$ on the right cancel identically, leaving $A \le b_{\max} + 3 D_0 \log_2 N \le b_{\max} + 3 D_0 \log_2 L$.
+\end{proof}
+
+% ============================================================================
+\subsection{Pillar 4: Synchronized Doubled-Square Ultrafilter Limit and Proof of Theorem 3B}\label{subsec:pillar4-limit}
+% ============================================================================
+
+\paragraph{Second application of \Cref{thm:price-transfer}: Paired qualified grid prices.}
+Fix a mesh level $l \in \NN$ and instantiate \Cref{thm:price-transfer} on the doubled-grid site set $I_l$ (\leanref{K23.GridProduct.data}):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $M_l$ is the additive monoid of finite multisets of nonempty supports $S \subseteq I_l$;
+  \item $\mathrm{two}(\{S\}) = [D_S(2; \Ftwo)]$ and $\mathrm{real}(\{S\}) = [D_S(2; \RR)]$ (which satisfy~(H1) by \Cref{lem:lift-properties}(i));
+  \item $h_l(\{S\}) \coloneqq \mathrm{meanWidth}(p_0(S)) + \mathrm{meanWidth}(p_B(S)) + \mathrm{meanWidth}(p_C(S)) \ge 0$, which equals $v_H(\mathrm{eval}_{\field}(\{S\}))$ for \emph{every} whole-plane system $H$ over $\field \in \{\Ftwo, \RR\}$ by \Cref{prop:plane-transfer} (\leanref{K23.GridProduct.evaluation});
+  \item $G_l \le M_l$ is the exactness submonoid (\leanref{K23.GridProduct.exactOn}): specifically, the submonoid generated formally by all singletons $\{S\}$ with nonempty private support $S \subseteq \{o\}\cup B_l$, all singletons $\{S\}$ with nonempty private support $S \subseteq \{o\}\cup C_l$, and the joint support singleton $\{J_l\}$ evaluates under $\mathrm{two}$ directly into the factored book-tensor form $\iota_O\bigl(D_{J_l}(2^k) \otimes P \otimes Q\bigr)$ required by \Cref{lem:grid-stretch} (in Lean, \leanref{GridProduct.exactOn} is defined as the pullback of the multiplicative submonoid \leanref{targetProducts} of all such factored $\Ftwo$-products, which contains all these generators by \leanref{private\_mem} and \leanref{joint\_mem} and makes~(H4) immediately applicable);
+  \item anchor $U_l \coloneqq \{J_l\} \in G_l$: its cost is $h_l(U_l) = 3 D_0 > 0$, and because any auxiliary corner $c \in O$ lies outside $J_l$, the proper cut $\{c\}$ does not split $J_l$, giving a real cut spectral point $\phi_0$ with $\ell_{\phi_0}(D_{J_l}(2; \RR)) = 0$ (verifying~(H2));
+  \item scale controller $F_l \coloneqq \{I_l\}$ (the all-site binary diagonal including $O$), satisfying $2 \Restricts D_{I_l}(2)$ on both fields (verifying~(H3));
+  \item uniform lift-sum budget bound~(H4) with loss $3 D_0$, provided verbatim by \Cref{lem:grid-stretch}.
+\end{itemize}
+Call a spectral price $g$ on $I_l$ over $\field$ \emph{qualified} (\leanref{K23.Qualified}) if $g(D_S(2)) \le h_l(\{S\})$ for all nonempty $S \subseteq I_l$, with equality on all nonempty private subsets $S \subseteq \{o\}\cup B_l$ or $S \subseteq \{o\}\cup C_l$ and on the joint support $J_l$.
+Then \Cref{thm:price-transfer}(b) immediately yields \leanref{K23.grid\_pair}: for every $l \in \NN$ and every $\Lift(A, B)$ on $I_l$ with $A \neq 0$, there exist qualified spectral prices $g_2^{(l)}$ on $\Ftwo$ and $g_{\RR}^{(l)}$ on $\RR$ such that
+\begin{equation}\label{eq:grid-pair}
+  g_2^{(l)}(A) \le g_{\RR}^{(l)}(B).
+\end{equation}
+
+\paragraph{Synchronized ultrafilter limit and cross-slab tip distance.}
+For each mesh level $l \in \NN$, any coordinate $x \in [-2, 2]^2$ snaps to a canonical mesh point $\mathrm{gridPoint}_l(x)$ converging to $x$ as $l \to \infty$, and any page label $k \in \{B, C\}$ sends it to the site $\mathrm{gridLabel}(k, \mathrm{gridPoint}_l(x)) \in I_l$.
+Crucially, this site labeling depends \emph{only} on $(k, x)$ and the mesh level $l$, not on the ground field $\field$.
+
+\begin{lemma}[Doubled-square ultralimit and cross-slab distance; \leanref{K23.qualified\_grid\_limit}, \leanref{K23.grid\_tip\_distance}]\label{lem:grid-limit}
+  Let $\field$ be a field, let $(g^{(l)})_{l \in \NN}$ be any sequence of qualified spectral prices on $I_l$ over $\field$, and let $\mathcal{U}$ be a non-principal ultrafilter on $\NN$ extending the cofinite filter.
+  Then there exist a $\CATZero$ metric space $Y_{\field}$, a compatible spectral placement price system $Q_{\field}$ on $Y_{\field}$, and two charts $C_{\field}(B, \cdot), C_{\field}(C, \cdot) : [-2, 2]^2 \to Y_{\field}$ such that:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+    \item \emph{Isometric doubled squares:} both $C_{\field}(B, \cdot)$ and $C_{\field}(C, \cdot)$ are isometric embeddings of $[-2, 2]^2$ into $Y_{\field}$ that coincide identically on the shared inner square $[-1, 1]^2$;
+    \item \emph{Cross-slab tip distance:} writing coordinates as $(\text{normal } x_1,\; \text{spine } x_2)$,
+    \[
+      d_{Y_{\field}}\bigl(C_{\field}(B, (2,0)),\; C_{\field}(C, (2,0))\bigr) = 2;
+    \]
+    \item \emph{Tensor price convergence along $\mathcal{U}$:} for every finite site set $I$, every raw tensor $T$ over $\field$, every page assignment $\mathrm{page} : I \to \{B, C\}$, and every $\mathrm{coord} : I \to [-2, 2]^2$, defining the site-grouping map $\sigma_l : I \to I_l$ by $\sigma_l(i) \coloneqq \mathrm{gridLabel}(\mathrm{page}(i), \mathrm{gridPoint}_l(\mathrm{coord}(i)))$ (which sends each site of $I$ into the doubled-grid site set $I_l$, merging colliding fibers and assigning $1$-dimensional trivial legs to all unoccupied sites in $I_l \setminus \sigma_l(I)$ via \leanref{Raw.group} / \leanref{groupClass}),
+    \[
+      \lim_{l \to \mathcal{U}} g^{(l)}\bigl(\mathrm{groupClass}_{\sigma_l}([T])\bigr)
+      = Q_{\field}\bigl(T;\; i \mapsto C_{\field}(\mathrm{page}(i), \mathrm{coord}(i))\bigr).
+    \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  For each $l$, realize the finite spectral price $g^{(l)}$ on a finite metric price space and extend it price-preservingly to a complete $\CATZero$ space $X_l$ (\leanref{exists\_complete\_catZero\_extension}~\cite{openai2026euclidean}).
+  The qualified diagonal bounds assemble an upstream \leanref{DoubledGridPrices} family across $l \in \NN$.
+  Taking the metric ultralimit along $\mathcal{U}$ centered at the image of the origin $o$ (\leanref{SpectralPlacementPrices.metricLimit}) produces a $\CATZero$ space $Y_{\field}$, a spectral placement price system $Q_{\field}$, and isometric charts $C_{\field}(B, \cdot), C_{\field}(C, \cdot)$ agreeing on $[-1, 1]^2$ while retaining the mean-width and corner-union diagonal laws and converging pointwise on every fixed tensor along $\mathcal{U}$, establishing~(i) and~(iii).
+  For~(ii), the two outer tips $B(2,0)$ and $C(2,0)$ share the same foot $p = (1,0)$ on the upper facet $\{x_1 = 1, x_2 \in [-1,1]\}$ of $[-1,1]^2$, each at outward normal height $r = s = 1$ along $e = (1,0)$.
+  By joint convexity of raw diagonals on $Y_{\field}$ and the corner-union diagonal identity, upstream \leanref{spectral\_facetOutwardComparison} supplies the outward-normal comparison hypothesis of \leanref{doubled\_cube\_cross\_distance}~\cite{openai2026euclidean}, giving
+  \[
+    d_{Y_{\field}}\bigl(C_{\field}(B, (2,0)),\; C_{\field}(C, (2,0))\bigr)^2
+    = \|(1,0) - (1,0)\|_2^2 + (1 + 1)^2 = 4,
+  \]
+  and hence $d_{Y_{\field}}(C_{\field}(B, (2,0)), C_{\field}(C, (2,0))) = 2$.
+\end{proof}
+
+We now assemble the four pillars to complete the proof of \Cref{thm:k23-real-divisible}.
+
+\begin{proof}[Proof of \Cref{thm:k23-real-divisible}]
+  Part~(b) follows directly from part~(a) via \Cref{lem:lift-properties}(iii) (\leanref{SharedFamily.lift\_of\_divisible}), using $q \ge 1$.
+  To prove part~(a), fix $n \ge 0$, $D : \Edges \to \NN_{>0}$, and $\Lift([Y_n(\Ftwo)], [R_{\Ktt}(D; \RR)])$.
+  Assign pages and coordinates in $[-2, 2]^2$ (normal coordinate first, spine coordinate second) to the five sites of $\Ktt$ before choosing any prices (\leanref{K23/GridCost.lean}, \leanref{K23.grid\_cost\_lower}):
+  \[
+    a \mapsto B\bigl(1, -\tfrac{1}{3}\bigr),\quad
+    b \mapsto B\bigl(1, \tfrac{1}{3}\bigr),\quad
+    u \mapsto B(0, 0),\quad
+    v \mapsto B(2, 0),\quad
+    w \mapsto C(2, 0).
+  \]
+  Geometrically (see \Cref{fig:transfer-pipeline}(b)), the upper facet $\{x_1 = 1\}$ of $[-1, 1]^2$ acts as a book spine carrying $a, b$ at $\pm \frac{1}{3}$, while $u = (0,0)$ sits at normal distance $1$ inside the shared inner square and $v, w$ sit at normal distance $1$ on the two outward slabs $B$ and $C$---an exact $\frac{1}{3}$-homothetic copy of the extremal three-page book configuration of \Cref{prop:book-placement}.
+
+  For every mesh level $l \in \NN$, let $\sigma_l : \Sites \to I_l$ be the induced grid-snapping map from the five sites of $\Ktt$ into the doubled-grid site set $I_l$ (which is non-surjective whenever $|I_l| > 5$ and may have collisions on coarse grids).
+  Since $Y_n(\Ftwo) \neq 0$ (including at $n = 0$, where $Y_0 = 1 \neq 0$), grouping via \leanref{groupClass} $\sigma_l$ preserves non-vanishing (\leanref{Raw.group\_ne\_zero\_iff}) and preserves $\Lift$ (\leanref{Lift.group}) by \Cref{lem:lift-properties}(i).
+  Applying~\eqref{eq:grid-pair} (\leanref{K23.grid\_pair}) at each $l \in \NN$ yields qualified spectral prices $(g_2^{(l)}, g_{\RR}^{(l)})$ satisfying
+  \begin{equation}\label{eq:meshwise-cmp}
+    g_2^{(l)}\bigl(\mathrm{groupClass}_{\sigma_l}([Y_n(\Ftwo)])\bigr)
+    \le g_{\RR}^{(l)}\bigl(\mathrm{groupClass}_{\sigma_l}([R_{\Ktt}(D; \RR)])\bigr).
+  \end{equation}
+  Fix \emph{one} non-principal ultrafilter $\mathcal{U}$ extending the cofinite filter on $\NN$, and invoke \Cref{lem:grid-limit} on $\Ftwo$ (with $(g_2^{(l)})$ and $\mathcal{U}$) and on $\RR$ (with $(g_{\RR}^{(l)})$ and the \emph{same} $\mathcal{U}$).
+  Write $\mathrm{atSite}_K(s) \coloneqq C_K(\mathrm{page}(s), \mathrm{coord}(s)) \in Y_K$.
+  Passing to the $\mathcal{U}$-limit in~\eqref{eq:meshwise-cmp} via \Cref{lem:grid-limit}(iii) preserves the inequality even though the two limiting $\CATZero$ spaces $Y_{\Ftwo}$ and $Y_{\RR}$ may be completely unrelated:
+  \begin{equation}\label{eq:limit-cmp}
+    Q_{\Ftwo}\bigl(Y_n(\Ftwo); \mathrm{atSite}_{\Ftwo}\bigr)
+    \le Q_{\RR}\bigl(R_{\Ktt}(D; \RR); \mathrm{atSite}_{\RR}\bigr).
+  \end{equation}
+  On either field $\field \in \{\Ftwo, \RR\}$, restricting $Q_{\field}$ to the five-point placement $\mathrm{atSite}_{\field}$ produces a single scaled spectral point $(\phi_{\field}, c_{\field})$ whose pairwise binary diagonal prices on distinct sites equal the metric distances in $Y_{\field}$ (\leanref{placed\_point}).
+  We evaluate both sides of~\eqref{eq:limit-cmp} directly from the doubled-square geometry:
+  \begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \emph{Left-hand side ($\Ftwo$):} The points $a, b, u$ lie in the shared inner square $[-1, 1]^2$, where $C_{\Ftwo}(B, \cdot) = C_{\Ftwo}(C, \cdot)$.
+    By chart isometry (\Cref{lem:grid-limit}(i)), we obtain
+    \[
+      d(a, b) = \tfrac{2}{3}, \qquad
+      d(u, v) = \|(0,0) - (2,0)\|_2 = 2, \qquad
+      d(w, u) = \|(2,0) - (0,0)\|_2 = 2,
+    \]
+    where $d(w, u)$ is computed inside sheet $C$ using $C_{\Ftwo}(B, (0,0)) = C_{\Ftwo}(C, (0,0))$.
+    For the sole cross-slab pair, \Cref{lem:grid-limit}(ii) gives $d(v, w) = 2$.
+    Summing the four independent binary demands across $n$ copies (\leanref{grid\_target\_price}) yields
+    \[
+      Q_{\Ftwo}\bigl(Y_n(\Ftwo); \mathrm{atSite}_{\Ftwo}\bigr)
+      = n\Bigl(\tfrac{2}{3} + 2 + 2 + 2\Bigr) = \frac{20}{3}\,n.
+    \]
+    \item \emph{Right-hand side ($\RR$):} Every supply edge $e = (i, j) \in \{a, b\} \times \{u, v, w\}$ has endpoint $i \in \{a, b\} \subset [-1, 1]^2$.
+    Reading $i$ in the chart of $j$ via chart agreement on $[-1, 1]^2$ gives, for all six edges (\leanref{grid\_edge}),
+    \[
+      d(i, j) = \sqrt{(\pm 1)^2 + (\pm \tfrac{1}{3})^2} = \frac{\sqrt{10}}{3}.
+    \]
+    Summing the six independent edge diagonals of dimensions $D_e$ (\leanref{grid\_resource\_price}) yields
+    \[
+      Q_{\RR}\bigl(R_{\Ktt}(D; \RR); \mathrm{atSite}_{\RR}\bigr)
+      = \sum_{e \in \Edges} \frac{\sqrt{10}}{3} \log_2 D_e
+      = \frac{\sqrt{10}}{3}\,\Price(D).
+    \]
+  \end{itemize}
+  Substituting both evaluations into~\eqref{eq:limit-cmp} gives $\frac{20}{3}\,n \le \frac{\sqrt{10}}{3}\,\Price(D)$, and dividing by $\frac{\sqrt{10}}{3} > 0$ yields $\Price(D) \ge \frac{20}{\sqrt{10}}\,n = 2\sqrt{10}\,n$.
+\end{proof}
+
+\begin{remark}[Scope, noncomputability, and the boundary with nonzero Frobenius error]\label{rem:arith-scope}
+  Three structural boundaries of \Cref{thm:k23-real-divisible} deserve explicit note.
+  First, unlike \Cref{prop:integral-warmup}, \Cref{thm:k23-real-divisible} establishes a single-resource cost lower bound $\Price(D) \ge 2\sqrt{10}\,n$ without constructing an $\Ftwo$-restriction of dimensions $D$.
+  Second, the spectral selections in \Cref{thm:price-transfer} and the ultrafilters in \Cref{prop:plane-transfer} and \Cref{lem:grid-limit} invoke classical choice, so the selected prices are noncomputable existential witnesses rather than explicit algorithms.
+  Third, a nonzero Frobenius residual $E$ (even with $A = 0$ or controlled dyadic denominators as in~\cite{feng2026arithmetic}) removes the automatic guarantee of an integral coordinate witness ($T_{\ZZ} = Z$ in \Cref{lem:lift-properties}(iii)), so the present lifting argument no longer applies in general.
+  Notably, $E \neq 0$ does not logically preclude a lift of $Y_n$: as verified in \leanref{K23.nonzero\_error\_with\_lift}, whenever $Y_n \Restricts R_{\Ktt}(D; \RR)$ and $\delta > 0$, setting $Z = (1 - \delta)Y_n$, $E = \delta Y_n$, and $A = 0$ yields $E \neq 0$ (relative Frobenius error $\delta > 0$), $Z \Restricts R_{\Ktt}(D; \RR)$, and $\Lift([Y_n(\Ftwo)], [R_{\Ktt}(D; \RR)])$ (with $Z$ not entrywise integral whenever $0 < \delta < 1$, since $Y_n$ has entries equal to $1$).
+  Whether $\liminf \Price(D_n)/n \ge 2\sqrt{10}$ persists on $\Ktt$ under the hypotheses of \Cref{conj:k23-norm-arith}(a) or~(b)---namely, a uniform relative Frobenius error bound $\varepsilon_* < 1$ (without divisible error), or vanishing relative Frobenius error $\varepsilon_n \to 0$ together with subexponential denominator loss $\log_2(1 + b_n/q_n)/n \to 0$ (whereas bare $\varepsilon_n < 1$ fails already at zero cost; see \Cref{tab:k23-error-models})---remains open, and \Cref{sec:open-problems} gives a Lean-verified sufficient finite entropy criterion for this question.
+\end{remark}
+
+% ============================================================================
+\subsection{Extension to Subexponential Ordinary Sums}\label{subsec:arith-ordsum}
+% ============================================================================
+
+The single-resource pure-divisibility lower bound of \Cref{thm:k23-real-divisible} extends directly to finite ordinary sums of unrestricted real restrictions coming from \emph{possibly distinct} edge-dimension resources $D_1, \dots, D_L$.
+In particular, Counterexample~\textup{CE6} (where a sum of distinct resources can exhibit no single common optimal cut) does not obstruct the spectral transfer, because every limiting spectral point $\phi_{\RR} \in \Spec_{\Sites}(\RR)$ is additive on local direct sums.
+
+\begin{theorem}[Finite-Block Pure-Divisibility Lower Bound for Ordinary Sums; \leanref{K23/GridCost.lean}, \leanref{K23/RealDivisible.lean}]\label{thm:k23-ordsum-divisible}
+  On the unit $\Ktt$ network with target $Y_n = \SharedT^{\otimes n}$, let $n \ge 0$ be any block length, $q \ge 1$ any divisibility exponent, and $\iota$ any finite index set of cardinality $L \coloneqq |\iota|$ \textup{(}with no a priori nonemptiness hypothesis on $\iota$\textup{)}.
+  Let $(D_i)_{i \in \iota}$ be any family of positive integer edge-dimension tuples $D_i : \Edges \to \NN_{>0}$, and let $(Z_i)_{i \in \iota}$ and $A$ be real arrays in the coordinate format of $Y_n$ such that:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item for every $i \in \iota$, $Z_i \Restricts R_{\Ktt}(D_i; \RR)$ over $\RR$ via arbitrary real local linear maps \textup{(}with no integrality, height, or norm bounds\textup{)};
+    \item $Y_n = \bigl(\sum_{i \in \iota} Z_i\bigr) + A$ entrywise, with $A(x) \in 2^q\ZZ$ for every coordinate $x$.
+  \end{enumerate}
+  Then necessarily $L \ge 1$ \textup{(}even at $n = 0$; \textup{\leanref{K23.nonempty\_of\_divisible\_sum}}\textup{)}, and there exists $i \in \iota$ such that
+  \begin{equation}\label{eq:k23-ordsum-lower}
+    \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L
+  \end{equation}
+  \textup{(\leanref{K23.real\_divisible\_sum\_lower})}.
+  Equivalently, $\max_{i \in \iota} \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$; if $\Price(D_i) \le M$ for all $i \in \iota$, then $M \ge 2\sqrt{10}\,n - 4\log_2 L$ \textup{(\leanref{K23.real\_divisible\_sum\_lower\_le})}, and at $L = 1$ this recovers \Cref{thm:k23-real-divisible}\textup{(b)} with zero overhead \textup{(\leanref{K23.real\_divisible\_sum\_lower\_single})}.
+  More generally, the same conclusion holds for any lift $\Lift\bigl([Y_n(\Ftwo)], \bigoplus_{i \in \iota} [R_{\Ktt}(D_i; \RR)]\bigr)$ \textup{(\leanref{K23.cost\_of\_lift\_sum})}.
+\end{theorem}
+
+\begin{proof}
+  \emph{Step~1: Automatic nonemptiness and single direct-sum lift.}
+  Because the target tensor $Y_n$ takes the value $1$ on its canonical diagonal coordinate $x_0$, having $L = 0$ would force $1 = A(x_0) = 2^q z$ for some $z \in \ZZ$, impossible for $q \ge 1$ (\leanref{K23.nonempty\_of\_divisible\_sum}; in the lift form, $\Lift([Y_n(\Ftwo)], 0)$ contradicts $[Y_n(\Ftwo)] \neq 0$ by \Cref{lem:lift-properties}(i)).
+  Hence $L \ge 1$.
+  An ordinary coefficient sum of arrays in a common coordinate format restricts from their local direct sum (\leanref{SiteTensor.ordinary\_sum\_le}), and local direct sum is monotone in each summand; therefore
+  \[
+    \Bigl[\sum_{i \in \iota} Z_i\Bigr]
+    \Restricts S \coloneqq \bigoplus_{i \in \iota} \bigl[R_{\Ktt}(D_i; \RR)\bigr]
+    \qquad \text{in } \mathcal{T}_{\Sites}(\RR).
+  \]
+  Choose a \emph{single} raw representative $T$ on $\Sites$ with $[T] = S$ \emph{before} applying any grid grouping (\leanref{K23.lift\_of\_divisible\_sum}, \leanref{K23.grid\_cost\_sum\_lower}).
+  Applying \Cref{lem:lift-properties}(iii) to $Z = \sum_{i \in \iota} Z_i \Restricts T$ gives a single cross-field lift $\Lift([Y_n(\Ftwo)], [T])$ on $\Sites$.
+
+  \emph{Step~2: Meshwise pairing and synchronized ultralimit without grouping additivity.}
+  For each mesh level $l \in \NN$, let $\sigma_l : \Sites \to I_l$ be the same five-site grid-snapping map as in the proof of \Cref{thm:k23-real-divisible}.
+  On coarse and fine grids alike, $\sigma_l$ is non-surjective whenever $|I_l| > 5$, so \leanref{groupClass} $\sigma_l$ does not in general commute with local direct sums (unoccupied grid sites receive $1$-dimensional trivial legs that cannot carry a summand tag).
+  Choosing the raw representative $T$ on $\Sites$ beforehand avoids this issue completely: \leanref{Lift.group} gives $\Lift\bigl([Y_n(\Ftwo).\mathrm{group}(\sigma_l)], [T.\mathrm{group}(\sigma_l)]\bigr)$ directly, and invoking \leanref{K23.grid\_pair} once per mesh level yields qualified spectral prices $(g_2^{(l)}, g_{\RR}^{(l)})$ satisfying
+  \[
+    g_2^{(l)}\bigl(\mathrm{groupClass}_{\sigma_l}([Y_n(\Ftwo)])\bigr)
+    \le g_{\RR}^{(l)}\bigl(\mathrm{groupClass}_{\sigma_l}([T])\bigr).
+  \]
+  Passing to the limit along a single non-principal ultrafilter $\mathcal{U}$ via \Cref{lem:grid-limit}(iii) for the fixed raw tensor $T$ on $\Sites$ yields
+  \[
+    \frac{20}{3}\,n
+    = Q_{\Ftwo}\bigl(Y_n(\Ftwo); \mathrm{atSite}_{\Ftwo}\bigr)
+    \le Q_{\RR}\bigl(T; \mathrm{atSite}_{\RR}\bigr).
+  \]
+
+  \emph{Step~3: Direct-sum additivity and spanning-tree scale bound.}
+  Restricting $Q_{\RR}$ to $\mathrm{atSite}_{\RR}$ extracts a single normalized spectral point $\phi_{\RR} \in \Spec_{\Sites}(\RR)$ and scale $c \ge 0$ (\leanref{placed\_point}) such that $Q_{\RR}(X; \mathrm{atSite}_{\RR}) = c\log_2 \phi_{\RR}([X])$ for every nonzero raw tensor $X$ on $\Sites$ and $\delta_{\phi_{\RR}, c}(\{l_e, r_e\}) = \sqrt{10}/3$ on every edge $e \in \Edges$.
+  The four edges $\mathcal{T} \coloneqq \{(a, u), (a, v), (a, w), (b, u)\}$ form a spanning tree of $\Ktt$ (\leanref{K23.spanningTree\_connects}).
+  By the spanning-tree inequality for spectral diversity (\leanref{SpectralPoint.diversity\_le\_wires}, \leanref{diversity\_univ}), the full five-site scale $c$ satisfies (\leanref{K23.grid\_scale\_le})
+  \[
+    c = \delta_{\phi_{\RR}, c}(\Sites)
+    \le \sum_{e \in \mathcal{T}} \delta_{\phi_{\RR}, c}(\{l_e, r_e\})
+    = 4 \cdot \frac{\sqrt{10}}{3},
+  \]
+  requiring no $\CATZero$ hypothesis on the real limit space $Y_{\RR}$.
+  For each $i \in \iota$, set $v_i \coloneqq \phi_{\RR}([R_{\Ktt}(D_i; \RR)]) > 0$, and pick $i_0 \in \iota$ maximizing $v_i$ (using $L \ge 1$).
+  Because $\phi_{\RR}$ is a semiring homomorphism on $\mathcal{T}_{\Sites}(\RR)$, it is additive on local direct sums:
+  \[
+    \phi_{\RR}([T]) = \sum_{i \in \iota} v_i \le L\, v_{i_0}.
+  \]
+  Taking base-$2$ logarithms, multiplying by $c \ge 0$, and using $c\log_2 v_{i_0} = \frac{\sqrt{10}}{3}\,\Price(D_{i_0})$ (\leanref{K23.grid\_sum\_resource\_price}) gives
+  \[
+    \frac{20}{3}\,n
+    \le c\log_2\!\Bigl(\sum_{i \in \iota} v_i\Bigr)
+    \le c\log_2 L + c\log_2 v_{i_0}
+    \le \frac{4\sqrt{10}}{3}\log_2 L + \frac{\sqrt{10}}{3}\,\Price(D_{i_0}).
+  \]
+  Dividing by $\sqrt{10}/3 > 0$ concludes $\Price(D_{i_0}) \ge 2\sqrt{10}\,n - 4\log_2 L$.
+\end{proof}
+
+\begin{corollary}[Asymptotic Pure-Divisibility Rate for Subexponential Ordinary Sums; \leanref{K23.real\_divisible\_sum\_rate\_of\_loss}, \leanref{K23.real\_divisible\_sum\_rate}]\label{cor:k23-ordsum-rate}
+  Suppose that for all sufficiently large $n \in \NN$, $Y_n = \bigl(\sum_{i \in I_n} Z_{n,i}\bigr) + A_n$ for finite index sets $I_n$ of cardinality $L_n \coloneqq |I_n|$, real arrays $Z_{n,i} \Restricts R_{\Ktt}(D_{n,i}; \RR)$ over $\RR$, and entrywise divisible residuals $A_n \in 2^{q_n}\ZZ$ with $q_n \ge 1$.
+  If $\lim_{n \to \infty} (\log_2 L_n)/n = \gamma \in \RR_{\ge 0}$, then for every $\delta > 0$ and all sufficiently large $n$ there exists $i \in I_n$ with $\Price(D_{n,i})/n \ge 2\sqrt{10} - 4\gamma - \delta$, so
+  \[
+    \liminf_{n \to \infty} \frac{\max_{i \in I_n} \Price(D_{n,i})}{n} \ge 2\sqrt{10} - 4\gamma.
+  \]
+  In particular, whenever the summand count is subexponential ($\lim_{n \to \infty} (\log_2 L_n)/n = 0$), the full beyond-cut spectral rate persists:
+  \[
+    \liminf_{n \to \infty} \frac{\max_{i \in I_n} \Price(D_{n,i})}{n} \ge 2\sqrt{10}
+  \]
+  \textup{(}and likewise $\liminf_{n \to \infty} M_n/n \ge 2\sqrt{10}$ whenever $\Price(D_{n,i}) \le M_n$ for all $i \in I_n$, \leanref{K23.real\_divisible\_sum\_rate\_le}\textup{)}.
+\end{corollary}
+
+\begin{proof}
+  For any $\delta > 0$, for all sufficiently large $n \ge 1$ we have $(\log_2 L_n)/n < \gamma + \delta/4$ and \Cref{thm:k23-ordsum-divisible} yields an index $i \in I_n$ with
+  \[
+    \frac{\Price(D_{n,i})}{n}
+    \ge 2\sqrt{10} - 4\,\frac{\log_2 L_n}{n}
+    > 2\sqrt{10} - 4\gamma - \delta.
+  \]
+  Setting $\gamma = 0$ gives the subexponential case.
+\end{proof}

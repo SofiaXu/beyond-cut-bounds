@@ -1,0 +1,11 @@
+We study the asymptotic cost of converting a single network of bipartite tensors into prescribed shared indices by local linear maps over a field $\field$.
+Over every field, the asymptotic conversion cost equals a spectral optimization problem admitting exact dual certificates supported on at most $|\Edges|$ spectral points.
+For pairwise demands on at most four sites, shortest-path routing attains the cut bound in a single shot ($\CutLP = \min \mathcal{A}_{\Net} = \RouteCost = \Csp = \Cinf$).
+Five sites suffice for a strict separation.
+On the unit network $\Ktt$ with one binary demand on each within-part pair, the asymptotic cost is $2\sqrt{10}$, strictly between the cut bound $6$ and the routing cost $8$, while Hilbert placements achieve at most $\sqrt{31}$.
+A sharp five-point inequality in $\CATZero$ spaces (logically incomparable with the unweighted squared-quadrilateral inequality on finite metric spaces) yields the upper bound and quantitative symmetry, and a three-page Euclidean book supplies a matching certificate.
+We characterize the extremal distance matrices and solve a range of unequal integer-alphabet demand weights.
+For arbitrary real local maps, the lower bound $2\sqrt{10}\,n$ persists at every block length $n$ under entrywise even integer perturbations, and for a sum of $L$ outputs from distinct resources, at least one resource costs at least $2\sqrt{10}\,n - 4\log_2 L$.
+With simultaneous divisible and Frobenius errors, a uniform relative error bound below one (or vanishing error) and subexponential denominator loss suffice to preserve the asymptotic cut lower bound.
+Stability of the full five-site cost under fixed relative Frobenius error remains open.
+The main theorems are formalized in Lean~4.

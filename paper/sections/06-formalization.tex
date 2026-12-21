@@ -1,0 +1,79 @@
+\section{Lean 4 Formalization and Verification Audit}\label{sec:formalization}
+
+The main theorems and counterexamples in this article are formalized in Lean~4~\cite{demoura2021lean4} on top of Mathlib~\cite{mathlib2020lean}.
+To keep the verification boundary unambiguous, \Cref{tab:q-f-counts} explicitly distinguishes kernel-checked statements from external exact-rational enumerations, and the local second-order perturbation calculation in \Cref{sec:five-point} (along with the illustrative examples in \Cref{sec:framework,sec:open-problems}) is marked as an unformalized analytic remark.
+Within the formalized scope, machine verification played a direct mathematical role in checking edge-case quantifiers and boundary conditions---including opposite restriction conventions across upstream interfaces, single-site networks and zero edge prices in \Cref{thm:finite-certificate,thm:four-point}, degenerate $D = 0$ pseudometric cases in five-point stability and rigidity, the strict $m > 1$ condition for asymmetric $\Ktt$ breakdown (\Cref{prop:k23-weighted-breakdown}), non-integral real summands and automatic nonemptiness at $n = 0$ in \Cref{thm:k23-ordsum-divisible}, and exact parameter ranges ($n \ge 0$ versus $n \ge 1$, $q \ge 1$, $k \ge 1$).
+
+\subsection{Architecture, Conventions, and Theorem Mapping}\label{subsec:formalization-arch}
+
+The Lean~4 artifact is version-pinned with a preparation script (\leanref{scripts/prepare.sh}), fixed to Lean~4.34.1 (\texttt{fixedToolchain = true}, \texttt{autoImplicit = false}) and a pinned Mathlib snapshot, with all project declarations in namespace \leanref{NATG}.
+Restriction is consistently target-first (\leanref{Restricts target supply}), logarithmic costs use base~$2$ (\leanref{bits d := Real.logb 2 d}), and every information-theoretic bound establishes positivity of the underlying rank or capacity before applying Mathlib's total \leanref{Real.logb} function.
+\Cref{tab:theorem-map} maps the kernel-verified main theorems and counterexamples in this article to their exact Lean declarations; \cref{app:reproducibility} identifies the pinned snapshot and build instructions and locates \texttt{artifact-map.md}, which lists the declarations and source locations.
+
+\input{tables/theorem-map}
+
+\subsection{Bridging Two Upstream Spectral Interfaces}\label{subsec:wirebridge}
+
+The pinned upstream \texttt{openai/math} library~\cite{openai2026euclidean} provides two distinct tensor-restriction formalisms:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+  \item \leanref{SiteTensor}, which supplies the finite-site coordinate tensor class semiring, cut-rank flattening, strict spectral comparison, and three-page Euclidean book prices, using \emph{target-first} restriction (\leanref{X.Restricts Y}) and coordinate-pushforward direct sums;
+  \item \leanref{WireTensor}, which constructs the complete $\CATZero$ metric completion (\leanref{exists\_catZero\_completion}) using \emph{supply-first} restriction (\leanref{WireTensor.Restricts Y X}), local-injection direct sums, and proof-indexed two-endpoint wire legs.
+\end{enumerate}
+Rather than equating these notions by axiom, \leanref{WireBridge.lean} constructs an explicit semiring-preserving map \leanref{SpectralPoint.toWire} from \leanref{NATG.SpectralPoint V K} to \leanref{WireTensor.SpectralPoint K V}.
+It proves order reversal (\leanref{transport\_restriction}) via commutativity of multiplication in $\field$, identifies local-injection and pushforward direct sums (\leanref{transport\_directSum}), and establishes a coordinate equivalence between mask diagonals and wire tensors for every pair $u \neq v$ (\leanref{mask\_eq\_wire}).
+This yields the exact distance identity
+\[
+  \phi.\leanref{toWire.wireDistance}\; u\; v \;=\; \phi.\leanref{diversity}\; 1\; \{u, v\}
+  \qquad (\leanref{SpectralPoint.wire\_distance}),
+\]
+from which \leanref{SpectralPoint.catZero\_realization} and \leanref{SpectralPoint.quadrilateral} follow inside the kernel without axiomatic glue.
+
+\subsection{Upstream Trust Boundary, Imported Declarations, and Axiom Audit}\label{subsec:axiom-audit}
+
+Outside unmodified Mathlib4 (pinned at commit \texttt{d13f23b723b8}, whose internal declarations are not individually enumerated by our audit script), the artifact depends on three version-pinned upstream packages: \texttt{openai/math}~\cite{openai2026euclidean,openai2026arithmetic} (commit \texttt{d8a83e95f278}, verified by SHA-256 source manifests), a vendored five-file fixed-point package supporting strict spectral comparison, and a patched Lake dependency \texttt{Lemmata} (\cref{app:reproducibility}).
+\Cref{tab:upstream-map} catalogs every imported upstream declaration family, its original hypotheses, its instantiation in this article, and the boundary between imported engines and locally proved results.
+
+\input{tables/upstream-map}
+\FloatBarrier
+
+Two architectural features keep the upstream boundary transparent and modular:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Minimal \leanref{RobustPrice} assembly.} For \cref{thm:k23-real-divisible,thm:k23-ordsum-divisible}, \leanref{Arithmetic/Robust.lean} imports only the 13 tensor-obstruction modules from upstream \leanref{OAI} (119 modules in transitive closure) to produce a closed witness \leanref{NATG.robustPrice : RobustPrice}, avoiding unrelated transcendence libraries.
+  \item \emph{Isolated upstream \leanref{BorderVNP} dependency.} Instantiating planar and three-page book spectral prices over arbitrary fields via upstream \leanref{matrix\_spectral\_plane} (in \leanref{OAI.LinearAlgebra.SpectralBooks.EveryField}, used in \leanref{K23.book\_exists} and \leanref{SquareGap.single\_price\_maximum} in \leanref{K23.lean}) transitively imports \leanref{BorderVNP}, whose cold compilation can exceed 16\,GiB of peak RAM. Factoring \leanref{SquareGap.certificate\_of\_plane}, \leanref{K23/Book.lean}, and \leanref{K23/Cost.lean} over abstract placement price systems keeps \leanref{SquareGap.lean}, \leanref{CATZero.lean}, and \leanref{FiniteCertificate.lean} free of \leanref{BorderVNP}; memory-bounded build options are documented in \cref{app:reproducibility}.
+\end{itemize}
+
+The root entry module \leanref{NetworkArithmeticTensorGeometry.lean} imports \leanref{NetworkArithmeticTensorGeometry/Audit.lean}, which both prints axioms for headline theorems (517 \texttt{\#print axioms} checks across the local codebase, including 57 centralized in \leanref{Audit.lean}) and executes a metaprogramming check invoking \leanref{Lean.collectAxioms} on \emph{every} declaration---including private lemmas and auxiliary terms---in every imported module of all four non-Mathlib packages (\leanref{NetworkArithmeticTensorGeometry}, \leanref{OAI}, \leanref{FixedPointTheorems}, and \leanref{Lemmata}).
+Any dependency outside the classical whitelist
+\[
+  \{\leanref{propext},\; \leanref{Classical.choice},\; \leanref{Quot.sound}\}
+\]
+(in particular \leanref{sorryAx}, custom axioms, or \leanref{native\_decide}) triggers a build failure.
+\Cref{tab:audit-counts} summarizes the verified transitive counts across the four audited non-Mathlib packages, explicitly distinguishing the audited local modules imported by \leanref{Audit.lean}, \leanref{Audit.lean} itself, the root entry module \leanref{NetworkArithmeticTensorGeometry.lean}, and unenumerated Mathlib4.
+
+\begin{table}[tbp]
+\centering
+\caption{Transitive \leanref{Lean.collectAxioms} audit counts across the four non-Mathlib packages imported by \leanref{Audit.lean}. Every audited declaration depends exclusively on a subset of \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}. (Mathlib4 is a pinned standard dependency and is not enumerated in this table; \leanref{Audit.lean} itself and the root entry module \leanref{NetworkArithmeticTensorGeometry.lean} sit outside the 97 imported local modules.)}
+\label{tab:audit-counts}
+\footnotesize
+\let\small\footnotesize
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Package} & \textbf{Audited Modules} & \textbf{Audited Declarations} \\
+\midrule
+\leanref{NetworkArithmeticTensorGeometry} (local, imported) & 97 & 2,071 \\
+\leanref{OAI} (pinned upstream~\cite{openai2026euclidean,openai2026arithmetic}) & 7,369 & 228,465 \\
+\leanref{FixedPointTheorems} (vendored) & 5 & 328 \\
+\leanref{Lemmata} (patched dependency) & 37 & 1,905 \\
+\midrule
+\textbf{Total audited (non-Mathlib)} & \textbf{7,508} & \textbf{232,769} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Classical choice, noncomputability, and evidence boundary.}
+Classical choice (\leanref{Classical.choice}) is used throughout for noncomputable mathematical objects: shortest paths and Steiner minimizers over finite graphs, continuous LP optimal pairs, finite spectral dual certificates (\Cref{thm:finite-certificate}), compact maximization and finite-comparison spectral selections in \leanref{PriceTransfer.protect} and \leanref{PriceTransfer.pair}, non-principal ultrafilter limits in \leanref{PlaneLimit.lean} and \leanref{GridLimit.lean}, and the existential planar/book certificates \leanref{K23.book\_exists} and \leanref{SquareGap.single\_price\_maximum}.
+Accordingly, the Lean proofs certify mathematical existence, inequalities, and exact asymptotic cost identities rather than executable search algorithms.
+Standalone exact-rational Python scripts (\leanref{scripts/verify\_counterexamples.py} and \leanref{scripts/small\_cases.py}) provide independent corroborative enumerations (including exhaustive tuple counts for \texttt{CE8}, \texttt{CE19}, and the non-Lean auxiliary $\mathrm{cosq} \le 1$ witness of \Cref{tab:q-f-counts}, Row~3); no external script output is ever injected into Lean.
+Exact pinned versions, SHA-256 verification commands, evidence tiers, and full reproduction instructions are given in \cref{app:reproducibility}.

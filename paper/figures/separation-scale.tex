@@ -1,0 +1,120 @@
+\begin{tikzpicture}[
+  >=Latex,
+  callout/.style={
+    rounded corners=2.5pt,
+    inner sep=3.5pt,
+    align=center,
+    font=\footnotesize
+  }
+]
+  % Strictly proportional linear scale: x(v) = 4.20 * (v - 5.20), axis [5.20, 8.30]
+  %   5.5000               -> x =  1.260
+  %   sqrt(31)   ~= 5.5678 -> x =  1.545
+  %   6.0000               -> x =  3.360
+  %   2*sqrt(10) ~= 6.3246 -> x =  4.723
+  %   6.5000               -> x =  5.460
+  %   7.0000               -> x =  7.560
+  %   7.5000               -> x =  9.660
+  %   8.0000               -> x = 11.760
+  \def\xH{1.545}
+  \def\xC{3.360}
+  \def\xS{4.723}
+  \def\xR{11.760}
+
+  % Highlighted unresolved range [6, 2*sqrt(10)] for C_arith(K_{2,3})
+  \fill[natgAmber!26, rounded corners=1pt] (\xC, -0.10) rectangle (\xS, 0.10);
+
+  % Main strictly linear axis
+  \draw[->, line width=1.05pt, black!80] (0.00, 0) -- (13.15, 0)
+    node[right=3pt, font=\footnotesize, text=black!80] {cost / copy};
+
+  % Proportional half-integer ticks on [5.5, 8.0]
+  \foreach \xpos in {1.260, 3.360, 5.460, 7.560, 9.660, 11.760}{
+    \draw[black!45, line width=0.55pt] (\xpos, -0.09) -- (\xpos, 0.09);
+  }
+  \node[font=\scriptsize, text=black!55] at (1.260, -0.27) {$5.5$};
+  \node[font=\scriptsize, text=black!55] at (3.360,  0.29) {$6.0$};
+  \node[font=\scriptsize, text=black!55] at (5.460,  0.29) {$6.5$};
+  \node[font=\scriptsize, text=black!55] at (7.560,  0.29) {$7.0$};
+  \node[font=\scriptsize, text=black!55] at (9.660,  0.29) {$7.5$};
+  \node[font=\scriptsize, text=black!55] at (11.760, -0.27) {$8.0$};
+
+  % ---- 1. Hilbert exact optimum: sqrt(31) (above) ----
+  \node[callout, draw=natgPurple!75, fill=natgPurple!7] (boxH) at (1.35, 1.58) {%
+    \textbf{$\sqrt{31} \approx 5.568$}\\
+    Hilbert $\max \mathcal{H}_{\Ktt}$\\
+    {\scriptsize\color{natgGray}(Prop.~\ref{prop:hilbert-k23})}%
+  };
+  \draw[natgPurple!80, line width=0.8pt] (boxH.south -| \xH, 0) -- (\xH, 0.13);
+  \fill[natgPurple] (\xH, 0) circle (3.0pt);
+
+  % ---- 2. Cut LP exact optimum & flattening lower bound: 6 (below) ----
+  \node[callout, draw=natgBlue!75, fill=natgBlue!7] (boxC) at (2.00, -1.58) {%
+    \textbf{$6 = \CutLP(h_{F_{\Ktt}})$}\\
+    Cut LP ($\CUT_5$) \& general\\
+    two-error flattening floor%
+  };
+  \draw[natgBlue!80, line width=0.8pt] (boxC.north -| \xC, 0) -- (\xC, -0.17);
+  % Dual marker: filled circle (exact optimum) + outer diamond (certified lower bound)
+  \draw[natgBlue, line width=0.9pt, fill=white]
+    (\xC, 0.15) -- ({\xC+0.15}, 0) -- (\xC, -0.15) -- ({\xC-0.15}, 0) -- cycle;
+  \fill[natgBlue] (\xC, 0) circle (2.4pt);
+
+  % ---- 3. Exact asymptotic/spectral optimum & pure-divisibility floor: 2*sqrt(10) (above) ----
+  \node[callout, draw=natgRed!85, fill=natgRed!8, line width=0.95pt] (boxS) at (6.45, 1.58) {%
+    \textbf{$2\sqrt{10} \approx 6.325$}\\
+    Exact $\Cinf = \Csp = \max \mathcal{S}_{\Ktt}(\field)$ ($\forall \field$)\\
+    {\scriptsize\& pure-divisibility floor (Thm.~\ref{thm:k23-real-divisible})}%
+  };
+  \draw[natgRed!85, line width=0.95pt] (boxS.south -| \xS, 0) -- (\xS, 0.17);
+  % Dual marker: filled circle (exact optimum) + outer diamond (certified lower bound)
+  \draw[natgRed, line width=0.95pt, fill=white]
+    (\xS, 0.16) -- ({\xS+0.16}, 0) -- (\xS, -0.16) -- ({\xS-0.16}, 0) -- cycle;
+  \fill[natgRed] (\xS, 0) circle (2.5pt);
+
+  % ---- Unresolved range brace & callout for C_arith in [6, 2*sqrt(10)] ----
+  \draw[decorate, decoration={brace, amplitude=3.5pt, mirror}, natgAmber!90!black, line width=0.8pt]
+    (\xC, -0.22) -- (\xS, -0.22);
+  \node[callout, draw=natgAmber!80, fill=natgAmber!8, inner sep=3.2pt, font=\scriptsize] (boxO)
+    at (6.65, -1.58) {%
+    \textbf{Unresolved range}\\
+    $\Carith(\Ktt) \in [6, 2\sqrt{10}]$\\
+    {\scriptsize(Frobenius error, Sec.~\ref{sec:open-problems})}%
+  };
+  \draw[natgAmber!85!black, line width=0.75pt]
+    (4.042, -0.37) -- (4.042, -0.72) -- (6.65, -0.72) -- (boxO.north);
+
+  % ---- 4. Fractional routing & single-shot upper bound: 8 (above) ----
+  \node[callout, draw=natgGreen!75, fill=natgGreen!7] (boxR) at (11.76, 1.58) {%
+    \textbf{$8 = \RouteCost(F_{\Ktt})$}\\
+    Fractional routing ($\MET_5$)\\
+    \& single-shot upper bound%
+  };
+  \draw[natgGreen!80, line width=0.8pt] (boxR.south) -- (\xR, 0.13);
+  \fill[natgGreen] ({\xR-0.10}, -0.10) rectangle ({\xR+0.10}, 0.10);
+
+  % ---- Compact Legend (lower right, pure TikZ) ----
+  \begin{scope}[shift={(9.30, -0.92)}]
+    \draw[draw=natgGray!50, fill=natgGray!4, rounded corners=2.5pt, line width=0.6pt]
+      (0, 0) rectangle (5.15, -1.32);
+
+    % Entry 1: Exact optimum
+    \fill[black!75] (0.34, -0.22) circle (2.4pt);
+    \node[font=\scriptsize, anchor=west] at (0.64, -0.22) {Exact optimum};
+
+    % Entry 2: Exact optimum & certified lower bound
+    \draw[black!75, line width=0.85pt, fill=white]
+      (0.34, -0.40) -- (0.46, -0.52) -- (0.34, -0.64) -- (0.22, -0.52) -- cycle;
+    \fill[black!75] (0.34, -0.52) circle (1.9pt);
+    \node[font=\scriptsize, anchor=west] at (0.64, -0.52) {Exact opt.\ \& cert.\ lower bound};
+
+    % Entry 3: Routing upper bound
+    \fill[natgGreen] (0.255, -0.905) rectangle (0.425, -0.735);
+    \node[font=\scriptsize, anchor=west] at (0.64, -0.82) {Routing upper bound};
+
+    % Entry 4: Unresolved range
+    \fill[natgAmber!32, draw=natgAmber!85, line width=0.45pt]
+      (0.18, -1.18) rectangle (0.50, -1.06);
+    \node[font=\scriptsize, anchor=west] at (0.64, -1.12) {Unresolved range ($\Carith$)};
+  \end{scope}
+\end{tikzpicture}

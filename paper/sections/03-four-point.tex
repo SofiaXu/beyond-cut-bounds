@@ -1,0 +1,240 @@
+\section{Sharp Four-Site Minimality and the Unit Four-Cycle Contrast}
+\label{sec:four-point}
+
+On every connected network $\Net$ and shared-index family $F$, the framework of \cref{sec:framework} establishes $\CutLP(h_F) \le \Csp(\SharedT; \field) = \Cinf(\SharedT; \field) \le \RouteCost(F)$, together with $\CutLP(h_F) \le \Carith(F) \le \Cinf(\SharedT; \RR)$ over $\RR$, and shows that all of these quantities collapse to $\RouteCost(F)$ on tree-skeleton networks regardless of $|\Sites|$ or support sizes (\cref{thm:tree-exact,cor:arith-sandwich}).
+A natural foundational question is therefore: \emph{what is the minimum network size $|\Sites|$ at which pairwise shared-index demands ($|U_j| \le 2$) can strictly transcend cut bounds?}
+
+In polyhedral metric geometry and multicommodity flow theory, Avis~\cite{avis1980extreme,avis1981hypermetric} and Deza--Laurent~\cite{deza1997geometry} established the classical theorem that the metric cone $\MET_n$ coincides with the cut cone $\CUT_n$ for every $n \le 4$ ($\MET_4 = \CUT_4$), whereas $\CUT_5 \subsetneq \MET_5$, underlying Seymour's four-terminal flow theorem~\cite{seymour1980four}.
+Because every normalized spectral point $\phi \in \Spec(\Sites, \field)$ induces a pairwise pseudometric $d_\phi(u,v) = \delta_{\phi, 1}(\{u,v\})$ on $\Sites$ (\cref{prop:spectral-diversity}(i)), this classical four-point decomposition translates directly into a \emph{sharp minimality threshold} for exact and arithmetically stable tensor conversion on networks.
+We emphasize two points of framing at the outset: we do not claim originality for the underlying identity $\MET_4 = \CUT_4$, and \cref{thm:four-point} is a \emph{minimality threshold} rather than an ``if and only if'' characterization (since tree-skeleton networks satisfy $\CutLP = \Cinf = \Carith$ for arbitrary $|\Sites|$ and arbitrary multipoint supports).
+Combined with the five-site separation on $\Ktt$ in \cref{sec:five-point}, however, \cref{thm:four-point} proves that \emph{five sites is the exact minimum} for pairwise demands to beat cut bounds over any field.
+
+\subsection{Seven-Cut Decomposition and Four-Site Collapse}
+\label{sec:four-point-collapse}
+
+Because spectral pair prices may vanish on distinct sites (for example, on cut spectral points), we formulate the four-point decomposition directly for arbitrary \emph{pseudometrics} on at most four points, allowing zero distances between distinct vertices and fewer than four sites.
+
+\begin{lemma}[Seven-Cut Decomposition on Four Points, \leanref{FourPoint.cut\_decomposition}]
+\label{lem:four-point-decomp}
+Let $\Sites$ be a finite nonempty set with $|\Sites| \le 4$, and let $d \colon \Sites \times \Sites \to \RR_{\ge 0}$ be any pseudometric on $\Sites$.
+Then there exist seven subsets $S_1, \dots, S_7 \subseteq \Sites$ and seven nonnegative weights $w_1, \dots, w_7 \ge 0$ such that
+\begin{equation}
+\label{eq:seven-cut}
+  d(u, v) = \sum_{i=1}^{7} w_i \cdot \mathbf{1}_{\neg(u \in S_i \iff v \in S_i)}
+  \qquad \text{for all } u, v \in \Sites.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first prove the claim for four labeled slots $f \colon \{0, 1, 2, 3\} \to \Sites$.
+Write $d_{ab} := d(f(a), f(b))$ for $a, b \in \{0, 1, 2, 3\}$, and define the three opposite-pair sums and their maximum:
+\[
+  A := d_{01} + d_{23}, \qquad
+  B := d_{02} + d_{13}, \qquad
+  C := d_{03} + d_{12}, \qquad
+  M := \max(A, B, C).
+\]
+Consider the seven shores $T_1, \dots, T_7 \subseteq \{0, 1, 2, 3\}$ given by the four singletons $\{0\}, \{1\}, \{2\}, \{3\}$ and the three $2$-versus-$2$ cuts $\{0,1\}, \{0,2\}, \{0,3\}$, with weights
+\begin{align*}
+  w_{\{a\}} &:= \frac{1}{2}\Bigl(\sum_{b=0}^{3} d_{ab} - M\Bigr) \qquad (a \in \{0, 1, 2, 3\}), \\
+  w_{\{0,1\}} &:= \frac{M - A}{2}, \qquad
+  w_{\{0,2\}} := \frac{M - B}{2}, \qquad
+  w_{\{0,3\}} := \frac{M - C}{2}.
+\end{align*}
+The three $2$-versus-$2$ weights are nonnegative by definition of $M$.
+Each singleton weight is nonnegative because every row sum dominates $A$, $B$, and $C$ via the triangle inequality; for example, at $a = 0$,
+\[
+  (d_{01} + d_{02} + d_{03}) - A = d_{02} + d_{03} - d_{23} \ge 0,
+\]
+and analogously against $B$ and $C$, and for $a \in \{1, 2, 3\}$.
+
+To verify exact reconstruction, note that for $a = b$ no shore separates $a$ from $b$, giving $0 = d_{aa}$.
+For distinct $a, b \in \{0, 1, 2, 3\}$, the shores separating $a$ and $b$ are the two singletons $\{a\}$, $\{b\}$ together with the two $2$-versus-$2$ shores that do \emph{not} pair $a$ with $b$.
+For $(a, b) = (0, 1)$, the separating shores are $\{0\}, \{1\}, \{0,2\}, \{0,3\}$, and their weights sum to
+\begin{align*}
+  &\frac{(d_{01} + d_{02} + d_{03} - M) + (d_{01} + d_{12} + d_{13} - M) + (M - B) + (M - C)}{2} \\
+  &\qquad = \frac{2 d_{01} + B + C - B - C}{2}
+   = d_{01}.
+\end{align*}
+By symmetry of the three opposite-pairings $(A, B, C)$ and symmetry $d_{ab} = d_{ba}$, all six distinct unordered pairs are reconstructed identically.
+
+Finally, for any finite nonempty $\Sites$ with $|\Sites| \le 4$, choose an injection $\iota \colon \Sites \hookrightarrow \{0, 1, 2, 3\}$ and a retraction $f \colon \{0, 1, 2, 3\} \to \Sites$ with $f \circ \iota = \mathrm{id}_{\Sites}$ (nonemptiness of $\Sites$ ensures a retraction exists).
+Applying the four-slot decomposition to $f$ and pulling back the seven shores as $S_i := \{v \in \Sites : \iota(v) \in T_i\}$ gives, for all $u, v \in \Sites$,
+\[
+  d(u, v) = d\bigl(f(\iota(u)), f(\iota(v))\bigr)
+          = \sum_{i=1}^{7} w_i \cdot \mathbf{1}_{\neg(\iota(u) \in T_i \iff \iota(v) \in T_i)}
+          = \sum_{i=1}^{7} w_i \cdot \mathbf{1}_{\neg(u \in S_i \iff v \in S_i)}.
+  \qedhere
+\]
+\end{proof}
+
+Note that when $|\Sites| < 4$, some pulled-back shores $S_i$ may become trivial ($\emptyset$ or $\Sites$); this poses no obstruction because trivial cuts carry zero demand and nonnegative link capacities.
+
+\begin{theorem}[Sharp Four-Site Minimality, \leanref{FourPoint}]
+\label{thm:four-point}
+Let $\Net$ be a finite connected network (in particular, $\Sites \neq \emptyset$) with $|\Sites| \le 4$ and nonnegative edge prices $p_e \ge 0$.
+Let $F = (J, (U_j)_{j \in J}, (d_j)_{j \in J})$ be any shared-index family with pairwise supports, i.e., $|U_j| \le 2$ for every $j \in J$ (singleton supports, dimension~$1$, duplicate supports, and $J = \emptyset$ are all permitted).
+Then:
+\begin{enumerate}[label=(\roman*)]
+  \item Over every field $\field$, a nonnegative edge-rate vector $x \in \RR_{\ge 0}^{\Edges}$ is spectrally feasible for $\SharedT$ if and only if $x$ is primal-feasible for the cut LP~\eqref{eq:cut-lp-primal} of $h_F$.
+  \item Over every field $\field$, the cut LP optimum, spectral cost, and exact asymptotic cost coincide:
+  \[
+    \CutLP(h_F) = \Csp(\SharedT; \field) = \Cinf(\SharedT; \field).
+  \]
+  \item Over $\RR$, the controlled two-error arithmetic cost also coincides with the cut LP optimum:
+  \[
+    \CutLP(h_F) = \Carith(F) = \Csp(\SharedT; \RR) = \Cinf(\SharedT; \RR).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), necessity holds on any network: if $x$ is spectrally feasible for $\SharedT$, evaluating~\eqref{eq:spectral-feasible} at every cut spectral point $\phi_S \in \Spec(\Sites, \field)$ (\cref{prop:spectral-diversity}(iv)) gives $h_F(S) \le \sum_{e \in \CutBdry S} x_e$ for every $S \in \mathcal{C}(\Sites)$ (\leanref{Network.shared\_spectral\_cut}).
+
+Conversely, suppose $x \in \RR_{\ge 0}^{\Edges}$ is primal-feasible for the cut LP of $h_F$.
+Observe that $h_F(S) \le \sum_{e \in \CutBdry S} x_e$ holds for \emph{every} subset $S \subseteq \Sites$, including trivial subsets $S \in \{\emptyset, \Sites\}$, since a trivial subset splits no support ($h_F(S) = 0$) while $x \ge 0$.
+Fix any normalized spectral point $\phi \in \Spec(\Sites, \field)$.
+By \cref{prop:spectral-diversity}(i), $d_\phi(u,v) := \delta_{\phi, 1}(\{u,v\})$ is a pseudometric on $\Sites$.
+Since $\Sites$ is nonempty and $|\Sites| \le 4$, \cref{lem:four-point-decomp} furnishes subsets $S_1, \dots, S_7 \subseteq \Sites$ and weights $w_1, \dots, w_7 \ge 0$ satisfying~\eqref{eq:seven-cut} for $d_\phi$.
+
+For each label $j \in J$, because $U_j$ is nonempty and $|U_j| \le 2$, we may write $U_j = \{u_j, v_j\}$ (taking $u_j = v_j$ when $|U_j| = 1$).
+A shore $S_i$ splits $U_j = \{u_j, v_j\}$ if and only if $\neg(u_j \in S_i \iff v_j \in S_i)$ (never when $u_j = v_j$).
+Hence~\eqref{eq:seven-cut} yields
+\[
+  \delta_{\phi, 1}(U_j) = d_\phi(u_j, v_j) = \sum_{i=1}^{7} w_i \cdot \mathbf{1}_{S_i \text{ splits } U_j},
+\]
+and likewise, for each link $e \in \Edges$,
+\[
+  a_\phi(e) = d_\phi(l_e, r_e) = \sum_{i=1}^{7} w_i \cdot \mathbf{1}_{e \in \CutBdry S_i}.
+\]
+Substituting both identities into \cref{prop:spectral-diversity}(ii) and exchanging finite sums gives
+\begin{align*}
+  w_\phi(\SharedT)
+  &= \sum_{j \in J} \delta_{\phi, 1}(U_j)\,\ell(d_j)
+   = \sum_{i=1}^{7} w_i \sum_{j \in J_{S_i}} \ell(d_j)
+   = \sum_{i=1}^{7} w_i\, h_F(S_i) \\
+  &\le \sum_{i=1}^{7} w_i \sum_{e \in \CutBdry S_i} x_e
+   = \sum_{e \in \Edges} \Bigl(\sum_{i=1}^{7} w_i \cdot \mathbf{1}_{e \in \CutBdry S_i}\Bigr) x_e
+   = \sum_{e \in \Edges} a_\phi(e)\, x_e.
+\end{align*}
+Since $\phi \in \Spec(\Sites, \field)$ was arbitrary, $x$ is spectrally feasible for $\SharedT$, proving~(i) (\leanref{Network.spectralFeasible\_iff\_cut\_of\_card\_le\_four}).
+
+Part~(ii) follows immediately from~(i) and \cref{thm:asymptotic-eq-spectral}(ii): identical feasible regions give identical infima $\Csp(\SharedT; \field) = \CutLP(h_F)$ (\leanref{Network.spectralCost\_eq\_cutBound\_of\_card\_le\_four}), and $\Cinf(\SharedT; \field) = \Csp(\SharedT; \field)$ (\leanref{Network.asymptoticCost\_eq\_cutBound\_of\_card\_le\_four}).
+Part~(iii) then follows from the arithmetic sandwich $\CutLP(h_F) \le \Carith(F) \le \Cinf(\SharedT; \RR)$ of \cref{cor:arith-sandwich} (\leanref{Network.arithmeticCost\_eq\_cutBound\_of\_card\_le\_four}).
+\end{proof}
+
+Applying \cref{lem:four-point-decomp} to the Steiner pair pseudometric induced by the edge prices $p$ yields an even stronger operational statement: on at most four sites, pairwise demands are already optimal in a \emph{single shot} via shortest-path routing, with no block amortization or linear mixing required.
+
+\begin{corollary}[Four-Site Single-Shot Routing Exactness, \leanref{FourPoint.lean}]
+\label{cor:four-point-single-shot}
+Under the hypotheses of \cref{thm:four-point} ($|\Sites| \le 4$, nonnegative edge prices $p_e \ge 0$, pairwise supports $|U_j| \le 2$), the Steiner routing cost $\RouteCost(F)$ is attained by a single-shot network resource over every field $\field$ and equals every cost functional in our hierarchy (\leanref{Network.cutBound\_eq\_routingCost\_of\_card\_le\_four}, \leanref{singleShot\_exact\_of\_card\_le\_four}):
+\[
+  \CutLP(h_F) = \min \mathcal{A}_{\Net}(F; \field) = \RouteCost(F) = \Csp(\SharedT; \field) = \Cinf(\SharedT; \field),
+\]
+and over $\RR$, $\Carith(F) = \RouteCost(F) = \CutLP(h_F)$ (\leanref{Network.arithmeticCost\_eq\_routingCost\_of\_card\_le\_four}).
+\end{corollary}
+
+\begin{proof}
+By \cref{prop:metric-steiner}(ii), $\sigma_p$ is a pseudodiversity on $\Sites$, so $d_p(u, v) := \sigma_p(\{u, v\})$ is a pseudometric on $\Sites$ satisfying $d_p(l_e, r_e) \le p_e$ for every physical link $e \in \Edges$ (since $\{e\}$ connects $\{l_e, r_e\}$).
+Applying \cref{lem:four-point-decomp} to $d_p$ yields subsets $S_1, \dots, S_7 \subseteq \Sites$ and weights $w_1, \dots, w_7 \ge 0$ reconstructing $d_p$.
+For every cut-feasible vector $x \in \RR_{\ge 0}^{\Edges}$, writing each support as $U_j = \{u_j, v_j\}$ (with $u_j = v_j$ when $|U_j| = 1$) so that $\sigma_p(U_j) = d_p(u_j, v_j)$, and exchanging finite sums exactly as in the proof of \cref{thm:four-point}, gives
+\begin{align*}
+  \RouteCost(F)
+  &= \sum_{j \in J} \sigma_p(U_j)\,\ell(d_j)
+   = \sum_{j \in J} d_p(u_j, v_j)\,\ell(d_j)
+   = \sum_{i=1}^{7} w_i\, h_F(S_i) \\
+  &\le \sum_{i=1}^{7} w_i \sum_{e \in \CutBdry S_i} x_e
+   = \sum_{e \in \Edges} d_p(l_e, r_e)\, x_e
+   \le \sum_{e \in \Edges} p_e x_e
+\end{align*}
+(\leanref{Network.primal\_lower\_of\_card\_le\_four}).
+Evaluating at a primal-optimal $x^*$ of $\CutLP(h_F)$ (\cref{thm:cut-lp-duality}) and combining with \cref{prop:routing-bounds} gives $\CutLP(h_F) = \RouteCost(F)$ and $\min \mathcal{A}_{\Net}(F; \field) = \RouteCost(F)$ (attained via \leanref{Network.routingCost\_mem}); combining with \cref{thm:four-point} completes the chain of equalities.
+\end{proof}
+
+\begin{remark}[Scope of \cref{thm:four-point}]
+\label{rem:four-point-scope}
+Two hypotheses of \cref{thm:four-point} deserve explicit comment.
+First, the restriction $|U_j| \le 2$ is essential to the proof: for supports of size $3$ or $4$, the spectral multipoint price $\delta_{\phi, 1}(U_j)$ is not determined by the pairwise pseudometric $d_\phi$ alone.
+Second, \cref{thm:four-point} equates the \emph{full} spectral feasible region (all $\phi \in \Spec(\Sites, \field)$ simultaneously) with the cut feasible region; as the next subsection demonstrates, even at $|\Sites| = 4$ with pairwise demands, no \emph{single} spectral point need certify the optimum.
+\end{remark}
+
+\subsection{The Unit Four-Cycle Contrast (CE2)}
+\label{sec:four-cycle}
+
+Let $C_4$ denote the unit $4$-cycle network (\leanref{Network.unitCycle4}) on $\Sites = \ZZ/4\ZZ = \{0,1,2,3\}$ with four physical links $e_i$ joining $i$ and $i+1 \pmod 4$, each of unit length and unit price ($L_{e_i} = p_{e_i} = 1$).
+Let $F_{\mathrm{diag}}$ (\leanref{SquareGap.diagonals}) be the pairwise shared-index family consisting of two independent binary labels ($d_1 = d_2 = 2$) supported on the opposite diagonals $\{0, 2\}$ and $\{1, 3\}$.
+
+Although $C_4$ has only four sites---so \cref{thm:four-point} guarantees that cuts, the full spectrum, exact asymptotic blocks, and controlled arithmetic conversions all agree---the shortest-path metric of $C_4$ is obstructed by $\CATZero$ curvature (\cref{prop:cat0-realization}).
+Consequently, evaluating any \emph{single} edge-price-feasible spectral point (or any Hilbert-space embedding) incurs a strict multiplicative gap below the true cost.
+
+\begin{proposition}[Unit Four-Cycle Single-Point and Isometric Obstruction \textnormal{CE2}, \leanref{SquareGap}, \leanref{CATZero}]
+\label{prop:four-cycle-gap}
+On the unit $4$-cycle $C_4$ with opposite-diagonal binary demands $F_{\mathrm{diag}}$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Exact cost equals cut bound and routing cost (\leanref{SquareGap.minimum}, \leanref{spectral\_price}, \leanref{arithmetic\_price}):} Over every field $\field$,
+  \[
+    L_{C_4}(h_{F_{\mathrm{diag}}})
+    = \Csp(Y_{F_{\mathrm{diag}}}; \field)
+    = \Cinf(Y_{F_{\mathrm{diag}}}; \field)
+    = \min \mathcal{A}_{C_4}(F_{\mathrm{diag}}; \field)
+    = \RouteCost(F_{\mathrm{diag}})
+    = 4,
+  \]
+  and over $\RR$, $\Carith(F_{\mathrm{diag}}) = 4$.
+  \item \emph{Single-spectral-point cap, Hilbert maximum, and single-point attainment:} We distinguish three statements for the diagonal objective $d(0, 2) + d(1, 3)$ under unit edge budgets:
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+    \item \emph{$\CATZero$ single-point upper bound (\leanref{SquareGap.single\_price\_bound}, \leanref{single\_price\_gap}):} For every field $\field$, every normalized spectral point $\phi \in \Spec(\ZZ/4\ZZ, \field)$, and every scale $c \ge 0$ respecting $\delta_{\phi, c}(\{i, i+1\}) \le 1$ ($i \in \ZZ/4\ZZ$),
+    \[
+      c\,w_\phi(Y_{F_{\mathrm{diag}}}) = \delta_{\phi, c}(\{0, 2\}) + \delta_{\phi, c}(\{1, 3\}) \le 2\sqrt{2} < 4.
+    \]
+    \item \emph{Hilbert attainment (\leanref{SquareGap.hilbert\_maximum}):} Over all real Hilbert spaces $H$ and placements $f \colon \ZZ/4\ZZ \to H$ with $\|f(i) - f(i+1)\| \le 1$, the maximum of $\|f(0) - f(2)\| + \|f(1) - f(3)\|$ is attained and equals $2\sqrt{2}$ (achieved by the unit square in $\RR^2$).
+    \item \emph{Single-spectral-point attainment over every field (\leanref{SquareGap.certificate\_of\_plane}, \leanref{SquareGap.single\_price\_maximum}):} Over every field $\field$, the set $T_{\mathrm{single}}(\field)$ (\leanref{SquareGap.singlePrices}) of unit-edge-budget single-spectral-point diagonal scores attains its exact maximum
+    \[
+      \max T_{\mathrm{single}}(\field) = 2\sqrt{2} < 4,
+    \]
+    certified by an edge-saturating single spectral point realizing the planar unit square via the upstream planar spectral placement theorem \leanref{matrix\_spectral\_plane} (in \leanref{EveryField.lean}~\cite{openai2026euclidean}).
+  \end{enumerate}
+  \item \emph{No isometric spectral realization and squared distortion $\ge 2$ (\leanref{SquareGap.no\_cycle\_metric}, \leanref{spectral\_distortion}):} For every field $\field$, every $\phi \in \Spec(\ZZ/4\ZZ, \field)$, and every $c \in \RR$, the pair prices $\delta_{\phi, c}(\{i,j\})$ cannot coincide with the shortest-path metric $d_{C_4}(i,j)$.
+  More quantitatively, whenever $d_{C_4}(i,j) \le \delta_{\phi, c}(\{i,j\}) \le D \cdot d_{C_4}(i,j)$ for all $i, j \in \ZZ/4\ZZ$, we have $D^2 \ge 2$ (so distortion $D \ge \sqrt{2}$ for $D \ge 0$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(\emph{Part~(i).})
+The two proper cuts $S_1 = \{0, 1\}$ and $S_2 = \{1, 2\}$ have disjoint boundaries $\CutBdry S_1 = \{e_1, e_3\}$ and $\CutBdry S_2 = \{e_0, e_2\}$ partitioning $\Edges(C_4)$, and both cuts split both diagonal supports $\{0, 2\}$ and $\{1, 3\}$, so $h_{F_{\mathrm{diag}}}(S_1) = h_{F_{\mathrm{diag}}}(S_2) = 2$ (\leanref{SquareGap.first\_demand}, \leanref{second\_demand}).
+Adding the two cut constraints shows that every primal-feasible $x \in \RR_{\ge 0}^{\Edges}$ satisfies $\sum_{e=0}^{3} x_e \ge 2 + 2 = 4$, whence $L_{C_4}(h_{F_{\mathrm{diag}}}) \ge 4$ (\leanref{SquareGap.cut\_lower}).
+On the other hand, each diagonal pair lies at distance $2$ in $C_4$, so $\RouteCost(F_{\mathrm{diag}}) = 2 + 2 = 4$ (\leanref{SquareGap.routingCost}).
+Combining with \cref{prop:routing-bounds}, \cref{thm:asymptotic-eq-spectral}(iii), and \cref{cor:arith-sandwich} forces equality at $4$ throughout.
+
+(\emph{Part~(ii).})
+Let $d(i,j) := \delta_{\phi, c}(\{i,j\})$.
+By \cref{prop:cat0-realization}(ii) (\leanref{SpectralPoint.quadrilateral}), $d$ satisfies the squared quadrilateral inequality~\eqref{eq:sq-quad}.
+Since $0 \le d(i, i+1) \le 1$ for every $i \in \ZZ/4\ZZ$,
+\[
+  d(0, 2)^2 + d(1, 3)^2
+  \le d(0, 1)^2 + d(1, 2)^2 + d(2, 3)^2 + d(3, 0)^2
+  \le 4.
+\]
+By Cauchy--Schwarz (i.e., $(d(0,2) - d(1,3))^2 \ge 0$),
+\[
+  \bigl(d(0, 2) + d(1, 3)\bigr)^2 \le 2\bigl(d(0, 2)^2 + d(1, 3)^2\bigr) \le 8,
+\]
+and hence $c\,w_\phi(Y_{F_{\mathrm{diag}}}) = d(0, 2) + d(1, 3) \le 2\sqrt{2} < 4$ (\leanref{SquareGap.quadrilateral\_le}).
+In any real Hilbert space $H$, the identity $0 \le \|(f(0) - f(1)) + (f(2) - f(3))\|^2$ directly implies~\eqref{eq:sq-quad} (\leanref{innerProduct\_quadrilateral}), yielding the same upper bound $2\sqrt{2}$, which is attained by the planar unit square $f(0) = (0,0)$, $f(1) = (1,0)$, $f(2) = (1,1)$, $f(3) = (0,1)$ in $\RR^2$ (\leanref{SquareGap.square\_attains}), proving~(ii)(b).
+For~(ii)(c), because the planar unit square $f \colon \ZZ/4\ZZ \hookrightarrow \RR^2$ is injective (\leanref{SquareGap.square\_injective}), any planar spectral placement price system $P$ on $\RR^2$ over $\field$ produces via \leanref{exists\_point\_diagonal\_map} a single normalized spectral point $(\phi, c)$ with $c \ge 0$ satisfying $\delta_{\phi, c}(\{i, j\}) = \|f(i) - f(j)\|_2$, hence saturating all four unit edge budgets and achieving $c\,w_\phi(Y_{F_{\mathrm{diag}}}) = 2\sqrt{2}$ (\leanref{SquareGap.certificate\_of\_plane}).
+Instantiating $P$ over an arbitrary field $\field$ via upstream \leanref{matrix\_spectral\_plane} (in \leanref{EveryField.lean}~\cite{openai2026euclidean}) and combining with the upper bound~(ii)(a) gives $\max T_{\mathrm{single}}(\field) = 2\sqrt{2}$ (\leanref{SquareGap.single\_price\_maximum}).
+
+(\emph{Part~(iii).})
+In the shortest-path metric $d_{C_4}$, the four edges have length $1$ and the two diagonals have length $2$ (\leanref{Network.unitCycle4.side}, \leanref{diagonal}), so
+\[
+  d_{C_4}(0, 2)^2 + d_{C_4}(1, 3)^2 = 8 > 4 = \sum_{i=0}^{3} d_{C_4}(i, i+1)^2,
+\]
+violating~\eqref{eq:sq-quad} and ruling out any isometric realization by $\delta_{\phi, c}$ (\leanref{Network.unitCycle4.not\_squaredQuadrilateral}).
+If $d_{C_4}(i,j) \le d(i,j) \le D \cdot d_{C_4}(i,j)$ for all $i, j$, then $d(i,j) \ge 0$, $d(0,2)^2, d(1,3)^2 \ge 4$, and $d(i, i+1)^2 \le D^2$, so~\eqref{eq:sq-quad} forces $8 \le 4 D^2$, i.e., $D^2 \ge 2$ (\leanref{Network.unitCycle4.distortion\_sq\_ge\_two}).
+\end{proof}
+
+Notice how the proof of \cref{prop:four-cycle-gap}(ii) cleanly separates the lightweight $\CATZero$ upper bound~(a) and Hilbert attainment~(b) from the deep planar-existence input \leanref{matrix\_spectral\_plane} (in \leanref{EveryField.lean}) used solely for field-uniform single-point attainment~(c).
+
+This establishes a clear structural contrast between four sites and five sites.
+On $C_4$, \emph{multiple} spectral points (the two disjoint cuts $S_1$ and $S_2$) must be combined in the dual of~\eqref{eq:spectral-feasible} to certify the true optimum $4$, because $\CATZero$ curvature caps every individual spectral point at $\max T_{\mathrm{single}}(\field) = 2\sqrt{2}$; yet the full spectrum still cannot improve upon the cut cone $\CUT_4$, and single-shot routing already achieves the optimum (\cref{cor:four-point-single-shot}).
+At five sites on $\Ktt$ (\cref{sec:five-point}), the picture inverts: a \emph{single} non-Hilbertian $\CATZero$ spectral point---arising from the three-page Euclidean book, whose pairwise distance matrix is rigidly forced by optimality (\cref{cor:single-price-rigidity})---strictly outperforms every linear combination of cuts, while Hilbert embeddings drop strictly below the cut bound, and the governing five-point inequality is logically incomparable with the squared-quadrilateral bound used on $C_4$ (\cref{thm:q-f-incomparable}).

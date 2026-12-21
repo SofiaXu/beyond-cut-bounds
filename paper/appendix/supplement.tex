@@ -1,0 +1,191 @@
+\section{Counterexample Quick-Reference}\label{app:counterexamples}
+\label{app:supplement}
+
+The counterexample identifiers follow Section~7 of \href{\NATGRepoURL/blob/\NATGSnapshotSHA/artifact-map.md}{\texttt{artifact-map.md}} in the accompanying Lean~4 repository. The identifiers \texttt{CE4}--\texttt{CE5} and \texttt{CE10}--\texttt{CE18} are reserved for companion projects.
+\Cref{tab:counterexamples} summarizes the eight Lean~4 kernel-verified counterexamples featured in this article; exact parameters, exhaustive exact-rational verification counts (where applicable), and Lean declarations follow below.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Quick-reference catalog of Lean~4 kernel-verified counterexamples featured in this article (canonical identifiers indexed in \texttt{artifact-map.md}, Section~7).}
+  \label{tab:counterexamples}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{1.66in}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Phenomenon ruled out} & \textbf{Key quantitative gap} & \textbf{Primary Lean entry} \\
+    \midrule
+    \texttt{CE1} & Continuous LP $=$ 1-shot integral cost & $\CutLP = \tfrac{3}{2} < 2 = \min \Price$ ($K_3$) & \leanref{Triangle.binary\_gap} \\
+    \texttt{CE2} & Single spectral point $=$ full spectrum & $\max T_{\mathrm{single}} = 2\sqrt{2} < 4 = \Csp$ ($C_4$) & \leanref{SquareGap.single\_price\_maximum} \\
+    \texttt{CE3} & $\varepsilon_n\to 0, q_n\to\infty$ alone preserve rank & $\rank(Z_n) = 1$; single-cut $1-\alpha$ & \leanref{DyadicCollapse.rank\_one} \\
+    \texttt{CE6} & Swapping $\forall S\,\exists i$ in ordinary sums & $\max_i \mathrm{score} + 2 < \mathrm{score}(T+U)$ & \leanref{SumGap.ordinary\_gap} \\
+    \texttt{CE7} & Pairwise cut LP $=$ exact asymp.\ cost & $\sqrt{31} < 6 < 2\sqrt{10} < 8$ ($\Ktt$) & \leanref{K23.strict\_gap} \\
+    \texttt{CE8} & Unweighted $Q \Rightarrow 3T \le \sqrt{10}\,W$ & $3T = 342 > 108\sqrt{10}$ ($\max T/W = \tfrac{19}{18}$) & \leanref{K23.Quadrilateral.violates} \\
+    \texttt{CE9} & $\tfrac{1}{n}\log_2(1+b_n/q_n)\to 0$ preserves rel.\ rank & $\{u\}$-cut rank $= 4^n / 2$ ($n \ge 1$) & \leanref{K23.RankLoss.weak\_denominator} \\
+    \texttt{CE19} & $3T \le \sqrt{10}\,W \Rightarrow$ unweighted $Q$ & $C_4^+\in\CUT_5$: $T \le W$, $Q$ fails $8 > 4$ & \leanref{K23.LeafCycle.incomparable} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{description}[leftmargin=1.2em,style=nextline,itemsep=4pt]
+  \item[\texttt{CE1} (Unit-triangle single-shot integrality gap; \leanref{Triangle.lean}).]
+  On the unit triangle ($\Sites = \{0,1,2\}$, three unit-price edges) with a single $3$-way binary shared label (\leanref{Triangle.binary}), every proper cut has demand $1$, giving $\CutLP = 3/2$ (with $x_e = 1/2$ and dual weights $1/2$ on singleton cuts).
+  Any positive-integer single-resource realization $D \in \NN_{>0}^3$ requires $\prod_{e \in \CutBdry\{i\}} D_e \ge 2$ for each $i$, forcing at least two edges to satisfy $D_e \ge 2$ and hence $\min \Price(D) = 2$ (attained along a $2$-edge path).
+  More generally, for any full-support family of non-square total dimension $d = \prod_j d_j$ and $k = \lfloor\sqrt{d}\rfloor$, every single resource satisfies $\Price(D) \ge \log_2(d(k+1)) > \frac{3}{2}\log_2 d = \CutLP$.
+  Lean declarations: \leanref{Triangle.binary\_gap}, \leanref{Triangle.binary\_minimum}, \leanref{Triangle.nonsquare\_gap}.
+
+  \item[\texttt{CE2} (Unit $4$-cycle single-price attainment and isometric-embedding gap; \leanref{SquareGap.lean}, \leanref{CATZero.lean}, \leanref{K23.lean}).]
+  On the unit $4$-cycle $C_4$ with vertices $0,1,2,3$ and two independent binary diagonal demands $\{0,2\}, \{1,3\}$ (\leanref{SquareGap.diagonals}), the two disjoint-boundary cuts $\{0,1\}$ and $\{1,2\}$ force $\CutLP = \min \mathcal{A}_{C_4} = \RouteCost = \Csp = \Cinf = \Carith = 4$.
+  Yet the squared-quadrilateral inequality (\leanref{SpectralPoint.quadrilateral}) forces $d_{02}^2 + d_{13}^2 \le d_{01}^2 + d_{12}^2 + d_{23}^2 + d_{30}^2 \le 4$, so every single edge-price-feasible spectral point ($c \ge 0$) and every real Hilbert embedding satisfies $d_{02} + d_{13} \le 2\sqrt{2} < 4$.
+  Both upper bounds are attained: the planar unit square attains $\max T_{\mathrm{Hilbert}} = 2\sqrt{2}$ (\leanref{SquareGap.hilbert\_maximum}), and planar spectral placement realizes the unit square over every field $\field$ to attain $\max T_{\mathrm{single}}(\field) = 2\sqrt{2}$ (\leanref{SquareGap.certificate\_of\_plane}, \leanref{SquareGap.single\_price\_maximum}).
+  Moreover, the shortest-path metric of $C_4$ ($d_{02}^2 + d_{13}^2 = 8 > 4$) admits no isometric realization as rescaled spectral pair prices over any field $\field$, and any non-contracting spectral embedding has squared distortion $D^2 \ge 2$.
+  Lean declarations: \leanref{SquareGap.minimum}, \leanref{SquareGap.hilbert\_maximum}, \leanref{SquareGap.certificate\_of\_plane}, \leanref{SquareGap.single\_price\_maximum}, \leanref{SquareGap.spectral\_price}, \leanref{SquareGap.arithmetic\_price}, \leanref{SquareGap.no\_cycle\_metric}, \leanref{SquareGap.spectral\_distortion}, \leanref{SquareGap.single\_price\_gap}.
+
+  \item[\texttt{CE3} (Dyadic denominator rank-$1$ collapse and asymptotic single-cut binary tradeoff; \leanref{Arithmetic/Counterexample.lean}, \leanref{Arithmetic/Sharpness.lean}).]
+  (i)~\emph{Rank-$1$ collapse:} on the identity matrix $I_{2^n}$ ($n \ge 1$), set $Z_{ij} = 2^{n(i-j)}$, $A_{ij} = -\mathbf{1}_{i > j} Z_{ij}$, and $E_{ij} = -\mathbf{1}_{i < j} Z_{ij}$.
+  Then $I_{2^n} = Z + A + E$ with divisibility exponent $q_n = n$, denominator exponent $b_n = n(2^n - 1)$, and relative error $\FrobNorm{E}^2 / \FrobNorm{I_{2^n}}^2 \le 1/(4^n - 1) \to 0$, yet $Z$ is a nonzero outer product of rank $1$, giving zero logarithmic rank rate.
+  (ii)~\emph{Asymptotic single-cut tradeoff:} for any integers $m \ge 1$, $q \ge 1$, and $1 \le t \le 2^q$, taking $m$ diagonal blocks of order $t$ with geometric ratio $2^q$ yields $b = q(t-1)$ (so $1 + b/q = t$), squared relative error $\le 1/(4^q - 1)$, and relative rank $1/t$ (the $t=2$ case is equivalent up to transpose and signs to~\cite{feng2026arithmetic}, \S4.2).
+  For any $\alpha \in [0,1]$ and $n \ge 1$, setting $k = \lfloor \alpha n \rfloor$, $t = 2^k$, $m = 2^{n-k}$, and $q = n$ on $I_{2^n}$ yields vanishing relative error, denominator loss rate $\log_2(1+b_n/q_n)/n \to \alpha$, and single-cut binary logarithmic rank rate $(\log_2 \rank Z_n)/n \to 1 - \alpha$ (matching Level~B in \cref{rem:sharpness-levels}, without asserting general multi-cut achievability of $\CutLP(h_F - \alpha)$).
+  Lean declarations: \leanref{DyadicCollapse.rank\_one}, \leanref{DyadicCollapse.relative\_error\_tendsto}, \leanref{DyadicCollapse.log\_rank\_rate\_zero}, \leanref{DyadicBlocks.fixed\_size}, \leanref{DyadicBlocks.binary\_tradeoff}.
+
+  \item[\texttt{CE6} (Three-site ordinary-sum cut-selection obstruction; \leanref{SumGap.lean}).]
+  Formalizing the three-site obstruction of~\cite{openai2026arithmetic}, consider $\Sites = \{0,1,2\}$ over any field $\field$ and any integer $d > 1$.
+  Place an independent $d$-ary shared label on $\{0,1\}$ and another on $\{1,2\}$ in locally disjoint blocks of a common coordinate format, yielding two tensors $T_1, T_2$ whose ordinary sum is $T_1 + T_2$.
+  Across the threshold cuts $\{0\}$ and $\{2\}$, the summands have cut-rank pairs $(d,1)$ and $(1,d)$ (each with log-rank sum $\log_2 d$), whereas $T_1 + T_2$ has cut-rank pair $(d+1, d+1)$ (log-rank sum $2\log_2(d+1) > \log_2 d + 2$ since $(d+1)^2 > 4d$ for $d > 1$).
+  Thus the quantifier order $\forall S\,\exists i$ in ordinary-sum lower bounds cannot be strengthened to $\exists i\,\forall S$.
+  Lean declaration: \leanref{SumGap.ordinary\_gap}.
+
+  \item[\texttt{CE7} (Five-site $\Ktt$ strict four-way separation; \leanref{K23.lean}).]
+  Full statement and proof appear in \Cref{sec:five-point} (\Cref{thm:k23-separation}); Lean declaration: \leanref{K23.strict\_gap}.
+
+  \item[\texttt{CE8} (Five-point unweighted squared-quadrilateral counterexample to $3T \le \sqrt{10}\,W$; \leanref{K23/Quadrilateral.lean}).]
+  On $\Sites = \{a,b\} \sqcup \{u,v,w\}$, define the symmetric zero-diagonal integer metric
+  \[
+    d_{ab} = 12,\qquad
+    d_{uv} = d_{vw} = d_{wu} = 34,\qquad
+    d_{ax} = 19,\quad d_{bx} = 17 \quad (x \in \{u,v,w\}).
+  \]
+  Exhaustive exact verification confirms $0/125$ triangle violations and $0/625$ violations of the unweighted squared-quadrilateral inequality $Q$ (with $24$ distinct tight equalities $12^2 + 34^2 = 1300 = 2(19^2 + 17^2)$), while Berg--Nikolaev's $\mathrm{cosq} \le 1$ fails on $24/625$ ordered $4$-tuples ($\max \mathrm{cosq} = 325/323$).
+  On the $12$ assignments mapping $\{a,b\}$ to $\{a,b\}$ and $\{u,v,w\}$ to $\{u,v,w\}$ ($12/3125$ violations of $F$), $T = 12 + 3 \cdot 34 = 114$ and $W = 3(19 + 17) = 108$, giving $\max_{W > 0} T/W = 19/18$ and
+  \[
+    (3T)^2 = 342^2 = 116{,}964 > 116{,}640 = 108^2 \cdot 10 = (\sqrt{10}\,W)^2.
+  \]
+  By \Cref{thm:cat0-five-point}, \texttt{CE8} admits no nonnegative-rescaled spectral realization ($c \ge 0$) over any field $\field$.
+  Lean declarations: \leanref{K23.Quadrilateral.passes}, \leanref{K23.Quadrilateral.violates}, \leanref{K23.Quadrilateral.no\_spectral\_realization}.
+
+  \item[\texttt{CE9} (Weak-denominator $\Ktt$ rank-halving; \leanref{K23/RankLoss.lean}).]
+  On $n \ge 1$ copies of the $\Ktt$ target over $\RR$ and any $q \ge 1$ (and algebraically $q = 0$ with $\varepsilon = 1$), replace only the first $uv$ binary identity factor by the rank-$1$ outer product
+  \[
+    Z_* = \begin{pmatrix} 1 & 2^{-q} \\ 2^q & 1 \end{pmatrix}
+        = \begin{pmatrix} 1 \\ 2^q \end{pmatrix} \begin{pmatrix} 1 & 2^{-q} \end{pmatrix},
+  \]
+  canceling the bottom-left entry $2^q$ in $A$ and the top-right entry $2^{-q}$ in $E$ while leaving the remaining $4n - 1$ labels intact.
+  Setting $b_n = q_n = n + 1$ yields relative Frobenius error bound $\varepsilon_n = 2^{-(n+1)} \to 0$ (exact ratio $2^{-(n+1)}/\sqrt{2}$) and vanishing logarithmic denominator loss $\log_2(1 + b_n/q_n)/n = 1/n \to 0$.
+  At every $n \ge 1$, the flattening rank on cut $\{u\}$ is $4^n/2$ (half the target rank), and every spectral price loses exactly one $uv$ label $\delta_{\phi,c}(\{u,v\})$.
+  Because $Z_n \Restricts Y_n$ via local maps, any resource realizing $Y_n$ also realizes $Z_n$, while the $O(1)$ per-block spectral loss preserves the full asymptotic spectral price $2\sqrt{10}$ in this specific sequence.
+  Lean declarations: \leanref{K23.RankLoss.half\_rank}, \leanref{K23.RankLoss.weak\_denominator}.
+
+  \item[\texttt{CE19} (Leaf-augmented $4$-cycle $C_4^+$: reverse counterexample establishing $Q \not\Leftrightarrow F$; \leanref{K23/LeafCycle.lean}).]
+  Let $C_4^+$ be the unweighted $5$-vertex graph obtained by attaching a pendant leaf $0\text{--}4$ to the $4$-cycle $0\text{--}1\text{--}2\text{--}3\text{--}0$, with shortest-path distance matrix on $\{0,1,2,3,4\}$:
+  \[
+    D_{C_4^+} = \begin{pmatrix}
+      0 & 1 & 2 & 1 & 1 \\
+      1 & 0 & 1 & 2 & 2 \\
+      2 & 1 & 0 & 1 & 3 \\
+      1 & 2 & 1 & 0 & 2 \\
+      1 & 2 & 3 & 2 & 0
+    \end{pmatrix}.
+  \]
+  This metric belongs to the five-point cut cone $\CUT_5$ via the exact three-cut decomposition
+  \[
+    d(i, j) = \delta_{\{1,2\}}(i, j) + \delta_{\{2,3\}}(i, j) + \delta_{\{4\}}(i, j)
+    \qquad \forall i, j \in \{0,1,2,3,4\}.
+  \]
+  For any elementary cut pseudometric $\delta_S$ and any ordered $5$-tuple $(a,b,u,v,w)$ (allowing repetitions), setting $r = \mathbf{1}_{a \in S} + \mathbf{1}_{b \in S}$ and $s = \mathbf{1}_{u \in S} + \mathbf{1}_{v \in S} + \mathbf{1}_{w \in S}$ yields the exact slack identity $W(\delta_S) - T(\delta_S) = (r - s)(r - s + 1) \ge 0$ (\leanref{cutDist\_five\_point\_slack}).
+  Consequently, $C_4^+$ satisfies $T \le W$ and hence $3T \le \sqrt{10}\,W$ on all $5^5 = 3{,}125$ ordered $5$-tuples ($0$ violations; exact $\max_{W > 0} T/W = 1$, attained on $978$ tuples including $24$ distinct permutations such as $(0,2,1,3,4)$ with $T = W = 8$, and all $5$ tuples with $W = 0$ have $T = 0$).
+  Yet $C_4^+$ violates $Q$ on $16/625$ ordered $4$-tuples---the $8$ dihedral orderings of $(0,1,2,3)$ ($2^2 + 2^2 = 8 > 4 = 1^2+1^2+1^2+1^2$) and the $8$ dihedral orderings of $(4,1,2,3)$ ($3^2 + 2^2 = 13 > 10$)---and therefore admits no spectral realization $\delta_{\phi,c}$ over any field $\field$ and any $c \in \RR$.
+  Combined with \texttt{CE8}, \texttt{CE19} establishes logical incomparability of $Q$ and $F$ on finite five-point metric spaces (\Cref{thm:q-f-incomparable}).
+  Lean declarations: \leanref{K23.LeafCycle.metric}, \leanref{cut\_decomposition}, \leanref{five\_point\_strong}, \leanref{five\_point}, \leanref{violates\_quadrilateral}, \leanref{no\_spectral\_realization}, \leanref{incomparable}.
+\end{description}
+
+\section{Reproducibility and Lean 4 Artifact Guide}\label{app:reproducibility}
+
+The main theorems and counterexamples in this article are backed by a Lean~4~\cite{demoura2021lean4,mathlib2020lean} verification repository that is \emph{version-pinned with a preparation script}, using a fixed toolchain, pinned upstream commits, SHA-256 source manifests, and an automated transitive axiom audit.
+The public proof repository is \href{\NATGRepoURL}{\texttt{\NATGRepoURL}}.
+This article uses commit \href{\NATGRepoURL/tree/\NATGSnapshotSHA}{\texttt{\NATGSnapshotSHA}}.
+The \href{\NATGRepoURL/blob/\NATGSnapshotSHA/artifact-map.md}{\texttt{artifact-map.md}} file at that commit links the results to their Lean declarations and source lines.
+
+\subsection{Evidence Boundary, Pinned Dependencies, and Audit Totals}
+
+To keep the scope of machine verification explicit, claims in this article fall into four clearly separated tiers:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+  \item \emph{Lean~4 kernel-verified results:} every theorem, proposition, corollary, lemma, and counterexample listed in \Cref{tab:theorem-map}, \Cref{tab:counterexamples}, and \texttt{artifact-map.md}, checked under \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}.
+  \item \emph{External exact-rational enumerations (not Lean-verified):} the auxiliary five-point integer metric passing both $Q$ and $\mathrm{cosq} \le 1$ while violating $F$ (\Cref{tab:q-f-counts}, Row~3) and the exhaustive tuple counts cross-checked by \leanref{scripts/verify\_counterexamples.py} and \leanref{scripts/small\_cases.py}.
+  \item \emph{Analytic remarks (not Lean-verified):} the local second-order perturbation calculation around the three-page book extremizer in \Cref{sec:five-point}, the illustrative zero-price semi-infinite LP non-attainment example in \Cref{sec:framework}, the single-coordinate $\sqrt{1 - 16^{-n}}$ observation in \Cref{sec:open-problems}, and the heuristic selector-overhead range ($\sqrt{10}/2 \le \kappa^* \le 11/\sqrt{10}$) and exact-support Shannon-entropy bound $\Price(D) \ge 7n$ for entrywise-nonnegative local maps in \Cref{sec:open-problems}.
+  \item \emph{Open conjectures and conditional hypotheses:} \Cref{conj:k23-norm-arith}, the finite book-entropy hypotheses~\eqref{eq:book-entropy-norm}--\eqref{eq:book-entropy-two-error} inside \Cref{thm:conditional-book-entropy} (the \emph{implication} is Lean-verified; the hypotheses are open), the asymmetric $\Ktt$ conjecture on $(3/\sqrt{8}, 5/4]$ and $\lambda \ge 5/4$, and the broader open directions in \Cref{sec:open-problems}.
+\end{enumerate}
+
+\Cref{tab:versions} records the exact software versions and commits pinned in \leanref{lean-toolchain}, \leanref{lakefile.lean}, \leanref{vendor/lakefile.toml}, \leanref{lake-manifest.json}, and \leanref{scripts/prepare\_spectral.py}.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Pinned toolchain and upstream dependencies of the Lean~4 artifact.}
+  \label{tab:versions}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Component} & \textbf{Pinned version / commit} & \textbf{License} & \textbf{Role} \\
+    \midrule
+    Lean~4~\cite{demoura2021lean4} & \texttt{v4.34.1} (\texttt{5045d0056413}) & Apache~2.0 & Kernel \& elaborator \\
+    Mathlib4~\cite{mathlib2020lean} & \texttt{d13f23b723b8} & Apache~2.0 & Standard math library (not enumerated by \leanref{Audit}) \\
+    \texttt{openai/math} & \texttt{d8a83e95f278} & Apache~2.0 & Core vendored (163) + book/robust (7,206) \\
+    \texttt{fixed-point-theorems-lean4} & \texttt{770940ddf987} & MIT & Strict spectral comparison (5 files) \\
+    \texttt{ZIB-IOL/lemmata} & \texttt{a2dd430f283f} & Upstream & Upstream FockCircuits (21 patched files) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Module Accounting and Transitive Audit Coverage.}
+We explicitly distinguish four layers of Lean modules in this snapshot (99 local Lean source files, excluding the Lake configuration):
+(i)~\textbf{97 local modules} under \leanref{NetworkArithmeticTensorGeometry/} transitively imported and audited by \leanref{Audit.lean} (100\% coverage of local research modules, totaling \textbf{2,071} local declarations);
+(ii)~\leanref{NetworkArithmeticTensorGeometry/Audit.lean} itself (making \textbf{98} local \texttt{.lean} files under \leanref{NetworkArithmeticTensorGeometry/});
+(iii)~the root entry module \leanref{NetworkArithmeticTensorGeometry.lean}; and
+(iv)~upstream dependencies, comprising \textbf{7,369} audited \leanref{OAI} modules (\textbf{228,465} declarations), \textbf{5} audited \leanref{FixedPointTheorems} modules (\textbf{328} declarations), \textbf{37} audited \leanref{Lemmata} modules (\textbf{1,905} declarations), plus pinned unmodified Mathlib4 (trusted standard library, not enumerated per declaration).
+Across all four audited non-Mathlib packages, the automated \leanref{Lean.collectAxioms} check verifies \textbf{7,508 modules} and \textbf{232,769 declarations} (with \textbf{517} \texttt{\#print axioms} checks across local files, including 57 centralized in \leanref{Audit.lean}), permitting strictly subsets of \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}.
+Running \texttt{lake build} at the repository root also invokes the preparation script automatically before compiling the local modules.
+
+\subsection{Verification Commands and Hardware Requirements}
+
+From the root directory of the pinned repository snapshot, the complete formalization, checksum manifests, transitive axiom audit, and exact-rational corroborative scripts can be reproduced with:
+{\small
+\begin{verbatim}
+./scripts/prepare.sh
+lake exe cache get
+(cd vendor && sha256sum --quiet -c SHA256SUMS)
+(cd .lake/openai-math && sha256sum --quiet -c ../../vendor/SPECTRAL_SHA256SUMS)
+lake build
+lake env lean NetworkArithmeticTensorGeometry/Audit.lean
+python3 scripts/verify_counterexamples.py
+python3 scripts/small_cases.py
+\end{verbatim}
+}
+
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Upstream assembly, preparation script, and SHA-256 integrity.}
+  The script \leanref{scripts/prepare.sh} invokes \leanref{scripts/prepare\_spectral.py} to verify the 163 vendored \leanref{openai/math} modules and 5 \leanref{fixed-point} modules (171/171 entries in \leanref{vendor/SHA256SUMS} including licenses and the \texttt{lemmata} patch), stage and SHA-256-verify the 7,206 additional pinned \leanref{OAI} modules (7,087 spectral-book modules plus 119 robust-price modules, totaling 46,411,412 bytes in \leanref{vendor/SPECTRAL\_SHA256SUMS}, for 7,369 \leanref{OAI} modules in total) into \leanref{.lake/openai-math/OAI}, and apply \leanref{vendor/openai-math/patches/lemmata-lean4341.patch} idempotently to \leanref{.lake/packages/lemmata}.
+  Setting \leanref{NATG\_MATH\_ARCHIVE} to a local copy of \leanref{math-d8a83e95f2784780115951f4e26343f0de305676.tar.gz} avoids fetching the pinned source files from GitHub, while a fully offline build in an empty-cache environment also requires pre-fetched Lake/Mathlib caches.
+  \item \textbf{Peak RAM warning (\texttt{BorderVNP}).}
+  Building the upstream planar/book existence chain \leanref{OAI.LinearAlgebra.SpectralBooks.EveryField} transitively compiles \leanref{BorderVNP}, which can exceed \textbf{16\,GiB of peak RAM} during a cold build.
+  On memory-constrained hosts, cap build parallelism (for example, \texttt{taskset -c 0-3 lake build} or \texttt{LEAN\_NUM\_THREADS=1 lake build}) while reusing compiled \texttt{.olean} caches, or build on a machine with at least 32\,GiB of RAM.
+  \item \textbf{Transitive axiom audit.}
+  \leanref{NetworkArithmeticTensorGeometry/Audit.lean} executes a metaprogram calling \leanref{Lean.collectAxioms} on every declaration (including private lemmas and auxiliary definitions) in every imported module of \leanref{NetworkArithmeticTensorGeometry}, \leanref{OAI}, \leanref{FixedPointTheorems}, and \leanref{Lemmata}.
+  Any occurrence of an axiom outside \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}---including \leanref{sorryAx} or \leanref{Lean.ofReduceBool} from \texttt{native\_decide}---causes the build to fail immediately.
+  \item \textbf{Classical choice and noncomputability.}
+  The existence of spectral points, finite dual spectral certificates (\Cref{thm:finite-certificate}), $\CATZero$ metric completions, paired spectral prices (\Cref{thm:price-transfer}), and synchronized ultrafilter limits (\Cref{thm:k23-real-divisible,thm:k23-ordsum-divisible}) relies on \leanref{Classical.choice}; these constructions provide mathematical existence and lower-bound certificates rather than executable search algorithms.
+  \item \textbf{Independent exact-rational verification scripts.}
+  The standalone standard-library Python script \leanref{scripts/verify\_counterexamples.py} uses strictly arbitrary-precision integers and \texttt{fractions.Fraction} (zero floating-point operations) to cross-check all tuple counts for \texttt{CE8}, \texttt{CE19} ($C_4^+$), the $2^5 \times 5^5 = 100{,}000$ cut-cone slack identities, the non-Lean auxiliary five-point metric passing $\mathrm{cosq} \le 1$ while failing $F$ (\Cref{tab:q-f-counts}, Row~3), and the $\Ktt$ cut-covering multiplicities.
+  The second standalone script \leanref{scripts/small\_cases.py} cross-checks small-scale flattenings, four-point cut decompositions, LP certificates, and Hilbert attainment.
+  All Python scripts are purely corroborative and are never injected into Lean.
+\end{itemize}

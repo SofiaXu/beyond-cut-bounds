@@ -1,0 +1,110 @@
+\begingroup
+\scriptsize
+\let\small\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.02}
+\setlength{\aboverulesep}{0.28ex}
+\setlength{\belowrulesep}{0.32ex}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.19in}>{\raggedright\arraybackslash}p{1.39in}>{\raggedright\arraybackslash}p{2.52in}>{\raggedright\arraybackslash}p{1.08in}@{}}
+\caption{Summary mapping from the kernel-verified main theorems and counterexamples in this article to exact Lean~4 declarations under namespace \leanref{NATG} (source modules in parentheses). Every listed entry is verified in the version-pinned Lean~4 artifact using only \{\leanref{propext}, \leanref{Classical.choice}, \leanref{Quot.sound}\}; external exact-rational enumerations (\Cref{tab:q-f-counts}, Row~3) and the local second-order calculation (\Cref{sec:five-point}) are not included here. \Cref{app:reproducibility} identifies the snapshot and locates \texttt{artifact-map.md}, which lists the declarations and source locations.}
+\label{tab:theorem-map} \\
+\toprule
+\textbf{Paper Result} & \textbf{Statement / Value} & \textbf{Lean Declaration (\leanref{NATG.*}) \& Module} & \textbf{Key Hypotheses} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table~\thetable\ (continued)}} \\
+\toprule
+\textbf{Paper Result} & \textbf{Statement / Value} & \textbf{Lean Declaration (\leanref{NATG.*}) \& Module} & \textbf{Key Hypotheses} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Cut LP duality (\cref{thm:cut-lp-duality}) &
+  Primal min $=$ dual max, attained &
+  \leanref{CutLP.strong\_duality} (\leanref{CutLP}); \leanref{Network.cutBound\_eq\_dual} (\leanref{CutOptimization}) &
+  Finite $\Sites,\Edges$, $p_e\ge 0$, connected \\
+Tree exactness (\cref{thm:tree-exact}) &
+  $\CutLP=\Carith=\Csp=\Cinf=\RouteCost$ &
+  \leanref{Network.tree\_exact\_cost} (\leanref{TreeCost}); \leanref{Network.arithmetic\_tree} (\leanref{Optimal}) &
+  \leanref{N.skeleton.IsTree}, any $\field$ ($\RR$ for $\Carith$) \\
+Spectral char.\ (\cref{thm:asymptotic-eq-spectral}) &
+  $\Cinf(X)=\Csp(X)$ &
+  \leanref{Network.rate\_iff\_spectral} (\leanref{SpectralCost}); \leanref{Network.asymptoticCost\_eq\_spectralCost} (\leanref{Asymptotic}) &
+  $X\neq 0$, nonempty $\Sites$, any $\field$ \\
+Finite dual cert.\ (\cref{thm:finite-certificate}) &
+  $\le |\Edges|$ indep.\ spec.\ pts; strong duality; $p_e>0$ primal opt. &
+  \leanref{Network.exists\_finite\_spectral\_certificate\_independent}, \leanref{spectralCost\_eq\_sSup\_finiteDual}, \leanref{spectralCost\_attained\_of\_price\_pos}, \leanref{complementary\_slackness} (\leanref{FiniteCertificate}) &
+  Finite $\Sites,\Edges$, $p_e\ge 0$, any $\field$, any $X$ (incl.\ $X=0$, $|\Sites|=1$) \\
+Two-error flattening (\cref{thm:two-error-flattening}) &
+  Rank \& cut-LP lower bounds; $\CutLP\le\Carith\le\Cinf$ &
+  \leanref{SharedFamily.rank\_two\_errors} (\leanref{Blocks}); \leanref{Network.bounded\_error\_cost\_rate} (\leanref{Refinement}); \leanref{Network.arithmetic\_bounds} (\leanref{Optimal}) &
+  $q\ge 1$, $b\ge 0$, $0\le\varepsilon<1$ (norm: $\varepsilon\ge 0$, $\RR/\CC$) \\
+\midrule
+Main Thm.~1 \& 1-shot (\cref{thm:four-point,cor:four-point-single-shot}) &
+  $|\Sites|\le 4$ pairwise: $\CutLP=\min\mathcal{A}_{\Net}=\RouteCost=\Csp=\Cinf=\Carith$ &
+  \leanref{FourPoint.cut\_decomposition}, \leanref{Network.cutBound\_eq\_routingCost\_of\_card\_le\_four}, \leanref{singleShot\_exact\_of\_card\_le\_four}, \leanref{asymptoticCost\_eq\_cutBound\_of\_card\_le\_four} (\leanref{FourPoint}) &
+  Nonempty $\Sites$, $|\Sites|\le 4$, $|U_j|\le 2$, $p_e\ge 0$, any $\field$ ($\RR$ for $\Carith$) \\
+Unit $C_4$ gap \& att.\ (\cref{prop:four-cycle-gap}, CE2) &
+  $\max T_{\mathrm{single}}=\max T_{\mathrm{Hilbert}}=2\sqrt{2}<4=\Csp$; $D^2\ge 2$ &
+  \leanref{SquareGap.hilbert\_maximum}, \leanref{certificate\_of\_plane} (\leanref{SquareGap}); \leanref{single\_price\_gap}, \leanref{spectral\_distortion} (\leanref{CATZero}); \leanref{single\_price\_maximum} (\leanref{K23}) &
+  Unit $C_4$, 2 diag.\ bits, any $\field$, $c\ge 0$ \\
+\midrule
+\CATZero{} 5-pt \& stability (\cref{thm:cat0-five-point,thm:cat0-quantitative,cor:near-extremizer}) &
+  $3T\le\sqrt{10}\,W$; $(\sqrt{10}-3)\Delta_{\max}^2\le D(\sqrt{10}\,W-3T)$ &
+  \leanref{K23.five\_point\_of\_segments}, \leanref{five\_point\_quantitative}, \leanref{five\_point\_imbalance\_bound}, \leanref{five\_point\_near\_extremizer} (\leanref{K23/Geometry}) &
+  Pseudometric w/ \leanref{HasCATZero\allowbreak Segments} (incl.\ $D=0$) \\
+Extremal \& single-price rigidity (\cref{thm:extremal-rigidity,cor:single-price-rigidity}) &
+  $3T=\sqrt{10}\,W\iff$ scaled \leanref{K23.place}; unit $T=2\sqrt{10}$ forces all 10 distances &
+  \leanref{K23.five\_point\_equality\_iff}, \leanref{five\_point\_extremal\_metric\_rigidity}, \leanref{optimal\_single\_price\_catZero\_rigidity}, \leanref{optimal\_single\_price\_spectral\_rigidity} (\leanref{K23/Rigidity}) &
+  \leanref{HasCATZero\allowbreak Segments}; spectral: any $\field$, $c\ge 0$ \\
+CE8, CE19 \& incomparability (\cref{prop:ce8,prop:ce19,thm:q-f-incomparable}) &
+  CE8 passes $Q$, fails $F$; CE19 ($C_4^+\in\CUT_5$) passes $T\le W$, fails $Q$; $Q\not\Leftrightarrow F$ &
+  \leanref{K23.Quadrilateral.passes}, \leanref{violates} (\leanref{K23/Quadrilateral}); \leanref{K23.LeafCycle.cut\_decomposition}, \leanref{five\_point\_strong}, \leanref{violates\_quadrilateral}, \leanref{incomparable} (\leanref{K23/LeafCycle}) &
+  5-pt integer metrics; no spec.\ real.\ (CE8: $c\ge 0$; CE19: $c\in\RR$) \\
+Hilbert max \& 3-page book (\cref{prop:hilbert-k23,prop:book-placement}) &
+  $\max T_{\mathrm{Hilbert}}=\sqrt{31}$; book cert.\ attains $2\sqrt{10}$ &
+  \leanref{K23.hilbert\_maximum}, \leanref{hilbert\_attains} (\leanref{K23/Geometry}); \leanref{K23.certificate\_of\_book} (\leanref{K23/Book}); \leanref{K23.book\_exists} (\leanref{K23}) &
+  Hilbert: real IPS; book: any $\field$ (via \leanref{OAI}) \\
+Main Thm.~2 (\cref{thm:k23-separation}, CE7) &
+  $\sqrt{31}<6<2\sqrt{10}<8$ on unit $\Ktt$ &
+  \leanref{K23.strict\_gap}, \leanref{K23.spectral\_minimum}, \leanref{K23.asymptotic\_price} (\leanref{K23}) &
+  Unit $\Ktt$, 4 intra-part bits, any $\field$ \\
+Asymmetric $\Ktt$ \& breakdown (\cref{thm:k23-weighted,prop:k23-weighted-breakdown}) &
+  $C_\infty=C_{\mathrm{sp}}=2\sqrt{\alpha^2+9\beta^2}$ ($8\alpha^2\le 9\beta^2$); fails for $\lambda>5/4$ &
+  \leanref{K23.weighted\_five\_point\_of\_segments}, \leanref{weighted\_five\_point\_quantitative}, \leanref{weighted\_asymptotic\_price\_general}, \leanref{weighted\_strict\_gap}, \leanref{weighted\_five\_point\_fails\_of\_gt\_five\_fourths}, \leanref{weighted\_asymptotic\_gt\_book\_of\_gt\_five\_fourths} (\leanref{K23/WeightedAsym}) &
+  Any $\field$; $k,m\ge 1$ (strict gap: $k,m>1$; breakdown: $m>1$, $5\beta<4\alpha$) \\
+\midrule
+Integral warm-up (\cref{prop:integral-warmup}) &
+  $\Price(D)/n\ge 2\sqrt{10}$ for integer local maps &
+  \leanref{SharedFamily.IntegralRestriction.mod\_two} (\leanref{IntegralRestriction}); \leanref{K23.integral\_divisible\_lower} (\leanref{K23}) &
+  $n\ge 1$, $q\ge 1$, integer local matrices \\
+Block pairing (\cref{lem:even-lift-amplification}) &
+  Even lift has no strict planar discount &
+  \leanref{NATG.robustPrice} (\leanref{Robust}); \leanref{NATG.target\_le\_of\_even\_lift} (\leanref{WireObstruction}) &
+  Planar wire/triple target, $2\mid (Y-T)$ \\
+Main Thm.~3A (\cref{thm:price-transfer}) &
+  Paired spectral selection $g_2(A)\le g_{\RR}(B)$ &
+  \leanref{PriceTransfer.protect} (\leanref{RealSelection}); \leanref{PriceTransfer.pair} (\leanref{PriceTransfer}); \leanref{Lift.plane} (\leanref{Plane}) &
+  Finite $I$ with $|I|\ge 2$ (\leanref{Nontrivial I}), $A\neq 0$, $\Lift(A,B)$ \\
+Main Thm.~3B \& ord.\ sums (\cref{thm:k23-real-divisible,thm:k23-ordsum-divisible,cor:k23-ordsum-rate}) &
+  $\Price(D)\ge 2\sqrt{10}\,n$; $L$-term sum: $\max_i \Price(D_i)\ge 2\sqrt{10}\,n-4\log_2 L$ &
+  \leanref{K23.grid\_bound} (\leanref{GridStretch}); \leanref{grid\_cost\_lower}, \leanref{grid\_cost\_sum\_lower} (\leanref{GridCost}); \leanref{real\_divisible\_lower}, \leanref{real\_divisible\_sum\_lower}, \leanref{real\_divisible\_sum\_rate} (\leanref{RealDivisible}) &
+  All $n\ge 0$, $q\ge 1$, $D_{i,e}\ge 1$, $Y_n-\sum_i Z_i\in 2^q\ZZ$ ($L\ge 1$ deduced) \\
+$\Ktt$ finite cuts \& lift witness (\cref{sec:open-problems}) &
+  Bounds~\eqref{eq:k23-pure-frob}--\eqref{eq:k23-two-error-mixed} ($+3\log_2\theta$, $+2\log_2\theta$); $E\neq 0\not\Rightarrow\neg\Lift$ &
+  \leanref{K23.norm\_lower}, \leanref{norm\_lower\_mixed}, \leanref{two\_error\_lower}, \leanref{two\_error\_lower\_mixed}, \leanref{nonzero\_error\_with\_lift} (\leanref{K23/Arithmetic}); \leanref{SharedFamily.nonzero\_error\_with\_lift} (\leanref{Arithmetic/Lift}) &
+  All $n\ge 0$, $q\ge 1$, $b\ge 0$, $0\le\varepsilon<1$; $\delta>0$ \\
+\midrule
+Counterexamples CE1, CE3, CE6, CE9 &
+  Triangle gap; dyadic collapse/tradeoff; sum gap; rank halving &
+  \leanref{Triangle.binary\_gap} (\leanref{Triangle}); \leanref{DyadicCollapse.rank\_one} (\leanref{Counterexample}); \leanref{DyadicBlocks.binary\_tradeoff} (\leanref{Sharpness}); \leanref{SumGap.ordinary\_gap} (\leanref{SumGap}); \leanref{K23.RankLoss.weak\_denominator} (\leanref{RankLoss}) &
+  CE1/CE6: any $\field$; CE3: $\alpha\in[0,1]$; CE9: $b_n=q_n=n+1$ \\
+Sufficient book-entropy criterion (\cref{thm:conditional-book-entropy}) &
+  Finite book-entropy ineq.\ $\Rightarrow\Carith=2\sqrt{10}$ &
+  \leanref{BookLoss.rate\_of\_entropy\_bound} (\leanref{BookLoss}); \leanref{K23.norm\_rate\_of\_entropy\_bound}, \leanref{K23.arithmetic\_eq\_of\_entropy\_bound} (\leanref{K23/Arithmetic}) &
+  Conditional (open hypotheses on arbitrary real arrays) \\
+\end{longtable}
+\endgroup

@@ -1,0 +1,247 @@
+\begin{tikzpicture}[
+  >=Latex,
+  box/.style={
+    draw=#1!75!black, fill=#1!7, rounded corners=2.5pt,
+    line width=0.75pt, align=center, inner sep=3.2pt, font=\scriptsize
+  },
+  bridge/.style={
+    draw=#1!80!black, fill=white, rounded corners=2pt,
+    line width=0.65pt, inner sep=2.2pt, font=\scriptsize, text=#1!85!black
+  },
+  trackarr/.style={->, line width=0.85pt, draw=#1!80!black},
+  siteA/.style={circle, fill=natgBlue, draw=natgBlue, inner sep=2.1pt},
+  siteB/.style={circle, fill=white, draw=natgGreen, very thick, inner sep=2.1pt},
+  supply/.style={draw=natgBlue!75!black, line width=0.80pt},
+  demand/.style={draw=natgRed, line width=1.10pt, densely dashed},
+  lbl/.style={font=\small},
+  distlbl/.style={font=\scriptsize, fill=white, inner sep=1pt, rounded corners=1pt}
+]
+
+% ============================================================================
+% Panel (a): Dual-Field Paired Spectral Price Transfer Pipeline
+% Top band: Pillars P1--P3 build the reusable grid_pair engine (verifying H4)
+% Bottom tracks: Concrete grouped input lift -> grid_pair (P2) -> limit (P4)
+% ============================================================================
+\begin{scope}
+  % Top reusable engine construction band (Pillars P1--P3 -> verifies H4)
+  \draw[draw=natgPurple!55, fill=natgPurple!3, densely dashed, rounded corners=3pt, line width=0.65pt]
+    (0.05, 10.62) rectangle (15.25, 12.00);
+  \node[font=\scriptsize\bfseries, text=natgPurple!85!black, anchor=west]
+    at (0.22, 11.79) {Meshwise Engine Construction \textnormal{(abstract grid products, independent of $Y_n$)}};
+
+  \node[box=natgRed, minimum width=3.10cm, minimum height=0.78cm] (e1) at (1.92, 11.14) {%
+    \textbf{P1: Block Pairing}\\
+    $2\ZZ \to 4\ZZ$ (\texttt{plane\_wire})%
+  };
+  \node[box=natgPurple, minimum width=3.95cm, minimum height=0.78cm] (e2) at (6.45, 11.14) {%
+    \textbf{P2: Plane Transfer}\\
+    $(H_2, H_{\RR})$: $z_2 \le z_{\RR}$ (\texttt{Lift.plane})%
+  };
+  \node[box=natgPurple, minimum width=5.20cm, minimum height=0.78cm] (e3) at (12.22, 11.14) {%
+    \textbf{P3: Congruence Stretch}\\
+    $I_{W,m}(P,Q) \leftrightarrow \sum_{\omega}\mathrm{tag}(X_\omega)$ (\texttt{grid\_bound})%
+  };
+  \draw[trackarr=natgPurple] (e1.east) -- (e2.west);
+  \draw[trackarr=natgPurple] (e2.east) -- (e3.west);
+
+  % Track headers
+  \node[font=\scriptsize\bfseries, text=natgBlue, anchor=west]
+    at (11.35, 10.24) {$\Ftwo$ Track \textnormal{(target; $0/1$ lifts)}};
+  \node[font=\scriptsize\bfseries, text=natgAmber!90!black, anchor=west]
+    at (7.65, 6.42) {$\RR$ Track \textnormal{(supply; real local maps untouched)}};
+
+  % Stage 0: Concrete input
+  \node[box=natgGray, minimum width=2.20cm, minimum height=2.12cm] (inp) at (1.15, 8.34) {%
+    \textbf{Real Input}\\[2pt]
+    $Z \Restricts R_{\Ktt}(D)$\\
+    $Y_n - Z \in 2^q\ZZ$\\[2pt]
+    {\tiny $q\ge 1$; arbitrary}\\
+    {\tiny real local maps}%
+  };
+
+  % Stage 1: Grouped integer lift (concrete input lift per mesh l)
+  \node[box=natgGreen, minimum width=2.95cm, minimum height=2.12cm] (lift) at (4.72, 8.34) {%
+    \textbf{Grouped Integer Lift}\\[2pt]
+    $T_{\ZZ} = Y_n - A$\\
+    $\Lift\bigl(\mathrm{group}_{\sigma_l}(Y_n),$\\
+    $\mathrm{group}_{\sigma_l}(R_{\Ktt})\bigr)$\\[2pt]
+    {\tiny \texttt{lift\_of\_divisible}, \texttt{Lift.group}}%
+  };
+
+  % Stage 2: Paired grid price selection (P2 engine using H4 from P1--P3)
+  \node[box=natgBlue, minimum width=2.75cm, minimum height=1.04cm] (u2) at (10.05, 9.38) {%
+    \textbf{Paired Grid Price}\\
+    $g_{2}^{(l)}$ (\texttt{K23.grid\_pair})%
+  };
+  \node[box=natgAmber, minimum width=2.75cm, minimum height=1.04cm] (l2) at (10.05, 7.30) {%
+    \textbf{Paired Grid Price}\\
+    $g_{\RR}^{(l)}$ (\texttt{K23.grid\_pair})%
+  };
+
+  % Stage 3: Synchronized doubled-square ultralimit (P4)
+  \node[box=natgBlue, minimum width=2.80cm, minimum height=1.04cm] (u3) at (13.85, 9.38) {%
+    \textbf{Doubled-Sq.\ Limit}\\
+    $Q_{\Ftwo}(Y_n) = \tfrac{20}{3}\,n$%
+  };
+  \node[box=natgAmber, minimum width=2.80cm, minimum height=1.04cm] (l3) at (13.85, 7.30) {%
+    \textbf{Doubled-Sq.\ Limit}\\
+    $Q_{\RR}(R_{\Ktt}) = \tfrac{\sqrt{10}}{3}\Price(D)$%
+  };
+
+  % Engine (H4) feeds downward from P3 into Paired Grid Price selection
+  \draw[trackarr=natgPurple, line width=0.95pt]
+    (10.05, 10.62) -- node[midway, left=3pt, font=\scriptsize\bfseries, text=natgPurple!85!black] {verifies (H4)} (u2.north);
+
+  % Concrete input lift routes directly into Paired Grid Price selection
+  \draw[trackarr=natgGray] (inp.east) -- (lift.west);
+  \draw[trackarr=natgBlue]
+    ($(lift.east)+(0, 0.42)$) -- node[midway, fill=white, inner sep=1.2pt, font=\tiny, text=natgBlue!85!black] {$\bmod\,2$} (u2.west);
+  \draw[trackarr=natgAmber]
+    ($(lift.east)+(0,-0.42)$) -- node[midway, fill=white, inner sep=1.2pt, font=\tiny, text=natgAmber!85!black] {$\otimes_{\ZZ}\RR$} (l2.west);
+
+  % Ultrafilter arrows
+  \draw[trackarr=natgBlue]  (u2.east) -- node[above, font=\tiny, inner sep=1.5pt] {$\mathcal{U}$} (u3.west);
+  \draw[trackarr=natgAmber] (l2.east) -- node[below, font=\tiny, inner sep=1.5pt] {$\mathcal{U}$} (l3.west);
+
+  % Cross-field vertical synchronization bridges (P2 and P4)
+  \draw[draw=natgPurple!80!black, line width=0.8pt, densely dotted] (u2.south) -- (l2.north);
+  \node[bridge=natgPurple] at (10.05, 8.34) {\textbf{P2:} $g_{2}^{(l)} \le g_{\RR}^{(l)}$};
+
+  \draw[draw=natgGreen!80!black, line width=0.95pt] (u3.south) -- (l3.north);
+  \node[bridge=natgGreen, fill=natgGreen!8, line width=0.85pt] at (13.85, 8.34)
+    {\textbf{P4:} $\Price(D)\ge 2\sqrt{10}\,n$};
+
+  % Panel (a) title
+  \node[font=\small] at (7.65, 5.98)
+    {(a) Dual-field transfer pipeline (\textbf{P1}: pairing; \textbf{P2}: paired prices; \textbf{P3}: stretch; \textbf{P4}: limit)};
+\end{scope}
+
+% Subtle horizontal panel separator
+\draw[draw=natgGray!30, line width=0.55pt] (0.15, 5.62) -- (15.35, 5.62);
+
+% ============================================================================
+% Panel (b): Doubled-Square 5-Point Embedding & Exact 1/3-Book Geometry
+% Bounding box roughly x in [0, 15.2], y in [-0.15, 5.35]
+% ============================================================================
+\begin{scope}
+  % Key geometric points in axonometric projection:
+  %   Upper facet {x1 = 1} acts as the spine, centered at p = (1,0) = (4.45, 2.75)
+  %   Spine unit vector (Delta x2 = +1): e2 = (0.42, 1.05)
+  %   Inward normal (-x1, 1 unit):       ein = (-1.60, 0.00)
+  %   Outward normal Sheet B (1 unit):   nB  = ( 1.75,  0.95)
+  %   Outward normal Sheet C (1 unit):   nC  = ( 1.75, -0.95)
+  \coordinate (p0)   at (4.45, 2.75); % foot (1,0) on upper facet
+  \coordinate (Sbot) at (4.03, 1.70); % (1, -1)
+  \coordinate (Stop) at (4.87, 3.80); % (1, +1)
+  \coordinate (Ibl)  at (0.83, 1.70); % (-1, -1)
+  \coordinate (Itl)  at (1.67, 3.80); % (-1, +1)
+
+  \coordinate (Bbot) at (5.78, 2.65); % Sheet B (2, -1)
+  \coordinate (Btop) at (6.62, 4.75); % Sheet B (2, +1)
+  \coordinate (Cbot) at (5.78, 0.75); % Sheet C (2, -1)
+  \coordinate (Ctop) at (6.62, 2.85); % Sheet C (2, +1)
+
+  % Five K_{2,3} site images
+  \coordinate (aPt)  at (4.31, 2.40); % (1, -1/3)
+  \coordinate (bPt)  at (4.59, 3.10); % (1, +1/3)
+  \coordinate (uPt)  at (2.85, 2.75); % (0, 0) = shared origin o
+  \coordinate (vPt)  at (6.20, 3.70); % B(2, 0)
+  \coordinate (wPt)  at (6.20, 1.80); % C(2, 0)
+
+  % 1. Back outer slab: Sheet C ([1,2] x [-1,1])
+  \fill[natgAmber!11, draw=natgAmber!65, line width=0.65pt]
+    (Sbot) -- (Stop) -- (Ctop) -- (Cbot) -- cycle;
+
+  % 2. Shared inner square [-1,1]^2
+  \fill[natgGray!11, draw=natgGray!65, line width=0.65pt]
+    (Ibl) -- (Sbot) -- (Stop) -- (Itl) -- cycle;
+
+  % 3. Front outer slab: Sheet B ([1,2] x [-1,1])
+  \fill[natgBlue!9, fill opacity=0.80, draw=natgBlue!60, line width=0.65pt]
+    (Sbot) -- (Stop) -- (Btop) -- (Bbot) -- cycle;
+
+  % Subtle region labels
+  \node[font=\scriptsize, text=natgGray!85!black, align=center]
+    at (2.45, 4.30) {Shared inner square\\[-1pt]$[-1,1]^2$ ($C_B = C_C$)};
+  \node[font=\scriptsize, text=natgBlue!85!black, anchor=south]
+    at (5.10, 4.46) {Chart $C_B$ slab};
+  \node[font=\scriptsize, text=natgAmber!85!black, anchor=north]
+    at (5.30, 0.90) {Chart $C_C$ slab};
+
+  % Six cross-edges (all length sqrt(10)/3)
+  \draw[supply] (aPt) -- (uPt);
+  \draw[supply] (bPt) -- (uPt);
+  \draw[supply] (aPt) -- (vPt);
+  \draw[supply] (bPt) -- (vPt);
+  \draw[supply] (aPt) -- (wPt);
+  \draw[supply] (bPt) -- (wPt);
+
+  % Upper facet {x1 = 1} highlighted as spine + demand a--b
+  \draw[draw=black!80, line width=1.15pt] (Sbot) -- (Stop);
+  \draw[demand] (aPt) -- (bPt);
+  \node[font=\scriptsize, text=black!80, anchor=north east]
+    at (4.06, 1.62) {facet $x_1{=}1$};
+
+  % Three height-1 geodesic rays from foot p0 = (1,0) to u, v, w
+  \draw[demand] (p0) -- (uPt);
+  \draw[demand] (p0) -- (vPt);
+  \draw[demand] (p0) -- (wPt);
+
+  % Cross-slab tip distance d(v,w) = 2 highlight arc
+  \draw[draw=natgRed, line width=1.15pt, <->]
+    (vPt) .. controls (7.18, 3.28) and (7.18, 2.22) .. (wPt);
+  \node[distlbl, text=natgRed, draw=natgRed!45, line width=0.45pt, align=center]
+    at (7.52, 2.75) {$d(v,w)=2$\\[-1pt]{\tiny cross-slab}};
+
+  % Foot p0 = (1,0)
+  \fill[white, draw=black!85, line width=0.7pt] (p0) circle (1.7pt);
+
+  % Compact distance annotations (placed cleanly on rays or open pockets)
+  \node[distlbl, text=natgRed] at ($(uPt)!0.52!(p0)$) {$1$};
+  \node[distlbl, text=natgRed] at ($(p0)!0.54!(vPt)$) {$1$};
+  \node[distlbl, text=natgRed] at ($(p0)!0.54!(wPt)$) {$1$};
+  \node[distlbl, text=natgBlue!85!black] at (3.44, 3.22) {$\tfrac{\sqrt{10}}{3}$};
+
+  % Vertices on top
+  \node[siteA] (na) at (aPt) {};
+  \node[siteA] (nb) at (bPt) {};
+  \node[siteB] (nu) at (uPt) {};
+  \node[siteB] (nv) at (vPt) {};
+  \node[siteB] (nw) at (wPt) {};
+
+  % Vertex labels
+  \node[lbl, below left=0pt and 2pt of na]  {$a$};
+  \node[lbl, above left=0pt and 2pt of nb]  {$b$};
+  \node[lbl, left=4pt of nu]                {$u{=}o$};
+  \node[lbl, above right=0pt and 2pt of nv] {$v$};
+  \node[lbl, below right=0pt and 2pt of nw] {$w$};
+
+  % Right-side Metric Readout & Coordinate Table Card
+  \node[
+    draw=natgGray!50, fill=natgGray!5, rounded corners=3pt,
+    line width=0.65pt, inner sep=4.8pt, anchor=west, font=\scriptsize
+  ] at (8.55, 2.98) {%
+    \begin{tabular}{@{}l@{\;\;}l@{}}
+      \multicolumn{2}{@{}l@{}}{\textbf{Coordinates \& Readout} {\tiny(\texttt{K23.grid\_cost\_lower})}} \\[1pt]
+      \multicolumn{2}{@{}l@{}}{\tiny Uses only isometric charts $C_B, C_C$, shared $[-1,1]^2$, $d(v,w)=2$} \\[2pt]
+      \hline\noalign{\vskip 2.5pt}
+      $a = B(1, -\tfrac{1}{3}),\; b = B(1, \tfrac{1}{3})$ & shared facet $x_1{=}1$ \\[2pt]
+      $u = o = (0,0)$ & shared inner origin \\[2pt]
+      $v = B(2,0),\; w = C(2,0)$ & opposite outer slabs \\[2.5pt]
+      \hline\noalign{\vskip 2.5pt}
+      \textbf{Demands ($\Ftwo$):} & $d_{ab}=\tfrac{2}{3},\; d_{uv}=d_{wu}=2$ \\[1pt]
+        & \textcolor{natgRed}{$d_{vw}=2$} {\tiny(\texttt{grid\_tip\_distance})} \\[2pt]
+      \textbf{Target price:} & $Q_{\Ftwo}(Y_n) = \tfrac{20}{3}\,n$ \\[2.5pt]
+      \textbf{6 edges ($\RR$):} & $d_{ix} = \sqrt{1^2+(\tfrac{1}{3})^2} = \tfrac{\sqrt{10}}{3}$ \\[2pt]
+      \textbf{Supply price:} & $Q_{\RR}(R_{\Ktt}(D)) = \tfrac{\sqrt{10}}{3}\,\Price(D)$ \\[2.5pt]
+      \hline\noalign{\vskip 2.5pt}
+      \multicolumn{2}{@{}l@{}}{\textcolor{natgGreen!85!black}{\textbf{Bound:}\; $\tfrac{20}{3}\,n \le \tfrac{\sqrt{10}}{3}\,\Price(D) \;\Longrightarrow\; \Price(D) \ge 2\sqrt{10}\,n$}}
+    \end{tabular}%
+  };
+
+  % Panel (b) title
+  \node[font=\small] at (7.56, -0.18)
+    {(b) Metric readout from isometric charts $C_B, C_C$, shared $[-1,1]^2$, and $d(v,w)=2$};
+\end{scope}
+
+\end{tikzpicture}
