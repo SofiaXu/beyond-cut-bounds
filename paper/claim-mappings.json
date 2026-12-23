@@ -38,7 +38,7 @@
   },
   {
     "key": "four-way-separation",
-    "statement": "Over every field, on unit-price K_{2,3} with parts {a,b} and {u,v,w} and one independent binary demand on each of ab, uv, vw and wu, the supremum of the sum of the four demand distances over real Hilbert placements with all cross distances at most one is strictly below the cut bound, which is strictly below the exact asymptotic single-resource cost, which is strictly below the routing cost.",
+    "statement": "Over every field, on unit-price K_{2,3} with parts {a,b} and {u,v,w} and one independent binary demand on each of ab, uv, vw and wu, the supremum of the sum of the four demand distances over real Hilbert placements with all cross distances at most one is strictly below the cut bound, which is strictly below the exact asymptotic single-resource cost, which is strictly below the routing cost. NATG.K23.hilbert_maximum separately proves attainment at √31.",
     "assumptions": [
       "Unit K_{2,3} with parts {a,b} and {u,v,w}, all six cross edges of price one, and one independent binary label on each of ab, uv, vw and wu.",
       "The field for exact local linear conversion is arbitrary. Hilbert placements are real and have all six cross distances at most one."
@@ -47,10 +47,6 @@
     "quote": "Over every field $\\field$, \\leanref{K23.strict\\_gap} gives\n  \\[\n    \\sup \\mathcal{H}_{\\Ktt} < \\CutLP(h_{F_{\\Ktt}}) < \\Cinf(Y_{\\Ktt}) < \\RouteCost(F_{\\Ktt}).\n  \\]\n  By \\leanref{K23.hilbert\\_maximum} in (i), the supremum is attained.",
     "dependencies": [
       "five-site-cost"
-    ],
-    "background": [
-      "NATG.K23.hilbert_maximum separately proves that the Hilbert supremum is attained and equals √31. NATG.K23.strict_gap states the strict inequalities for the supremum.",
-      "NATG.K23.cutBound, NATG.K23.asymptotic_price and NATG.K23.routingCost give 6, 2√10 and 8, respectively."
     ]
   },
   {
@@ -77,10 +73,6 @@
     ],
     "declaration": "NATG.K23.real_divisible_sum_lower",
     "quote": "Then necessarily $L \\ge 1$ \\textup{(}even at $n = 0$; \\textup{\\leanref{K23.nonempty\\_of\\_divisible\\_sum}}\\textup{)}, and there exists $i \\in \\iota$ such that\n  \\begin{equation}\\label{eq:k23-ordsum-lower}\n    \\Price(D_i) \\ge 2\\sqrt{10}\\,n - \\frac{11}{\\sqrt{10}}\\log_2 L\n  \\end{equation}\n  \\textup{(\\leanref{K23.real\\_divisible\\_sum\\_lower})}.",
-    "dependencies": [],
-    "background": [
-      "NATG.K23.nonempty_of_divisible_sum shows that L ≥ 1 follows from the hypotheses, including when n = 0.",
-      "NATG.K23.midpoint_loss_lt_four proves the strict improvement over 4. NATG.K23.sum_loss_bounds bounds the infimum of the admissible coefficients between √10/2 and 11/√10."
-    ]
+    "dependencies": []
   }
 ]
