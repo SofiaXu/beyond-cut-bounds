@@ -11,7 +11,7 @@ The [MIT license](LICENSE) covers the original Lean code, scripts and supporting
 The repository pins the sources and prepares them with [scripts/prepare.sh](scripts/prepare.sh).
 
 - **`NetworkArithmeticTensorGeometry.lean` and `NetworkArithmeticTensorGeometry/**` (`99` local `.lean` files):**
-  - `97` local research modules under `NetworkArithmeticTensorGeometry/` transitively imported and audited by `Audit.lean` (`2,071` declarations, 100% coverage of local research modules);
+  - `97` local research modules under `NetworkArithmeticTensorGeometry/` transitively imported and audited by `Audit.lean` (`2,079` declarations, 100% coverage of local research modules);
   - `NetworkArithmeticTensorGeometry/Audit.lean` (automated `Lean.collectAxioms` audit driver + centralized `#print axioms` checks);
   - `NetworkArithmeticTensorGeometry.lean` (root Lake entrypoint importing `Audit.lean`).
 - **Build and toolchain** `lean-toolchain`, `lakefile.lean`, `vendor/lakefile.toml`, `lake-manifest.json`.
@@ -20,9 +20,9 @@ The repository pins the sources and prepares them with [scripts/prepare.sh](scri
   - `vendor/fixed-point/` (5 vendored `FixedPointTheorems` `.lean` modules and MIT `LICENSE`);
   - `vendor/SHA256SUMS` (171 vendored file checksums) and `vendor/SPECTRAL_SHA256SUMS` (7,206 checksum-pinned `OAI` spectral-book & robust-price `.lean` modules staged into `.lake/openai-math/OAI/` by `scripts/prepare_spectral.py`).
 - **Preparation & corroborative exact-rational scripts (`scripts/`):** `prepare.sh`, `prepare_spectral.py`, `verify_counterexamples.py`, `small_cases.py`.
-- **Map and license** `artifact-map.md` (387 exact `File:Line` entries + Section 7 counterexample registry), `README-ARTIFACT.md`, `LICENSE`.
+- **Map and license** `artifact-map.md` (exact `File:Line` entries + Section 7 counterexample registry), `README-ARTIFACT.md`, `LICENSE`.
 
-Across all four audited non-Mathlib packages (`NetworkArithmeticTensorGeometry`, `OAI`, `FixedPointTheorems`, `Lemmata`), `Audit.lean` checks **7,508 imported modules** and **232,769 declarations** strictly within the classical axiom whitelist `{propext, Classical.choice, Quot.sound}` (zero `sorry`, zero custom axioms, zero `native_decide`). Mathlib4 is pinned at an unmodified commit and is not individually enumerated by the audit script.
+Across all four audited non-Mathlib packages (`NetworkArithmeticTensorGeometry`, `OAI`, `FixedPointTheorems`, `Lemmata`), `Audit.lean` checks **7,508 imported modules** and **232,777 declarations** strictly within the classical axiom whitelist `{propext, Classical.choice, Quot.sound}` (zero `sorry`, zero custom axioms, zero `native_decide`). Mathlib4 is pinned at an unmodified commit and is not individually enumerated by the audit script.
 
 ---
 

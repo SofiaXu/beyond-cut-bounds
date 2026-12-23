@@ -65,7 +65,7 @@
 'NATG.Protocol.restricts_resource' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NATG.Distribution.exact_blockCost' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NATG.Separation.index_algebraic_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
-Axiom audit of NetworkArithmeticTensorGeometry passed for 2071 declarations in 97 modules
+Axiom audit of NetworkArithmeticTensorGeometry passed for 2079 declarations in 97 modules
 Axiom audit of OAI passed for 228465 declarations in 7369 modules
 Axiom audit of FixedPointTheorems passed for 328 declarations in 5 modules
 Axiom audit of Lemmata passed for 1905 declarations in 37 modules

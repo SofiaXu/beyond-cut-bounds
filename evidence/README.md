@@ -1,6 +1,6 @@
 # Evidence for Beyond Cut Bounds
 
-These files record checks run locally on the [proof snapshot](https://github.com/SofiaXu/beyond-cut-bounds/tree/5f8ad81f8eda679815ed89c056fe3303e489ffeb) with Lean 4.34.1. The [full theorem index](../artifact-map.md) gives the proof locations. The [reproduction guide](../README-ARTIFACT.md) describes the pinned dependencies.
+These records come from the version 3 proof sources in this repository, built with Lean 4.34.1. The [index](../artifact-map.md) gives source locations, and the [reproduction guide](../README-ARTIFACT.md) lists the pinned dependencies. The previous [version 2 records](https://github.com/SofiaXu/beyond-cut-bounds/tree/02977d20360123dee72bddcf814c36684d163823/evidence) describe the earlier four-edge estimate.
 
 ## Six claim mappings
 
@@ -22,7 +22,8 @@ The first two claims quantify over [finite connected networks](../NetworkArithme
 * [Theorem 2.16(iv)](claims.txt#L32-L59) uses either a stable approximation with vanishing relative error or the fixed-tolerance theorem. An eventual uniform bound below one supplies a fixed tolerance. The rank-one example after the theorem is an elementary calculation in the paper.
 * [Geometry](claims.txt#L60-L105) includes the necessary curvature constraint, the separate plane and book existence results, the local certificate, rigidity, and the weighted theorem. The book construction is assembled in [K23.lean](../NetworkArithmeticTensorGeometry/K23.lean#L20-L35).
 * [Lifting and price selection](claims.txt#L106-L179) records the integral witness, hypotheses on formal products and the order of the quantifiers in the paired price theorem. The [upstream planar obstruction](../NetworkArithmeticTensorGeometry/Arithmetic/Robust.lean) is supplied to the [mesh estimate](../NetworkArithmeticTensorGeometry/K23/GridStretch.lean#L83).
-* [Grid constraints and limits](claims.txt#L180-L293) specify the diagonal bounds, joint equality, price selection on each mesh, and the ultrafilter used for both fields. The [cost argument](claims.txt#L294-L331) fixes a representative before grouping. The four-edge [spanning tree](../NetworkArithmeticTensorGeometry/K23/GridCost.lean#L140-L202) controls the direct-sum price scale.
+* [Grid constraints and limits](claims.txt#L180-L293) specify the diagonal bounds, joint equality, price selection on each mesh, and the ultrafilter used for both fields. The [cost argument](claims.txt#L294-L331) fixes a representative before grouping. [Moving the five binary legs to the same point](../NetworkArithmeticTensorGeometry/K23/GridCost.lean#L141-L181) bounds the scale by 11/3. The supply edges cost √10/3 each, so the coefficient is 11/√10.
+* [Additional checks](claims.txt#L332-L361) separate Hilbert attainment from the strict inequalities and record the new asymptotic loss and [bounds for the optimum](../NetworkArithmeticTensorGeometry/K23/RealDivisible.lean#L226-L292). The lower endpoint uses one copy, 16 terms and zero residual.
 
 ## Reproduce the records
 
@@ -36,14 +37,8 @@ python3 scripts/verify_counterexamples.py
 python3 scripts/small_cases.py
 ```
 
-The [audit output](audit.txt) records the observed counts for four module prefixes. The audit requires nonempty coverage for each prefix and rejects axioms outside `propext`, `Classical.choice` and `Quot.sound`. The counts depend on the import graph. The [local leanchecker log](leanchecker.txt) comes from the original successful replay of the unchanged proof snapshot. Its 99 entries match the 97 research modules, the audit and the library root. The [exact counterexample enumerations](counterexamples.txt) and [other small instances](small-cases.txt) are Python computations.
+The [audit output](audit.txt) records the observed counts for four module prefixes. The audit requires nonempty coverage for each prefix and rejects axioms outside `propext`, `Classical.choice` and `Quot.sound`. The counts depend on the import graph. The [local leanchecker log](leanchecker.txt) records the successful local replay of the version 3 proof library. Its 99 entries match the 97 research modules, the audit and the library root. The [exact counterexample enumerations](counterexamples.txt) and [other small instances](small-cases.txt) are Python computations.
 
-## Snapshot and external verification
+## External verification
 
-The [v1 replay commit](https://github.com/SofiaXu/beyond-cut-bounds/commit/518a4a539db02d33193ee831f18039868aa4c533) added a README and the paper to the proof snapshot. The following command exits successfully with an empty diff.
-
-```sh
-git diff --exit-code 5f8ad81f8eda679815ed89c056fe3303e489ffeb 518a4a539db02d33193ee831f18039868aa4c533 -- . ':!paper' ':!README.md'
-```
-
-The [certXiv v1 container job](https://certxiv.org/api/v1/jobs/job-a85f85781751) earned TCB-2 for the two scripts in [certxiv.json](../certxiv.json). The [request for TCB-0](https://certxiv.org/api/v1/jobs/job-e7d35811e1d0) is a separate job. The [journal record](https://certxiv.org/abs/certxiv:2612.00137v1) determines the awarded tier and the evidence status of each individual claim. The local checks establish which declarations Lean accepted and which axioms they use. Comparing their meaning to the paper still requires reading both statements.
+The local checks establish which declarations Lean accepted and which axioms they use. The [certXiv record](https://certxiv.org/abs/certxiv:2612.00137) reports journal verification separately for each edition. Comparing a formal type with the mathematical statement still requires reading both statements.

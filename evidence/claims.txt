@@ -27,7 +27,7 @@ NATG.K23.real_divisible_sum_lower.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ}
   (hr : ∀ (i : ι), NATG.Restricts ((NATG.K23.target.copies n).arrayTensor (Z i)) (NATG.K23.net.resource ℝ (D i) ⋯))
   (hq : 1 ≤ q) (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A)
   (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) :
-  ∃ i, 2 * √10 * ↑n - 4 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
+  ∃ i, 2 * √10 * ↑n - 11 / √10 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
 'NATG.K23.real_divisible_sum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 structure NATG.SharedFamily.StableApprox {V J : Type} [Fintype V] [Fintype J] (F : NATG.SharedFamily V J)
   (Z A E : F.Sequence) (b q : ℕ → ℕ) (ε : ℕ → ℝ) : Prop
@@ -316,7 +316,7 @@ NATG.K23.grid_cost_sum_lower.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {n
               OAI.LinearAlgebra.SpectralBooks.SiteTensor.classPrice gR
                 (OAI.LinearAlgebra.SpectralBooks.SiteTensor.groupClass σ
                   (∑ i, OAI.LinearAlgebra.SpectralBooks.SiteTensor.ofRaw (NATG.K23.net.resource ℝ (D i) ⋯)))) :
-  ∃ i, 2 * √10 * ↑n - 4 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
+  ∃ i, 2 * √10 * ↑n - 11 / √10 * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)
 NATG.K23.lift_of_divisible_sum.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ}
   {X : ι → OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw NATG.K23.Site ℝ} {Z : ι → (NATG.K23.target.copies n).ArrayAt}
   {A : (NATG.K23.target.copies n).ArrayAt}
@@ -329,3 +329,33 @@ NATG.K23.nonempty_of_divisible_sum.{u_1} {ι : Type u_1} [Fintype ι] {n q : ℕ
   {Z : ι → (NATG.K23.target.copies n).ArrayAt} {A : (NATG.K23.target.copies n).ArrayAt} (hq : 1 ≤ q)
   (hs : ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A)
   (ha : ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) : Nonempty ι
+NATG.K23.hilbert_maximum : IsGreatest NATG.K23.hilbertScores √31
+'NATG.K23.hilbert_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.midpoint_loss_lt_four : 11 / √10 < 4
+'NATG.K23.midpoint_loss_lt_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.real_divisible_sum_rate_of_loss.{u_1} {I : ℕ → Type u_1} [(n : ℕ) → Fintype (I n)]
+  {D : (n : ℕ) → I n → NATG.K23.Edge → ℕ} {hd : ∀ (n : ℕ) (i : I n) (e : NATG.K23.Edge), 0 < D n i e}
+  {Z : (n : ℕ) → I n → (NATG.K23.target.copies n).ArrayAt} {A : NATG.K23.target.Sequence} {q : ℕ → ℕ} {γ : ℝ}
+  (hr :
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      ∀ (i : I n), NATG.Restricts ((NATG.K23.target.copies n).arrayTensor (Z n i)) (NATG.K23.net.resource ℝ (D n i) ⋯))
+  (hq : ∀ᶠ (n : ℕ) in Filter.atTop, 1 ≤ q n)
+  (hs : ∀ᶠ (n : ℕ) in Filter.atTop, ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z n i + A n)
+  (ha :
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      ∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A n x = 2 ^ q n * ↑z)
+  (hc : Filter.Tendsto (fun n => Real.logb 2 ↑(Fintype.card (I n)) / ↑n) Filter.atTop (nhds γ)) (δ : ℝ) (hδ : 0 < δ) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, ∃ i, 2 * √10 - 11 / √10 * γ - δ ≤ NATG.K23.net.cost (D n i) / ↑n
+def NATG.K23.sumLossCoefficients : Set ℝ :=
+{κ |
+  ∀ (ι : Type) [inst : Fintype ι] (n q : ℕ) (D : ι → NATG.K23.Edge → ℕ) (hd : ∀ (i : ι) (e : NATG.K23.Edge), 0 < D i e)
+    (Z : ι → (NATG.K23.target.copies n).ArrayAt) (A : (NATG.K23.target.copies n).ArrayAt),
+    (∀ (i : ι), NATG.Restricts ((NATG.K23.target.copies n).arrayTensor (Z i)) (NATG.K23.net.resource ℝ (D i) ⋯)) →
+      1 ≤ q →
+        ((NATG.K23.target.copies n).tensor ℝ).coeff = ∑ i, Z i + A →
+          (∀ (x : (v : NATG.K23.Site) → (NATG.K23.target.copies n).Leg v), ∃ z, A x = 2 ^ q * ↑z) →
+            ∃ i, 2 * √10 * ↑n - κ * Real.logb 2 ↑(Fintype.card ι) ≤ NATG.K23.net.cost (D i)}
+NATG.K23.sum_loss_lower {κ : ℝ} (hκ : κ ∈ NATG.K23.sumLossCoefficients) : √10 / 2 ≤ κ
+'NATG.K23.sum_loss_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+NATG.K23.sum_loss_bounds : √10 / 2 ≤ sInf NATG.K23.sumLossCoefficients ∧ sInf NATG.K23.sumLossCoefficients ≤ 11 / √10
+'NATG.K23.sum_loss_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -58,3 +58,15 @@ import NetworkArithmeticTensorGeometry
 #check NATG.K23.grid_cost_sum_lower
 #check NATG.K23.lift_of_divisible_sum
 #check NATG.K23.nonempty_of_divisible_sum
+
+-- Separate attainment, midpoint loss, its rate consequence and the optimal coefficient.
+#check NATG.K23.hilbert_maximum
+#print axioms NATG.K23.hilbert_maximum
+#check NATG.K23.midpoint_loss_lt_four
+#print axioms NATG.K23.midpoint_loss_lt_four
+#check NATG.K23.real_divisible_sum_rate_of_loss
+#print NATG.K23.sumLossCoefficients
+#check NATG.K23.sum_loss_lower
+#print axioms NATG.K23.sum_loss_lower
+#check NATG.K23.sum_loss_bounds
+#print axioms NATG.K23.sum_loss_bounds

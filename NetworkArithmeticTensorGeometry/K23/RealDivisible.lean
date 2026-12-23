@@ -9,7 +9,7 @@ import NetworkArithmeticTensorGeometry.SpectralPacking
 Only the output in the target coordinates is reduced modulo two. Neither
 the resource maps nor the real summands in the stretch need integral
 entries. This file covers both single-resource bounds and ordinary sums
-of unrestricted real restrictions of distinct resources.
+of unrestricted real restrictions of possibly distinct resources.
 -/
 
 noncomputable section
@@ -103,7 +103,7 @@ theorem cost_of_lift_sum {ι : Type*} [Fintype ι] {n : ℕ}
     {D : ι → Edge → ℕ} {hd : ∀ i e, 0 < D i e}
     (h : Lift (ofRaw ((target.copies n).tensor (ZMod 2)))
       (∑ i : ι, ofRaw (net.resource ℝ (D i) (hd i)))) :
-    ∃ i : ι, 2 * Real.sqrt 10 * n - 4 * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) := by
+    ∃ i : ι, 2 * Real.sqrt 10 * n - (11 / Real.sqrt 10) * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) := by
   have : Nonempty ι := by
     by_contra hempty
     have : IsEmpty ι := not_nonempty_iff.mp hempty
@@ -128,11 +128,11 @@ theorem real_divisible_sum_lower {ι : Type*} [Fintype ι] {n q : ℕ}
       (net.resource ℝ (D i) (hd i)))
     (hq : 1 ≤ q) (hs : ((target.copies n).tensor ℝ).coeff = (∑ i, Z i) + A)
     (ha : ∀ x, ∃ z : ℤ, A x = (2 : ℝ) ^ q * z) :
-    ∃ i : ι, 2 * Real.sqrt 10 * n - 4 * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) :=
+    ∃ i : ι, 2 * Real.sqrt 10 * n - (11 / Real.sqrt 10) * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) :=
   cost_of_lift_sum (lift_of_divisible_sum hr hq hs ha)
 
 /-- Uniform-budget form of `real_divisible_sum_lower`: if every summand's
-resource costs at most `M`, then `2√10 · n - 4 log₂ |ι| ≤ M`. Still requires
+resource costs at most `M`, then `2√10 · n - (11 / √10) log₂ |ι| ≤ M`. Still requires
 no `Nonempty ι` hypothesis. -/
 theorem real_divisible_sum_lower_le {ι : Type*} [Fintype ι] {n q : ℕ}
     {D : ι → Edge → ℕ} {hd : ∀ i e, 0 < D i e}
@@ -142,7 +142,7 @@ theorem real_divisible_sum_lower_le {ι : Type*} [Fintype ι] {n q : ℕ}
     (hq : 1 ≤ q) (hs : ((target.copies n).tensor ℝ).coeff = (∑ i, Z i) + A)
     (ha : ∀ x, ∃ z : ℤ, A x = (2 : ℝ) ^ q * z)
     (hM : ∀ i, net.cost (D i) ≤ M) :
-    2 * Real.sqrt 10 * n - 4 * Real.logb 2 (Fintype.card ι) ≤ M := by
+    2 * Real.sqrt 10 * n - (11 / Real.sqrt 10) * Real.logb 2 (Fintype.card ι) ≤ M := by
   obtain ⟨i, hi⟩ := real_divisible_sum_lower hr hq hs ha
   exact hi.trans (hM i)
 
@@ -173,16 +173,17 @@ theorem real_divisible_sum_rate_of_loss {I : ℕ → Type*} [∀ n, Fintype (I n
     (ha : ∀ᶠ n in atTop, ∀ x, ∃ z : ℤ, A n x = (2 : ℝ) ^ (q n) * z)
     (hc : Tendsto (fun n => Real.logb 2 (Fintype.card (I n)) / n) atTop (𝓝 γ))
     (δ : ℝ) (hδ : 0 < δ) :
-    ∀ᶠ n in atTop, ∃ i : I n, 2 * Real.sqrt 10 - 4 * γ - δ ≤ net.cost (D n i) / n := by
-  have hδ4 : 0 < δ / 4 := by positivity
+    ∀ᶠ n in atTop, ∃ i : I n, 2 * Real.sqrt 10 - (11 / Real.sqrt 10) * γ - δ ≤ net.cost (D n i) / n := by
+  have hrate := hc.const_mul (11 / Real.sqrt 10)
   filter_upwards [hr, hq, hs, ha, eventually_gt_atTop 0,
-    hc.eventually (gt_mem_nhds (lt_add_of_pos_right γ hδ4))] with n hr' hq' hs' ha' hn hc'
+    hrate.eventually (gt_mem_nhds (lt_add_of_pos_right _ hδ))] with n hr' hq' hs' ha' hn hc'
   obtain ⟨i, hi⟩ := real_divisible_sum_lower hr' hq' hs' ha'
   refine ⟨i, ?_⟩
   have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
   have hdiv := div_le_div_of_nonneg_right hi hn_pos.le
   rw [sub_div, mul_div_cancel_right₀ _ hn_pos.ne', mul_div_assoc] at hdiv
-  change Real.logb 2 (Fintype.card (I n)) / n < γ + δ / 4 at hc'
+  change (11 / Real.sqrt 10) * (Real.logb 2 (Fintype.card (I n)) / n) <
+    (11 / Real.sqrt 10) * γ + δ at hc'
   linarith only [hdiv, hc']
 
 /-- Subexponential ordinary-sum rate under pure divisibility: whenever
@@ -221,6 +222,78 @@ theorem real_divisible_sum_rate_le {I : ℕ → Type*} [∀ n, Fintype (I n)]
   filter_upwards [real_divisible_sum_rate hr hq hs ha hc δ hδ, hM] with n ⟨i, hi⟩ hMn
   exact hi.trans (div_le_div_of_nonneg_right (hMn i) (Nat.cast_nonneg n))
 
+/-- The midpoint estimate strictly improves the former four-edge loss. -/
+theorem midpoint_loss_lt_four : 11 / Real.sqrt 10 < 4 := by
+  apply (div_lt_iff₀ (by positivity : 0 < Real.sqrt 10)).mpr
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10), Real.sqrt_nonneg (10 : ℝ)]
+
+/-- Admissibility of a loss coefficient for all finite ordinary sums in
+the pure-divisibility model. A finite index set can always be numbered. -/
+def sumLossCoefficients : Set ℝ := {κ | ∀ (ι : Type) [Fintype ι] (n q : ℕ)
+    (D : ι → Edge → ℕ) (hd : ∀ i e, 0 < D i e)
+    (Z : ι → (target.copies n).ArrayAt) (A : (target.copies n).ArrayAt),
+    (∀ i, Restricts ((target.copies n).arrayTensor (Z i))
+      (net.resource ℝ (D i) (hd i))) →
+    1 ≤ q → ((target.copies n).tensor ℝ).coeff = (∑ i, Z i) + A →
+    (∀ x, ∃ z : ℤ, A x = (2 : ℝ) ^ q * z) →
+    ∃ i, 2 * Real.sqrt 10 * n - κ * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i)}
+
+/-- A single copy splits into 16 unit coordinate tensors. Each factors
+through the scalar resource, so any universal logarithmic loss pays for
+the whole target with just four bits of summand index. -/
+theorem sum_loss_lower {κ : ℝ} (hκ : κ ∈ sumLossCoefficients) :
+    Real.sqrt 10 / 2 ≤ κ := by
+  let F := target.copies 1
+  let D : F.Assignment → Edge → ℕ := fun _ _ => 1
+  have hd : ∀ i e, 0 < D i e := fun _ _ => Nat.one_pos
+  let Z : F.Assignment → F.ArrayAt := fun i x => if x = F.term i then 1 else 0
+  have hs : (F.tensor ℝ).coeff = (∑ i, Z i) + (0 : F.ArrayAt) := by
+    funext x
+    rw [add_zero]
+    refine Eq.trans ?_ (Finset.sum_apply x Finset.univ Z).symm
+    simp only [SharedFamily.tensor, Crossing.basisTensor]
+    refine Finset.sum_congr (by ext; simp) fun i _ => ?_
+    by_cases h : x = F.term i <;> simp [Z, h]
+  have hr : ∀ i, Restricts (F.arrayTensor (Z i)) (net.resource ℝ (D i) (hd i)) := by
+    intro i
+    have hunit : Restricts (F.arrayTensor (Z i)) (Raw.one Site ℝ) := by
+      refine ⟨fun s a _ => if a = F.term i s then 1 else 0, fun x => ?_⟩
+      change Z i x = ∑ _ : (Site → PUnit.{1}), (1 : ℝ) *
+        ∏ s, if x s = F.term i s then (1 : ℝ) else 0
+      rw [Fintype.sum_unique, one_mul, Fintype.prod_boole]
+      by_cases h : x = F.term i
+      · rw [ite_eq_left (fun s => congrFun h s)]
+        exact ite_eq_left h
+      · rw [ite_eq_right (fun he => h (funext he))]
+        exact ite_eq_right h
+    exact ofRaw_le_iff.mp ((ofRaw_le_iff.mpr hunit).trans (ofRaw_le_iff.mpr
+      (Raw.one_restricts_of_nonzero _ ((net.wires (D i) (hd i)).nonzero ℝ))))
+  obtain ⟨i, hi⟩ := hκ F.Assignment 1 1 D hd Z 0 hr le_rfl hs
+    (fun _ => ⟨0, by simp⟩)
+  have hcard : Fintype.card F.Assignment = 16 := by
+    rw [Fintype.card_pi]
+    norm_num [F, SharedFamily.copies, SharedFamily.pull, target]
+  have hlog : Real.logb 2 (16 : ℝ) = 4 := by
+    rw [show (16 : ℝ) = 2 ^ (4 : ℕ) by norm_num, Real.logb_pow]
+    norm_num
+  rw [hcard] at hi
+  norm_num [hlog, D, Network.cost, bits] at hi
+  linarith only [hi]
+
+/-- The optimum is bracketed by a zero-cost coordinate expansion and
+the midpoint estimate. Neither endpoint is asserted to be optimal. -/
+theorem sum_loss_bounds :
+    Real.sqrt 10 / 2 ≤ sInf sumLossCoefficients ∧
+    sInf sumLossCoefficients ≤ 11 / Real.sqrt 10 := by
+  have hu : 11 / Real.sqrt 10 ∈ sumLossCoefficients :=
+    fun _ _ _ _ _ _ _ _ hr hq hs ha => real_divisible_sum_lower hr hq hs ha
+  have hl : Real.sqrt 10 / 2 ∈ lowerBounds sumLossCoefficients :=
+    fun _ h => sum_loss_lower h
+  exact ⟨le_csInf ⟨_, hu⟩ hl, csInf_le ⟨_, hl⟩ hu⟩
+
+#print axioms sum_loss_lower
+#print axioms sum_loss_bounds
+#print axioms midpoint_loss_lt_four
 #print axioms cost_of_lift
 #print axioms real_divisible_lower
 #print axioms nonempty_of_divisible_sum

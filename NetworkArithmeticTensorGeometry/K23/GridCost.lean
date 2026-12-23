@@ -136,48 +136,56 @@ private theorem grid_resource_price (D : Edge → ℕ) (hd : ∀ e, 0 < D e) :
   obtain ⟨φ, c, _, hp, hw⟩ := placed_point Q (atSite C)
   rw [hp, grid_resource_rawLogPrice C φ c hw D hd]
 
-/-- The four edges `(a, u), (a, v), (a, w), (b, u)` form a spanning tree of `K₂,₃`. -/
-private theorem spanningTree_connects :
-    net.Connects Finset.univ ({(0, 0), (0, 1), (0, 2), (1, 0)} : Finset Edge) := by
-  let tree : Finset Edge := {(0, 0), (0, 1), (0, 2), (1, 0)}
-  have hadj : ∀ e ∈ tree, (net.selected tree).Adj (net.left e) (net.right e) :=
-    fun e he => (net.selected_adj_iff tree).mpr ⟨e, he, rfl⟩
-  have hreach : ∀ s : Site, (net.selected tree).Reachable a s := by
-    rintro (i | j)
-    · fin_cases i
-      · exact .rfl
-      · exact (hadj (0, 0) (by decide)).reachable.trans (hadj (1, 0) (by decide)).reachable.symm
-    · fin_cases j
-      · exact (hadj (0, 0) (by decide)).reachable
-      · exact (hadj (0, 1) (by decide)).reachable
-      · exact (hadj (0, 2) (by decide)).reachable
-  intro x _ y _
-  exact (hreach x).symm.trans (hreach y)
+/-- The two charts agree at the facet midpoint. Gathering there moves the
+two spine labels by 1/3 each and the three remaining labels by 1 each. -/
+private theorem grid_dist_midpoint (s : Site) :
+    dist (atSite C s) (C.chart false (gridXY 1 0)) =
+      Sum.elim (fun _ => (1 : ℝ) / 3) (fun _ => 1) s := by
+  have h₁ : gridXY 1 0 ∈ coordinateCube (Option Unit) 1 := by
+    intro k
+    cases k <;> norm_num [gridXY]
+  have h₂ : gridXY 1 0 ∈ coordinateCube (Option Unit) 2 := by
+    intro k
+    cases k <;> norm_num [gridXY]
+  have he : C.chart false (gridXY 1 0) = C.chart (page s) (gridXY 1 0) := by
+    cases page s
+    · rfl
+    · exact C.agree h₁
+  rw [he, atSite, C.dist_eq _ _ (coord_mem s) _ h₂]
+  have hn : 0 ≤ Sum.elim (fun _ => (1 : ℝ) / 3) (fun _ => 1) s := by
+    cases s <;> norm_num
+  apply (sq_eq_sq₀ dist_nonneg hn).mp
+  rcases s with i | j
+  · fin_cases i <;> norm_num [coord, gridXY, MetricProduct.dist_sq, Fintype.sum_option,
+      Real.dist_eq]
+  · fin_cases j <;> norm_num [coord, gridXY, MetricProduct.dist_sq, Fintype.sum_option,
+      Real.dist_eq]
 
-/-- On the doubled-grid limit, the full five-site scale is bounded by the four
-edges of a spanning tree of `K₂,₃`. -/
-private theorem grid_scale_le (φ : SpectralPoint Site K) {c : ℝ} (hc : 0 ≤ c)
-    (hw : ∀ i j : Site, i ≠ j → φ.diversity c {i, j} = dist (atSite C i) (atSite C j)) :
-    c ≤ 4 * (Real.sqrt 10 / 3) := by
-  let tree : Finset Edge := {(0, 0), (0, 1), (0, 2), (1, 0)}
-  calc
-    c = φ.diversity c Finset.univ := (φ.diversity_univ c).symm
-    _ ≤ ∑ e ∈ tree, φ.diversity c {net.left e, net.right e} :=
-      φ.diversity_le_wires net hc spanningTree_connects
-    _ = ∑ _e ∈ tree, Real.sqrt 10 / 3 :=
-      Finset.sum_congr rfl fun e _ => by rw [hw _ _ (net.distinct e), grid_edge C e]
-    _ = 4 * (Real.sqrt 10 / 3) := by
-      have hcard : tree.card = 4 := by decide
-      rw [Finset.sum_const, hcard, nsmul_eq_mul]
-      norm_num
+/-- The scale is the full binary diagonal price. Its five legs each cost one
+bit per unit distance. The gathering point need not be an original site. -/
+private theorem grid_scale_le (φ : SpectralPoint Site K) {c : ℝ}
+    (hp : ∀ T : Raw.{0} Site K, Q.price T (atSite C) = rawLogPrice φ c T) :
+    c ≤ 11 / 3 := by
+  have hdiag : Q.price (Raw.diagonal Site K (Fin 2)) (atSite C) = c := by
+    rw [hp]
+    simpa only [SpectralPoint.diversity, maskDiagonalPrice, rawLogPrice,
+      SpectralPoint.full_diagonal, ofRaw_diagonal_fin_eq_natCast, Nat.cast_ofNat,
+      one_add_one_eq_two] using φ.diversity_univ c
+  have h := Q.transport (Raw.diagonal Site K (Fin 2)) (atSite C)
+    (fun _ => C.chart false (gridXY 1 0))
+  rw [hdiag, Q.collapsed, Real.dist_eq, sub_zero] at h
+  refine (le_abs_self _).trans (h.trans_eq ?_)
+  change ∑ s, dist (atSite C s) (C.chart false (gridXY 1 0)) *
+    Real.logb 2 (Fintype.card (Fin 2)) = _
+  norm_num [grid_dist_midpoint, Fintype.sum_sum_type]
 
 /-- Evaluating the limiting price on a finite direct sum of resources selects a
-maximizing summand and pays at most `4 · (√10 / 3) · log₂ |ι|` overhead. -/
+maximizing summand and pays at most `(11 / 3) · log₂ |ι|` overhead. -/
 private theorem grid_sum_resource_price {ι : Type*} [Fintype ι] [Nonempty ι]
     (D : ι → Edge → ℕ) (hd : ∀ i e, 0 < D i e)
     (T : Raw.{0} Site K) (hT : ofRaw T = ∑ i : ι, ofRaw (net.resource K (D i) (hd i))) :
     ∃ i : ι, Q.price T (atSite C) ≤
-      4 * (Real.sqrt 10 / 3) * Real.logb 2 (Fintype.card ι) +
+      11 / 3 * Real.logb 2 (Fintype.card ι) +
         Real.sqrt 10 / 3 * net.cost (D i) := by
   obtain ⟨φ, c, hc, hp, hw⟩ := placed_point Q (atSite C)
   let R (i : ι) : Raw.{0} Site K := net.resource K (D i) (hd i)
@@ -206,7 +214,7 @@ private theorem grid_sum_resource_price {ι : Type*} [Fintype ι] [Nonempty ι]
     exact Real.logb_mul hcard_pos.ne' (hv_pos i₀).ne'
   have hlog_card_nonneg : 0 ≤ Real.logb 2 (Fintype.card ι) :=
     Real.logb_nonneg (by norm_num) (Nat.one_le_cast.mpr Fintype.card_pos)
-  have hc_le : c ≤ 4 * (Real.sqrt 10 / 3) := grid_scale_le C φ hc hw
+  have hc_le : c ≤ 11 / 3 := grid_scale_le C φ hp
   refine ⟨i₀, ?_⟩
   rw [hp T, rawLogPrice, hval]
   calc
@@ -217,7 +225,7 @@ private theorem grid_sum_resource_price {ι : Type*} [Fintype ι] [Nonempty ι]
       rw [mul_add]; rfl
     _ = c * Real.logb 2 (Fintype.card ι) + Real.sqrt 10 / 3 * net.cost (D i₀) := by
       rw [grid_resource_rawLogPrice C φ c hw (D i₀) (hd i₀)]
-    _ ≤ 4 * (Real.sqrt 10 / 3) * Real.logb 2 (Fintype.card ι) +
+    _ ≤ 11 / 3 * Real.logb 2 (Fintype.card ι) +
           Real.sqrt 10 / 3 * net.cost (D i₀) :=
       add_le_add (mul_le_mul_of_nonneg_right hc_le hlog_card_nonneg) le_rfl
 
@@ -246,14 +254,14 @@ theorem grid_cost_lower {n : ℕ} {D : Edge → ℕ} {hd : ∀ e, 0 < D e}
     (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10))]
 
 /-- A comparison at every mesh against a nonempty finite direct sum of
-resources implies that some summand pays at least `2√10 · n - 4 log₂ |ι|`. -/
+resources implies that some summand pays at least `2√10 · n - (11 / √10) log₂ |ι|`. -/
 theorem grid_cost_sum_lower {ι : Type*} [Fintype ι] [Nonempty ι]
     {n : ℕ} {D : ι → Edge → ℕ} {hd : ∀ i e, 0 < D i e}
     (h : ∀ l : ℕ, ∀ σ : Site → DoubledGridSite (Option Unit) l,
       ∃ g₂ gR, Qualified (K := ZMod 2) (l := l) g₂ ∧ Qualified (K := ℝ) (l := l) gR ∧
         classPrice g₂ (ofRaw (((target.copies n).tensor (ZMod 2)).group σ)) ≤
           classPrice gR (groupClass σ (∑ i : ι, ofRaw (net.resource ℝ (D i) (hd i))))) :
-    ∃ i : ι, 2 * Real.sqrt 10 * n - 4 * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) := by
+    ∃ i : ι, 2 * Real.sqrt 10 * n - (11 / Real.sqrt 10) * Real.logb 2 (Fintype.card ι) ≤ net.cost (D i) := by
   let S : TensorClass.{0} Site ℝ := ∑ i : ι, ofRaw (net.resource ℝ (D i) (hd i))
   obtain ⟨T, hT⟩ := Quotient.exists_rep S
   change ofRaw T = ∑ i : ι, ofRaw (net.resource ℝ (D i) (hd i)) at hT
@@ -280,11 +288,13 @@ theorem grid_cost_sum_lower {ι : Type*} [Fintype ι] [Nonempty ι]
     have h10 : Real.sqrt 10 * Real.sqrt 10 = 10 := Real.mul_self_sqrt (by norm_num)
     ring_nf
     linarith [congrArg (fun x : ℝ => x * n) h10]
-  linarith only [hcomb, hsq,
-    show Real.sqrt 10 / 3 * (2 * Real.sqrt 10 * n - 4 * Real.logb 2 (Fintype.card ι)) =
-      Real.sqrt 10 / 3 * (2 * Real.sqrt 10 * n) -
-        4 * (Real.sqrt 10 / 3) * Real.logb 2 (Fintype.card ι) by ring]
+  have hscale : Real.sqrt 10 / 3 * (11 / Real.sqrt 10) = 11 / 3 := by
+    have hpos : 0 < Real.sqrt 10 := by positivity
+    field_simp
+  rw [mul_sub, hsq, ← mul_assoc (Real.sqrt 10 / 3) (11 / Real.sqrt 10), hscale]
+  linarith only [hcomb]
 
+#print axioms grid_scale_le
 #print axioms grid_cost_lower
 #print axioms grid_cost_sum_lower
 
