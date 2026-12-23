@@ -68,7 +68,7 @@ We compute both minima directly from the demand cuts and the lengths of the four
   Thus $\CutLP(h_{F_{\Ktt}}) = 6$.
 
   \textup{(iii)} Because $\Ktt$ is bipartite with unit lengths and unit prices, no demand pair is adjacent, while every intra-part pair shares a common neighbor in the opposite part.
-  Each demand therefore has shortest-path and Steiner price $2$, so $\RouteCost(F_{\Ktt}) = 4 \cdot 2 = 8$, which is realized over every field $\field$ by the general routing construction of \cref{sec:framework}.
+  Each demand pair $\{i,j\}$ therefore has minimum path price $\sigma_p(\{i,j\})=2$, so $\RouteCost(F_{\Ktt}) = 4 \cdot 2 = 8$, which is realized over every field $\field$ by the general routing construction of \cref{sec:framework}.
 \end{proof}
 
 In classical multicommodity flow, the shortest-path metric $d_{\Ktt} \in \MET_5 \setminus \CUT_5$ assigns distance $1$ to each cross-edge and distance $2$ to each intra-part pair, raising the lower bound from $6$ to $T(d_{\Ktt}) = 8 = \RouteCost(F_{\Ktt})$.
@@ -103,7 +103,11 @@ Both $\mathcal{H}_{\Ktt}$ and $\mathcal{S}_{\Ktt}(\field)$ allow coincident imag
       Specifically, the dual maximum $2\sqrt{10}$ is attained by a \emph{single} normalized spectral point $\phi \in \Spec(\Sites, \field)$ and scale $c > 0$ saturating all six unit edge budgets \textup{(\leanref{K23.certificate})}; the primal spectral minimum is attained by the uniform rate vector $x_e = \sqrt{10}/3$ for all $e \in \Edges$ \textup{(\leanref{K23.uniform\_feasible})}; and $x \equiv \sqrt{10}/3$ is an achievable asymptotic rate vector over $\field$, realized arbitrarily closely by exact single-resource block conversions \textup{(\leanref{K23.uniform\_achievable})}.
     \item \textup{(Routing upper bound)} $\RouteCost(F_{\Ktt}) = 8$ \textup{(\leanref{K23.routingCost})}.
   \end{enumerate}
-  In particular, over every field $\field$, the four benchmark costs are strictly separated \textup{(\leanref{K23.strict\_gap})}:
+  Over every field $\field$, \leanref{K23.strict\_gap} gives
+  \[
+    \sup \mathcal{H}_{\Ktt} < \CutLP(h_{F_{\Ktt}}) < \Cinf(Y_{\Ktt}) < \RouteCost(F_{\Ktt}).
+  \]
+  By \leanref{K23.hilbert\_maximum} in (i), the supremum is attained. Substituting the values from (i)--(iv) gives
   \begin{equation}\label{eq:k23-four-way}
     \begin{aligned}
       \sqrt{31} = \max \mathcal{H}_{\Ktt}

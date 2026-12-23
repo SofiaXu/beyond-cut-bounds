@@ -1,0 +1,86 @@
+[
+  {
+    "key": "spectral-cost",
+    "statement": "For any finite nonempty connected loopless network with nonnegative edge prices, positive lengths and positive directional bandwidths, and any nonzero site tensor X over any field, the infimum over integers m ≥ 1 of the cost per copy of exact conversion from a single network resource to X^{⊗m} by local linear maps equals the spectral cost of X.",
+    "assumptions": [
+      "A finite connected loopless network, possibly with parallel edges, with nonnegative prices, positive lengths and positive directional bandwidths.",
+      "The site set is nonempty. The tensor is nonzero over an arbitrary field.",
+      "Each block uses one resource with positive integer edge dimensions and exact local linear conversion."
+    ],
+    "declaration": "NATG.Network.asymptoticCost_eq_spectralCost",
+    "quote": "The asymptotic algebraic cost coincides with the spectral cost:\n  \\[\n    \\Cinf(X; \\field) = \\Csp(X; \\field).",
+    "dependencies": []
+  },
+  {
+    "key": "four-site-routing",
+    "statement": "Over any field, on a finite connected loopless network with at most four sites, nonnegative edge prices, positive lengths and positive directional bandwidths, let a finite family of independent shared labels have positive integer alphabet sizes and supports of size one or two. Routing each pair along a path minimizing total edge price attains the minimum cost of exact single-shot conversion by local linear maps from one network resource.",
+    "assumptions": [
+      "A finite connected loopless network, possibly with parallel edges, with nonnegative prices, positive lengths and positive directional bandwidths.",
+      "At most four sites, a finite family of nonempty supports of size at most two, and positive integer alphabet sizes.",
+      "Any ground field. Singletons cost zero. All edge dimensions are positive integers."
+    ],
+    "declaration": "NATG.Network.singleShot_exact_of_card_le_four",
+    "quote": "Under the hypotheses of \\cref{thm:four-point} ($|\\Sites| \\le 4$, nonnegative edge prices $p_e \\ge 0$, pairwise supports $|U_j| \\le 2$), the Steiner routing cost $\\RouteCost(F)$ is attained by a single-shot network resource over every field $\\field$ and equals every cost functional in our hierarchy (\\leanref{Network.cutBound\\_eq\\_routingCost\\_of\\_card\\_le\\_four}, \\leanref{singleShot\\_exact\\_of\\_card\\_le\\_four})",
+    "dependencies": []
+  },
+  {
+    "key": "five-site-cost",
+    "statement": "Over every field, on the unit-price complete bipartite network K_{2,3} with parts {a,b} and {u,v,w}, the target consisting of one independent binary demand on each of ab, uv, vw and wu has exact asymptotic cost 2√10 under local linear conversion from one resource per block.",
+    "assumptions": [
+      "Unit K_{2,3} with parts {a,b} and {u,v,w}, all six cross edges of price one, and one independent binary label on each of ab, uv, vw and wu.",
+      "Any ground field. Each positive block length permits one resource with positive integer edge dimensions and exact local linear maps."
+    ],
+    "declaration": "NATG.K23.asymptotic_price",
+    "quote": "\\textup{(Exact single-point, spectral, and asymptotic cost)}\n      \\[\n        \\max \\mathcal{S}_{\\Ktt}(\\field) = \\Csp(Y_{\\Ktt}) = \\Cinf(Y_{\\Ktt}) = 2\\sqrt{10}\n      \\]\n      \\textup{(\\leanref{K23.single\\_price\\_maximum}, \\leanref{spectral\\_minimum}, \\leanref{spectral\\_price}, \\leanref{asymptotic\\_price})",
+    "dependencies": [
+      "spectral-cost"
+    ]
+  },
+  {
+    "key": "four-way-separation",
+    "statement": "Over every field, on unit-price K_{2,3} with parts {a,b} and {u,v,w} and one independent binary demand on each of ab, uv, vw and wu, the supremum of the sum of the four demand distances over real Hilbert placements with all cross distances at most one is strictly below the cut bound, which is strictly below the exact asymptotic single-resource cost, which is strictly below the routing cost.",
+    "assumptions": [
+      "Unit K_{2,3} with parts {a,b} and {u,v,w}, all six cross edges of price one, and one independent binary label on each of ab, uv, vw and wu.",
+      "The field for exact local linear conversion is arbitrary. Hilbert placements are real and have all six cross distances at most one."
+    ],
+    "declaration": "NATG.K23.strict_gap",
+    "quote": "Over every field $\\field$, \\leanref{K23.strict\\_gap} gives\n  \\[\n    \\sup \\mathcal{H}_{\\Ktt} < \\CutLP(h_{F_{\\Ktt}}) < \\Cinf(Y_{\\Ktt}) < \\RouteCost(F_{\\Ktt}).\n  \\]\n  By \\leanref{K23.hilbert\\_maximum} in (i), the supremum is attained.",
+    "dependencies": [
+      "five-site-cost"
+    ],
+    "background": [
+      "NATG.K23.hilbert_maximum separately proves that the Hilbert supremum is attained and equals √31. NATG.K23.strict_gap states the strict inequalities for the supremum.",
+      "NATG.K23.cutBound, NATG.K23.asymptotic_price and NATG.K23.routingCost give 6, 2√10 and 8, respectively."
+    ]
+  },
+  {
+    "key": "real-divisible",
+    "statement": "For an integer n ≥ 0, let Y_n be n copies of the four independent binary demands ab, uv, vw and wu on unit-price K_{2,3} with parts {a,b} and {u,v,w}. If one resource with positive integer edge dimensions D_e produces Z by arbitrary real local linear maps and every coordinate of Y_n − Z in the fixed bases lies in 2^q ℤ for an integer q ≥ 1, then ∑_e log₂ D_e ≥ 2√10 n.",
+    "assumptions": [
+      "Unit K_{2,3} with parts {a,b} and {u,v,w}, all six cross edges of price one, and one independent binary label on each of ab, uv, vw and wu.",
+      "An integer n ≥ 0 and arbitrary real local linear maps on resources with positive integer edge dimensions.",
+      "The residual is the target minus the output of one resource.",
+      "In the fixed target bases each residual coordinate belongs to 2^q ℤ for a common integer q ≥ 1. No additional norm error is allowed."
+    ],
+    "declaration": "NATG.K23.real_divisible_lower",
+    "quote": "\\emph{Pure-divisibility form (\\leanref{K23.real\\_divisible\\_lower}):} In particular, for every integer $q \\ge 1$ and arbitrary real arrays $Z, A$ in the format of $Y_n$, if $Z \\Restricts R_{\\Ktt}(D; \\RR)$ over $\\RR$ via arbitrary real local linear maps (with no integrality, height, or norm bounds), $Y_n = Z + A$, and $A(x) \\in 2^q\\ZZ$ for every coordinate $x$, then\n    \\[\n      \\Price(D) \\ge 2\\sqrt{10}\\,n.",
+    "dependencies": []
+  },
+  {
+    "key": "ordinary-sum",
+    "statement": "Let Y_n denote n ≥ 0 copies of the four independent binary demands ab, uv, vw and wu on unit-price K_{2,3} with parts {a,b} and {u,v,w}. Take a finite family of L outputs Z_i in that format, each obtained by arbitrary real local linear maps from a possibly distinct resource with positive integer edge dimensions D_{i,e}. If every coordinate of Y_n − ∑_i Z_i in the fixed bases lies in 2^q ℤ for a common integer q ≥ 1, then some i satisfies ∑_e log₂ D_{i,e} ≥ 2√10 n − (11/√10) log₂ L.",
+    "assumptions": [
+      "Unit K_{2,3} with parts {a,b} and {u,v,w}, all six cross edges of price one, and one independent binary label on each of ab, uv, vw and wu.",
+      "An integer n ≥ 0 and arbitrary real local linear maps on resources with positive integer edge dimensions.",
+      "The sum is an ordinary entrywise sum in the target format. The residual condition applies after addition. No separate integrality condition is imposed on a summand.",
+      "In the fixed target bases each residual coordinate belongs to 2^q ℤ for a common integer q ≥ 1. No additional norm error is allowed."
+    ],
+    "declaration": "NATG.K23.real_divisible_sum_lower",
+    "quote": "Then necessarily $L \\ge 1$ \\textup{(}even at $n = 0$; \\textup{\\leanref{K23.nonempty\\_of\\_divisible\\_sum}}\\textup{)}, and there exists $i \\in \\iota$ such that\n  \\begin{equation}\\label{eq:k23-ordsum-lower}\n    \\Price(D_i) \\ge 2\\sqrt{10}\\,n - \\frac{11}{\\sqrt{10}}\\log_2 L\n  \\end{equation}\n  \\textup{(\\leanref{K23.real\\_divisible\\_sum\\_lower})}.",
+    "dependencies": [],
+    "background": [
+      "NATG.K23.nonempty_of_divisible_sum shows that L ≥ 1 follows from the hypotheses, including when n = 0.",
+      "NATG.K23.midpoint_loss_lt_four proves the strict improvement over 4. NATG.K23.sum_loss_bounds bounds the infimum of the admissible coefficients between √10/2 and 11/√10."
+    ]
+  }
+]

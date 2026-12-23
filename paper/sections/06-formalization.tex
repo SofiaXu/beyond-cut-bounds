@@ -30,8 +30,8 @@ from which \leanref{SpectralPoint.catZero\_realization} and \leanref{SpectralPoi
 
 \subsection{Upstream Trust Boundary, Imported Declarations, and Axiom Audit}\label{subsec:axiom-audit}
 
-Outside unmodified Mathlib4 (pinned at commit \texttt{d13f23b723b8}, whose internal declarations are not individually enumerated by our audit script), the artifact depends on three version-pinned upstream packages: \texttt{openai/math}~\cite{openai2026euclidean,openai2026arithmetic} (commit \texttt{d8a83e95f278}, verified by SHA-256 source manifests), a vendored five-file fixed-point package supporting strict spectral comparison, and a patched Lake dependency \texttt{Lemmata} (\cref{app:reproducibility}).
-\Cref{tab:upstream-map} catalogs every imported upstream declaration family, its original hypotheses, its instantiation in this article, and the boundary between imported engines and locally proved results.
+We use unmodified Mathlib4 at commit \texttt{d13f23b723b8}. The audit does not enumerate its internal declarations individually. Three other dependencies are pinned in \cref{app:reproducibility}. We check the \texttt{openai/math} sources~\cite{openai2026euclidean,openai2026arithmetic} at \texttt{d8a83e95f278} against SHA-256 manifests. A five-file fixed-point package supplies an input to strict spectral comparison. The Lake dependency \texttt{Lemmata} carries a compatibility patch.
+\Cref{tab:upstream-map} records the imported hypotheses and how each family of declarations is used in the local proofs.
 
 \input{tables/upstream-map}
 \FloatBarrier
@@ -42,7 +42,7 @@ Two architectural features keep the upstream boundary transparent and modular:
   \item \emph{Isolated upstream \leanref{BorderVNP} dependency.} Instantiating planar and three-page book spectral prices over arbitrary fields via upstream \leanref{matrix\_spectral\_plane} (in \leanref{OAI.LinearAlgebra.SpectralBooks.EveryField}, used in \leanref{K23.book\_exists} and \leanref{SquareGap.single\_price\_maximum} in \leanref{K23.lean}) transitively imports \leanref{BorderVNP}, whose cold compilation can exceed 16\,GiB of peak RAM. Factoring \leanref{SquareGap.certificate\_of\_plane}, \leanref{K23/Book.lean}, and \leanref{K23/Cost.lean} over abstract placement price systems keeps \leanref{SquareGap.lean}, \leanref{CATZero.lean}, and \leanref{FiniteCertificate.lean} free of \leanref{BorderVNP}; memory-bounded build options are documented in \cref{app:reproducibility}.
 \end{itemize}
 
-The root entry module \leanref{NetworkArithmeticTensorGeometry.lean} imports \leanref{NetworkArithmeticTensorGeometry/Audit.lean}, which both prints axioms for headline theorems (517 \texttt{\#print axioms} checks across the local codebase, including 57 centralized in \leanref{Audit.lean}) and executes a metaprogramming check invoking \leanref{Lean.collectAxioms} on \emph{every} declaration---including private lemmas and auxiliary terms---in every imported module of all four non-Mathlib packages (\leanref{NetworkArithmeticTensorGeometry}, \leanref{OAI}, \leanref{FixedPointTheorems}, and \leanref{Lemmata}).
+The root entry module \leanref{NetworkArithmeticTensorGeometry.lean} imports \leanref{NetworkArithmeticTensorGeometry/Audit.lean}, which both prints axioms for headline theorems (521 \texttt{\#print axioms} checks across the local codebase, including 57 centralized in \leanref{Audit.lean}) and executes a metaprogramming check invoking \leanref{Lean.collectAxioms} on \emph{every} declaration---including private lemmas and auxiliary terms---in every imported module of all four non-Mathlib packages (\leanref{NetworkArithmeticTensorGeometry}, \leanref{OAI}, \leanref{FixedPointTheorems}, and \leanref{Lemmata}).
 Any dependency outside the classical whitelist
 \[
   \{\leanref{propext},\; \leanref{Classical.choice},\; \leanref{Quot.sound}\}
@@ -63,18 +63,18 @@ The check rejects an empty prefix and any disallowed axiom. The totals are obser
 \toprule
 \textbf{Package} & \textbf{Audited Modules} & \textbf{Audited Declarations} \\
 \midrule
-\leanref{NetworkArithmeticTensorGeometry} (local, imported) & 97 & 2,071 \\
+\leanref{NetworkArithmeticTensorGeometry} (local, imported) & 97 & 2,079 \\
 \leanref{OAI} (pinned upstream~\cite{openai2026euclidean,openai2026arithmetic}) & 7,369 & 228,465 \\
 \leanref{FixedPointTheorems} (vendored) & 5 & 328 \\
 \leanref{Lemmata} (patched dependency) & 37 & 1,905 \\
 \midrule
-\textbf{Total audited (non-Mathlib)} & \textbf{7,508} & \textbf{232,769} \\
+\textbf{Total audited (non-Mathlib)} & \textbf{7,508} & \textbf{232,777} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Classical choice, noncomputability, and evidence boundary.}
-Classical choice (\leanref{Classical.choice}) is used throughout for noncomputable mathematical objects: shortest paths and Steiner minimizers over finite graphs, continuous LP optimal pairs, finite spectral dual certificates (\Cref{thm:finite-certificate}), compact maximization and finite-comparison spectral selections in \leanref{PriceTransfer.protect} and \leanref{PriceTransfer.pair}, non-principal ultrafilter limits in \leanref{PlaneLimit.lean} and \leanref{GridLimit.lean}, and the existential planar/book certificates \leanref{K23.book\_exists} and \leanref{SquareGap.single\_price\_maximum}.
+Classical choice (\leanref{Classical.choice}) is used throughout for noncomputable mathematical objects: minimum-price paths and Steiner minimizers over finite graphs, continuous LP optimal pairs, finite spectral dual certificates (\Cref{thm:finite-certificate}), compact maximization and finite-comparison spectral selections in \leanref{PriceTransfer.protect} and \leanref{PriceTransfer.pair}, non-principal ultrafilter limits in \leanref{PlaneLimit.lean} and \leanref{GridLimit.lean}, and the existential planar/book certificates \leanref{K23.book\_exists} and \leanref{SquareGap.single\_price\_maximum}.
 Accordingly, the Lean proofs certify mathematical existence, inequalities, and exact asymptotic cost identities rather than executable search algorithms.
 Standalone exact-rational Python scripts (\leanref{scripts/verify\_counterexamples.py} and \leanref{scripts/small\_cases.py}) provide independent corroborative enumerations (including exhaustive tuple counts for \texttt{CE8}, \texttt{CE19}, and the non-Lean auxiliary $\mathrm{cosq} \le 1$ witness of \Cref{tab:q-f-counts}, Row~3); no external script output is ever injected into Lean.
 Exact pinned versions, SHA-256 verification commands, evidence tiers, and full reproduction instructions are given in \cref{app:reproducibility}.

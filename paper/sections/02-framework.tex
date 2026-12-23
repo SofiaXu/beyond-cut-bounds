@@ -18,7 +18,7 @@ A \emph{finite heterogeneous network} $\Net = (\Sites, \Edges, l, r, L, p, B^{\t
 \end{enumerate}
 \end{definition}
 
-The algebraic and arithmetic conversion costs studied in this paper depend solely on the undirected unit prices $p_e \ge 0$; link lengths $L_e > 0$ govern shortest-path geometry, while directional bandwidths belong to the deterministic causal protocol layer outside the scope of this article.
+The cost of a conversion depends on the undirected unit prices $p_e$. The positive lengths $L_e$ define a separate path metric. The bandwidths describe causal protocols and play no role in this optimization.
 
 For any subset $S \subseteq \Sites$, the \emph{physical cut boundary} is
 \[
@@ -35,6 +35,8 @@ For any edge weight $w \colon \Edges \to \RR$, the \emph{Steiner weight} of $A \
   \sigma_w(A) := \min\Bigl\{\,\sum_{e \in M} w_e : M \subseteq \Edges \text{ connects } A\,\Bigr\}
 \]
 (\leanref{Network.steiner}).
+In particular, write $d_p(u,v)=\sigma_p(\{u,v\})$. A connected subnetwork joining the endpoints contains a simple path, and deleting other edges cannot increase its price. Thus $d_p$ minimizes $\sum_{e\in P}p_e$ over paths $P$ and can vanish between distinct sites.
+For example, two parallel links with $(L_e,p_e)=(1,2)$ and $(2,1)$ give $d_p=1$ via the second link. The first link minimizes length but costs twice as much. All pairwise routing statements use $d_p$.
 Recall that a set function $\delta \colon 2^{\Sites} \to \RR$ is a \emph{pseudodiversity} (\leanref{IsPseudoDiversity}) if $\delta(A) \ge 0$ for all $A$, $\delta(A) = 0$ whenever $|A| \le 1$, $\delta$ is monotone under inclusion, and
 \[
   \delta(A \cup C) \le \delta(A \cup B) + \delta(B \cup C) \qquad \text{whenever } B \neq \emptyset.
@@ -149,7 +151,13 @@ Part~(ii) follows by expressing $(X \otimes Y)_S$ as a row/column permutation of
 Part~(iii) applies~(i) and~(ii) to $W(D)$, whose crossing indices are precisely $\CutBdry S$.
 \end{proof}
 
-Part~(i) formalizes the shared-index cut-rank formula of \cite{openai2026arithmetic} and Zhou~\cite[Lemma~2.26]{zhou2026asymptotic} directly from coordinates in arbitrary characteristic (avoiding Gram-matrix arguments that fail in characteristic~$2$).
+For comparison with the shared-index formula of \cite{openai2026arithmetic} and \href{https://arxiv.org/pdf/2611.38525v3#page=34}{Zhou}~\cite[Lemma~2.26, p.~34]{zhou2026asymptotic}, group repeated supports by setting $Q(U)=\prod_{j:U_j=U}d_j$, with empty product $1$.
+For a nonempty proper cut $S$, Zhou's product over supports split by $S$ becomes
+\[
+  \prod_{U:\,0<|U\cap S|<|U|} Q(U)
+   = \prod_{j:\,0<|U_j\cap S|<|U_j|}d_j = r_F(S).
+\]
+Singleton supports never contribute. Part~(i) proves the formula directly in the given bases, including the two trivial cuts where the flattening has rank one.
 
 \begin{remark}[Ordinary Coefficient Sums and the Three-Site Obstruction \textnormal{CE6}]
 \label{rem:ordinary-sum}
@@ -509,7 +517,7 @@ Let $F$ be a shared-index family on $\Sites$, let $S \subseteq \Sites$ be any cu
   \label{eq:t8-atg}
     R \ge \frac{(1 - \varepsilon^2)\, r\, \bigl(q - \ell(t(\varepsilon))\bigr)}{q + b}.
   \end{equation}
-  \item \emph{Refined real bound (\leanref{SharedFamily.rank\_two\_errors\_refined}, \leanref{approx\_rank\_uniform}):} Over $\RR$, the factor $t(\varepsilon)$ improves to $1 + \varepsilon$ (following Feng~\cite[\S4.3]{feng2026arithmetic}), yielding for every $q \ge 1$ and $\varepsilon \in [0, 1)$,
+  \item \emph{Refined real bound (\leanref{SharedFamily.rank\_two\_errors\_refined}, \leanref{approx\_rank\_uniform}):} Over $\RR$, the factor $t(\varepsilon)$ improves to $1 + \varepsilon$ (following Feng~\cite[\S4.3, p.~24]{feng2026arithmetic}), yielding for every $q \ge 1$ and $\varepsilon \in [0, 1)$,
   \begin{equation}
   \label{eq:t8-refined}
     R \ge \frac{(1 - \varepsilon^2)\, r\, \bigl(q - \ell(1 + \varepsilon)\bigr)}{q + b}
@@ -672,6 +680,8 @@ To avoid conflating distinct notions of tightness in \cref{thm:two-error-flatten
 \label{rem:framework-attribution}
 The asymptotic spectrum of tensors originates with Strassen~\cite{strassen1988asymptotic,strassen1991degeneration} (see also \cite{zuiddam2018algebraic,christandl2023universal,wigderson2026asymptotic}).
 The site-tensor restriction semiring, the two-error flattening inequality~\eqref{eq:t8-atg}, the three-site ordinary-sum obstruction \textnormal{CE6}, and the $\CATZero$ completion of wire spectral points are due to \cite{openai2026euclidean,openai2026arithmetic}, whose Lean~4 library supplies \leanref{SiteTensor}, \leanref{strictSpectralComparison}, \leanref{WireCATZero}, and \leanref{PrimalDual.Finite}.
-The shared-index cut-rank formula appears in \cite{openai2026arithmetic} and Zhou~\cite[Lemma~2.26]{zhou2026asymptotic}; the $2 \times 2$ dyadic example and the $1 + \varepsilon$ refinement~\eqref{eq:t8-refined} are due to Feng~\cite[\S4.2--4.3]{feng2026arithmetic}; and minor divisibility under unrestricted divisible errors relates to Nilsson~\cite{nilsson2026rank}.
+The two steps from Feng~\cite[\S\S4.2--4.3]{feng2026arithmetic} have distinct roles.
+The \href{https://arxiv.org/pdf/2612.21913#page=23}{two-by-two example on p.~23} uses a rank-one matrix with diagonal entries $1$ and off-diagonal entries $-2^q,-2^{-q}$. A divisible correction cancels one off-diagonal entry and a norm correction cancels the other.
+The \href{https://arxiv.org/pdf/2612.21913#page=24}{projection argument on p.~24} charges the $r-s$ missing dimensions before estimating the surviving minor. It gives $|\det H|\le(1+\varepsilon)^s$ for a minor of order $s$ and hence the factor in~\eqref{eq:t8-refined}. Here we apply it to the identity block selected from a shared-index flattening. For the matrix problem with unrestricted divisible errors see Nilsson~\cite{nilsson2026rank}.
 Within this framework, \cref{sec:framework} develops the heterogeneous-network formulation (allowing parallel links, zero prices, and negative cut demands), the Steiner diversity and tree-exactness theorems (\cref{prop:metric-steiner,thm:tree-exact}), single-resource packing amplification establishing $\Cinf = \Csp$ over arbitrary fields (\cref{thm:asymptotic-eq-spectral}), exact finite dual spectral certificates of support at most $|\Edges|$ and semi-infinite strong duality (\cref{thm:finite-certificate}), the explicit \leanref{WireBridge} transport (\cref{prop:cat0-realization}), the single-shot triangle integrality gap \textnormal{CE1} (\cref{rem:triangle-gap}), and the asymptotic arithmetic-cost framework including uniform fixed-error LP bounds, ordinary-sum rates, the sandwich \cref{cor:arith-sandwich}, and the block-sharpness and $\Ktt$ rank-halving constructions (\cref{prop:arith-sharpness}).
 \end{remark}

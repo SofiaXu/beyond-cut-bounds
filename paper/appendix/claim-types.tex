@@ -1,0 +1,129 @@
+\clearpage
+\section{Types and Dependencies of the Six Claims}\label{app:claim-types}
+
+The following transcriptions use the \href{\NATGRepoURL/blob/\NATGEvidenceSHA/evidence/claims.txt}{recorded Lean types}, with line breaks for reading. We spell out the integer type of the lattice witness and the positivity proof \leanref{hd i} suppressed by the pretty-printer. An upward arrow denotes a coercion. \leanref{Restricts} takes the target first.
+
+\subsection{General networks and the five-site instance}
+A \leanref{NATG.Network} has a connected loopless skeleton with possible parallel links, nonnegative prices, positive lengths and positive directional bandwidths. A \leanref{NATG.SharedFamily} has nonempty supports and positive integer alphabet sizes. These hypotheses reside in the structures.
+
+\paragraph{Spectral cost.}
+The block infimum is over positive block lengths and one resource per block. The raw target must be nonzero. The field is arbitrary.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.Network.asymptoticCost\_eq\_spectralCost\\
+\hspace*{1.0em}\{V E K : Type\} [Fintype V] [Nonempty V] [Fintype E] [DecidableEq V] [Field K]\\
+\hspace*{1.0em}(N : NATG.Network V E)\\
+\hspace*{1.0em}(X : OAI.LinearAlgebra.SpectralBooks.SiteTensor.Raw V K) (hx : X.coeff $\ne$ 0) :\\
+\hspace*{1.0em}N.asymptoticCost X = N.spectralCost X
+\end{minipage}\par\smallskip
+
+\paragraph{Four-site routing.}
+The minimum is attained for pairwise demands, including singleton supports. Each pair is routed at minimum total edge price. The theorem permits zero prices.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.Network.singleShot\_exact\_of\_card\_le\_four\\
+\hspace*{1.0em}\{V E J : Type\} [Fintype V] [Fintype E] [Fintype J] [DecidableEq V]\\
+\hspace*{1.0em}(N : NATG.Network V E) (F : NATG.SharedFamily V J) (K : Type) [Field K]\\
+\hspace*{1.0em}(hV : Fintype.card V $\le$ 4) (hF : $\forall$ (j : J), (F.support j).card $\le$ 2) :\\
+\hspace*{1.0em}IsLeast (N.achievable F K) (N.routingCost F)
+\end{minipage}\par\smallskip
+
+\paragraph{Five-site cost.}
+The remaining four types use the same constants from \leanref{K23/Basic.lean}. The site type is $\mathrm{Fin}(2)\sqcup\mathrm{Fin}(3)$, the edge type is $\mathrm{Fin}(2)\times\mathrm{Fin}(3)$, and the endpoint maps are the two inclusions applied to the respective projections. All six edge prices are one. The four independent target labels have alphabet size two and supports $ab,uv,vw,wu$ in that order.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.K23.asymptotic\_price\\
+\hspace*{1.0em}(K : Type) [Field K] :\\
+\hspace*{1.0em}NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) = 2 * Real.sqrt 10
+\end{minipage}\par\smallskip
+
+\paragraph{Separation and attainment.}
+The set \leanref{hilbertScores} ranges over placements in real Hilbert spaces with all six cross distances at most one. The score is the sum of the four within-part distances. The strict inequalities and attainment use separate declarations.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.K23.strict\_gap\\
+\hspace*{1.0em}(K : Type) [Field K] :\\
+\hspace*{1.0em}(sSup NATG.K23.hilbertScores < NATG.K23.net.cutBound\\
+\hspace*{2.0em}fun c => NATG.K23.target.demand $\uparrow$c) $\wedge$\\
+\hspace*{1.0em}(NATG.K23.net.cutBound fun c => NATG.K23.target.demand $\uparrow$c) <\\
+\hspace*{2.0em}NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) $\wedge$\\
+\hspace*{1.0em}NATG.K23.net.asymptoticCost (NATG.K23.target.tensor K) < \\
+\hspace*{2.0em}NATG.K23.net.routingCost NATG.K23.target
+\end{minipage}\par\smallskip
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.K23.hilbert\_maximum : IsGreatest NATG.K23.hilbertScores (Real.sqrt 31)
+\end{minipage}\par\smallskip
+The second type is the statement in \href{\NATGRepoURL/blob/\NATGSnapshotSHA/NetworkArithmeticTensorGeometry/K23/Geometry.lean#L304}{\leanref{K23/Geometry.lean}}. Its witness lies in $\RR^3$. The other three values used in \leanref{strict\_gap} come from \leanref{cutBound}, \leanref{asymptotic\_price} and \leanref{routingCost}.
+
+\clearpage
+\subsection{Real maps with an integral residual}\label{app:real-types}
+Both statements below allow $n=0$ and arbitrary real local linear maps. Each $D$ specifies positive integer dimensions. The lattice condition is coordinatewise in the given bases, with $q\ge1$ and no additional norm residual.
+
+\paragraph{One resource.}
+The residual is the target minus the output of this resource.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.K23.real\_divisible\_lower\\
+\hspace*{1.0em}\{n q : $\mathbb{N}$\} \{D : NATG.K23.Edge $\to$ $\mathbb{N}$\}\\
+\hspace*{1.0em}\{hd : $\forall$ (e : NATG.K23.Edge), 0 < D e\}\\
+\hspace*{1.0em}\{Z A : (NATG.K23.target.copies n).ArrayAt\}\\
+\hspace*{1.0em}(hr : NATG.Restricts\\
+\hspace*{2.0em}((NATG.K23.target.copies n).arrayTensor Z)\\
+\hspace*{2.0em}(NATG.K23.net.resource $\mathbb{R}$ D hd))\\
+\hspace*{1.0em}(hq : 1 $\le$ q)\\
+\hspace*{1.0em}(hs : ((NATG.K23.target.copies n).tensor $\mathbb{R}$).coeff = Z + A)\\
+\hspace*{1.0em}(ha : $\forall$ (x : (v : NATG.K23.Site) $\to$ (NATG.K23.target.copies n).Leg v),\\
+\hspace*{2.0em}$\exists$ z : $\mathbb{Z}$, A x = 2 \textasciicircum{} q * $\uparrow$z) :\\
+\hspace*{1.0em}2 * Real.sqrt 10 * $\uparrow$n $\le$ NATG.K23.net.cost D
+\end{minipage}\par\smallskip
+
+\paragraph{An ordinary sum of outputs.}
+The same target format is used for every output. The residual condition applies after summation. There is no integrality hypothesis on any individual output and no \leanref{Nonempty} instance among the inputs. A coordinate of the target equals one, which rules out an empty sum even when $n=0$.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}NATG.K23.real\_divisible\_sum\_lower.\{u\_1\}\\
+\hspace*{1.0em}\{$\iota$ : Type u\_1\} [Fintype $\iota$] \{n q : $\mathbb{N}$\} \{D : $\iota$ $\to$ NATG.K23.Edge $\to$ $\mathbb{N}$\}\\
+\hspace*{1.0em}\{hd : $\forall$ (i : $\iota$) (e : NATG.K23.Edge), 0 < D i e\}\\
+\hspace*{1.0em}\{Z : $\iota$ $\to$ (NATG.K23.target.copies n).ArrayAt\}\\
+\hspace*{1.0em}\{A : (NATG.K23.target.copies n).ArrayAt\}\\
+\hspace*{1.0em}(hr : $\forall$ (i : $\iota$), NATG.Restricts\\
+\hspace*{2.0em}((NATG.K23.target.copies n).arrayTensor (Z i))\\
+\hspace*{2.0em}(NATG.K23.net.resource $\mathbb{R}$ (D i) (hd i)))\\
+\hspace*{1.0em}(hq : 1 $\le$ q)\\
+\hspace*{1.0em}(hs : ((NATG.K23.target.copies n).tensor $\mathbb{R}$).coeff = ($\textstyle\sum$ i, Z i) + A)\\
+\hspace*{1.0em}(ha : $\forall$ (x : (v : NATG.K23.Site) $\to$ (NATG.K23.target.copies n).Leg v),\\
+\hspace*{2.0em}$\exists$ z : $\mathbb{Z}$, A x = 2 \textasciicircum{} q * $\uparrow$z) :\\
+\hspace*{1.0em}$\exists$ i, 2 * Real.sqrt 10 * $\uparrow$n - (11 / Real.sqrt 10) *\\
+\hspace*{2.0em}Real.logb 2 $\uparrow$(Fintype.card $\iota$) $\le$ NATG.K23.net.cost (D i)
+\end{minipage}\par\smallskip
+
+\paragraph{How the planar obstruction is discharged.}
+The grid estimate uses a \leanref{RobustPrice} instance. The closed term below is the proof in \href{\NATGRepoURL/blob/\NATGSnapshotSHA/NetworkArithmeticTensorGeometry/Arithmetic/Robust.lean}{\leanref{Arithmetic/Robust.lean}}, in namespace \leanref{NATG} with \leanref{OAI.NumberTheory.Transcendence.Tensor} open. Its inputs are the imported assembly lemmas.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+\hspace*{0.0em}theorem robustPrice : RobustPrice := by\\
+\hspace*{1.0em}have compress := @Diagonal.PatchImpliesCompression.assemblyStep\\
+\hspace*{2.0em}(@Diagonal.HasPanelCert.assemblyStep Diagonal.HasNames.assemblyStep)\\
+\hspace*{2.0em}Diagonal.HasOpenLift.assemblyStep Diagonal.SparseGenus.assemblyStep\\
+\hspace*{2.0em}Diagonal.HasSeparator.assemblyStep\\
+\hspace*{1.0em}have noCrossing := Diagonal.NoCrossing.assemblyStep\\
+\hspace*{2.0em}Diagonal.Host.assemblyStep Diagonal.CrossingImpliesPatch.assemblyStep compress\\
+\hspace*{2.0em}(@Diagonal.CompressionImpliesPhaseA.assemblyStep Diagonal.SparseGenus.assemblyStep\\
+\hspace*{3.0em}(@Diagonal.HasMeso.assemblyStep Diagonal.Graded.Numeric.assemblyStep))\\
+\hspace*{2.0em}Diagonal.Recut.assemblyStep\\
+\hspace*{1.0em}exact @RobustPrice.assemblyStep\\
+\hspace*{2.0em}(@Tropical.assemblyStepBlock WireGeometry.PriceGeometry.assemblyStep\\
+\hspace*{3.0em}WireGeometry.MetricResults.assemblyStep noCrossing)
+\end{minipage}\par\smallskip
+The one-resource proof passes from \leanref{lift\_of\_divisible} to \leanref{cost\_of\_lift}. The sum proof passes from \leanref{lift\_of\_divisible\_sum} to \leanref{cost\_of\_lift\_sum}. Both introduce \leanref{let : RobustPrice := robustPrice} locally in \href{\NATGRepoURL/blob/\NATGSnapshotSHA/NetworkArithmeticTensorGeometry/K23/RealDivisible.lean}{\leanref{K23/RealDivisible.lean}}. Thus \leanref{grid\_bound} receives the closed witness on every mesh. The grouped lift and nonzero grouped target then give \leanref{grid\_pair} and the appropriate conclusion of \leanref{grid\_cost\_lower} or \leanref{grid\_cost\_sum\_lower}. Neither final type requires a caller to supply the obstruction.
+
+\paragraph{Bounds on the best coefficient.}
+The set \leanref{K23.sumLossCoefficients} uses the hypotheses of the ordinary-sum theorem for every finite index type, block length and modulus. It replaces $11/\sqrt{10}$ by a variable real coefficient. The following two conclusions are checked separately.
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\footnotesize\ttfamily
+NATG.K23.sum\_loss\_bounds :\\
+\hspace*{1em}Real.sqrt 10 / 2 $\le$ sInf NATG.K23.sumLossCoefficients $\wedge$\\
+\hspace*{1em}sInf NATG.K23.sumLossCoefficients $\le$ 11 / Real.sqrt 10\\[3pt]
+NATG.K23.midpoint\_loss\_lt\_four : 11 / Real.sqrt 10 < 4
+\end{minipage}\par

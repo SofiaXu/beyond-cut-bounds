@@ -123,7 +123,7 @@ Part~(ii) follows immediately from~(i) and \cref{thm:asymptotic-eq-spectral}(ii)
 Part~(iii) then follows from the arithmetic sandwich $\CutLP(h_F) \le \Carith(F) \le \Cinf(\SharedT; \RR)$ of \cref{cor:arith-sandwich} (\leanref{Network.arithmeticCost\_eq\_cutBound\_of\_card\_le\_four}).
 \end{proof}
 
-Applying \cref{lem:four-point-decomp} to the Steiner pair pseudometric induced by the edge prices $p$ yields an even stronger operational statement: on at most four sites, pairwise demands are already optimal in a \emph{single shot} via shortest-path routing, with no block amortization or linear mixing required.
+Apply \cref{lem:four-point-decomp} to the Steiner pair pseudometric induced by the edge prices $p$. On at most four sites, routing each pair along a path minimizing total price $\sum_{e\in P}p_e$ attains the optimum in a \emph{single shot}, without block amortization or linear mixing.
 
 \begin{corollary}[Four-Site Single-Shot Routing Exactness, \leanref{FourPoint.lean}]
 \label{cor:four-point-single-shot}
@@ -154,7 +154,8 @@ Evaluating at a primal-optimal $x^*$ of $\CutLP(h_F)$ (\cref{thm:cut-lp-duality}
 \begin{remark}[Scope of \cref{thm:four-point}]
 \label{rem:four-point-scope}
 Two hypotheses of \cref{thm:four-point} deserve explicit comment.
-First, the restriction $|U_j| \le 2$ is essential to the proof: for supports of size $3$ or $4$, the spectral multipoint price $\delta_{\phi, 1}(U_j)$ is not determined by the pairwise pseudometric $d_\phi$ alone.
+First, the proof replaces each demand price by $d_\phi(u_j,v_j)$ and uses the same cut weights for demands and supply edges. For a larger support $U$, the pair decomposition gives no such identity for $\delta_{\phi,1}(U)$. This limits the argument. It does not establish that two spectral points with identical pair prices can disagree on a particular $U$.
+Indeed $\delta_{\phi,1}(\Sites)=\log_2\phi([D_{\Sites}(2)])=1$ by normalization whenever $\phi$ exists, including full supports on three or four sites. Arbitrary supports on tree skeletons are covered separately by \cref{thm:tree-exact}.
 Second, \cref{thm:four-point} equates the \emph{full} spectral feasible region (all $\phi \in \Spec(\Sites, \field)$ simultaneously) with the cut feasible region; as the next subsection demonstrates, even at $|\Sites| = 4$ with pairwise demands, no \emph{single} spectral point need certify the optimum.
 \end{remark}
 

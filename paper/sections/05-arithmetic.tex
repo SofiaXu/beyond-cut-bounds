@@ -21,7 +21,7 @@ Furthermore, under the weak-denominator condition $\log_2(1 + b_n/q_n)/n \to 0$,
 
 A natural question therefore arises: \emph{can a pure divisibility perturbation $Y_n - Z \in 2^q\ZZ$ ($q \ge 1$) under arbitrary real local linear maps break the beyond-cut barrier $2\sqrt{10}$ on $\Ktt$?}
 In this section we prove unconditionally that it cannot: for \emph{every} single finite block $n \ge 0$, every $q \ge 1$, and arbitrary real local maps---with no integrality, coefficient-height, or perturbation-magnitude restriction whatsoever---one still has $\Price(D) \ge 2\sqrt{10}\,n$ (\Cref{thm:k23-real-divisible}).
-Moreover, the same transfer mechanism extends to finite ordinary sums $Z = \sum_{i=1}^L Z_i$ of unrestricted real restrictions of possibly distinct resources $D_i$, yielding $\max_{1 \le i \le L} \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$ (\Cref{thm:k23-ordsum-divisible}) and preserving the full beyond-cut rate $2\sqrt{10}$ for all subexponential summand counts $\log_2 L_n = o(n)$ (\Cref{cor:k23-ordsum-rate}).
+Moreover, the same transfer mechanism extends to finite ordinary sums $Z = \sum_{i=1}^L Z_i$ of unrestricted real restrictions of possibly distinct resources $D_i$, yielding $\max_{1 \le i \le L} \Price(D_i) \ge 2\sqrt{10}\,n - \frac{11}{\sqrt{10}}\log_2 L$ (\Cref{thm:k23-ordsum-divisible}) and preserving the full beyond-cut rate $2\sqrt{10}$ for all subexponential summand counts $\log_2 L_n = o(n)$ (\Cref{cor:k23-ordsum-rate}).
 Along the way we establish a general dual-field paired spectral price transfer theorem (\Cref{thm:price-transfer}) that pairs spectral prices across $\Ftwo$ and $\RR$ without requiring any universal cross-characteristic spectral point.
 
 % ============================================================================
@@ -182,7 +182,7 @@ In our proof of \Cref{thm:k23-real-divisible} below, \Cref{thm:price-transfer} i
   \input{figures/transfer-pipeline}
   \caption{Architecture of the arbitrary-real pure-divisibility lower bound on $\Ktt$ (\Cref{thm:k23-real-divisible}).
   Panel~(a) traces the dual-field transfer pipeline linking the $\Ftwo$ target track and the $\RR$ supply track without reducing real local maps modulo~$2$: Pillars~1--3 construct the meshwise selection engine \leanref{K23.grid\_pair} (verifying~(H4) for \leanref{K23.GridProduct.data}), which is applied at each mesh level $l$ to the grouped input lift $\Lift(\mathrm{groupClass}_{\sigma_l}([Y_n]), \mathrm{groupClass}_{\sigma_l}([R_{\Ktt}(D)]))$ along $\sigma_l : \Sites \to I_l$ to select lift-specific paired grid prices $(g_2^{(l)}, g_{\RR}^{(l)})$ prior to the synchronized ultralimit in Pillar~4.
-  Panel~(b) shows the five-point metric readout in the limiting $\CATZero$ space $Y$: the proof uses only the two isometric charts $C_B, C_C : [-2,2]^2 \to Y$, their coincidence on the shared inner square $[-1,1]^2$, and the cross-slab tip distance $d(v,w) = 2$ certified by \leanref{doubled\_cube\_cross\_distance} (without asserting an isometric embedding of the full glued union $[-2,2]^2 \cup_{[-1,1]^2} [-2,2]^2$).}
+  Panel~(b) shows the five-point metric readout in the limiting $\CATZero$ space $Y$: the proof uses only the two isometric charts $C_B, C_C : [-2,2]^2 \to Y$, their coincidence on the shared inner square $[-1,1]^2$, and the cross-slab tip distance $d(v,w)=2$ obtained from the corner price~\eqref{eq:corner-union} and \leanref{doubled\_cube\_cross\_distance} (without asserting an isometric embedding of the full glued union $[-2,2]^2 \cup_{[-1,1]^2} [-2,2]^2$).}
   \label{fig:transfer-pipeline}
 \end{figure}
 
@@ -214,7 +214,7 @@ For a tensor $T : X \to \CC$ and $p, r \in \RR$:
 \begin{theorem}[Upstream planar robust-price obstruction; \leanref{RobustPrice.obstruction}~\cite{openai2026arithmetic}]\label{thm:upstream-robust}
   Let $\mathrm{IsTarget}(L, Y, w)$ be a planar target on a finite index set $X$.
   Let $u, v \in \NN$, $g > 0$, and $h \ge 0$ satisfy $u h < v g$.
-  Then for all sufficiently large $m \in \NN$, there do \emph{not} exist $Z, D : X^m \to \CC$ satisfying all five conditions:
+  Then for all sufficiently large $m \in \NN$, there do \emph{not} exist $Z, D : X^m \to \CC$ satisfying the following bounds simultaneously.
   \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
     \item $\mathrm{TP}(L^{\otimes m}, Z, (w - g)m)$ and $\mathrm{TP}(L^{\otimes m}, D, (w + h)m)$;
     \item $Z(x) \in 2^{-um}\ZZ$ and $D(x) \in 2^{vm}\ZZ$ for all $x \in X^m$;
@@ -461,7 +461,42 @@ First we turn a direct-sum budget estimate with logarithmic loss into an exact f
   \]
 \end{proof}
 
-\paragraph{First application: Paired whole-plane spectral systems.}
+\paragraph{Prices of placed tensors and the width convention.}
+\label{par:placement-laws}
+We spell out the compatibility conditions used both here and in the passage to the doubled grid. They are the fields of \leanref{SpectralPlacementPrices} in the pinned \leanref{SpectralSpace.lean} (lines 48--67).
+Fix a field $\field$ and a metric space $X$. For every finite index set $I$, raw tensor $T$ with local bases $A_i$, and placement $x:I\to X$, write $P(T;x)$ for its real price. Put $\Delta_P(x)=P(D_I(2);x)$ for the full binary diagonal.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item The zero tensor has price zero by convention, and every constant placement has price zero.
+  \item For any map $\sigma:I\to J$ of finite sets and any $y:J\to X$,
+  \[
+      P(T;y\circ\sigma)=P(T.\mathrm{group}(\sigma);y).
+  \]
+  Grouping takes the product of the legs on each fiber. An empty fiber contributes a one-dimensional leg.
+  \item A binary wire has price $d(x_1,x_2)$, and $d(x_i,x_j)\le\Delta_P(x)$ for all pairs.
+  \item Moving the labels from $x$ to $y$ changes the price by at most
+  \[
+     |P(T;x)-P(T;y)|\le\sum_{i\in I}d(x_i,y_i)\log_2|A_i|
+  \]
+  for nonempty local bases. A zero-dimensional leg forces the zero tensor.
+  \item If $x$ is injective and $|I|\ge2$, a single normalized spectral point $\phi_x$ on $I$ satisfies
+  $P(T;x)=\Delta_P(x)\log_2\phi_x([T])$ for \emph{every} nonzero $T$.
+\end{enumerate}
+Write $\delta_P(S)$ for the binary diagonal price on a nonempty finite set $S\subset X$. Grouping repeated labels gives $\Delta_P(x)=\delta_P(x(I))$ for nonempty $I$.
+The derived laws used below are monotonicity, the pair formula and intersecting submodularity. For $A\cap B\ne\emptyset$ the latter reads
+\[
+  \delta_P(A\cup B)+\delta_P(A\cap B)\le\delta_P(A)+\delta_P(B).
+\]
+The library proves these laws for the same system $P$. It also gives joint convexity of the price of a binary diagonal along simultaneous constant-speed geodesics in a $\CATZero$ space (\leanref{jointlyConvexDiagonal\_of\_raw} and \leanref{rawDiagonalJointConvexity}).
+
+For a nonempty finite Euclidean set $S$, our normalization (\leanref{Width.lean}, lines 70--72) is
+\[
+   w(S)=\mathrm{meanWidth}(S)=
+   \sqrt{2\pi}\,\mathbb E\!\left[\max_{x\in S}\langle G,x\rangle\right],
+   \qquad G\sim\mathcal N(0,\mathrm{Id}).
+\]
+A translation adds a centered linear form, so it leaves $w$ unchanged. Since $\mathbb E\max(0,G_1)=1/\sqrt{2\pi}$, a segment has width equal to its length. We use $w$ of a square to mean $w$ of its corners. This agrees with the support function of the entire square. In particular, $w(\{\pm1\}^2)=\sqrt{2\pi}\,\mathbb E(|G_1|+|G_2|)=4$.
+
+\paragraph{Paired whole-plane spectral systems.}
 We immediately instantiate \Cref{thm:price-transfer} on planar wire products to obtain whole-plane spectral placement price systems over $\Ftwo$ and $\RR$ preserving any given lift.
 
 \begin{proposition}[Paired whole-plane spectral prices; \leanref{Lift.plane}, \leanref{plane\_diagonal}]\label{prop:plane-transfer}
@@ -662,15 +697,61 @@ Crucially, this site labeling depends \emph{only} on $(k, x)$ and the mesh level
 
 \begin{proof}
   For each $l$, realize the finite spectral price $g^{(l)}$ on a finite metric price space and extend it price-preservingly to a complete $\CATZero$ space $X_l$ (\leanref{exists\_complete\_catZero\_extension}~\cite{openai2026euclidean}).
-  The qualified diagonal bounds assemble an upstream \leanref{DoubledGridPrices} family across $l \in \NN$.
-  Taking the metric ultralimit along $\mathcal{U}$ centered at the image of the origin $o$ (\leanref{SpectralPlacementPrices.metricLimit}) produces a $\CATZero$ space $Y_{\field}$, a spectral placement price system $Q_{\field}$, and isometric charts $C_{\field}(B, \cdot), C_{\field}(C, \cdot)$ agreeing on $[-1, 1]^2$ while retaining the mean-width and corner-union diagonal laws and converging pointwise on every fixed tensor along $\mathcal{U}$, establishing~(i) and~(iii).
-  For~(ii), the two outer tips $B(2,0)$ and $C(2,0)$ share the same foot $p = (1,0)$ on the upper facet $\{x_1 = 1, x_2 \in [-1,1]\}$ of $[-1,1]^2$, each at outward normal height $r = s = 1$ along $e = (1,0)$.
-  By joint convexity of raw diagonals on $Y_{\field}$ and the corner-union diagonal identity, upstream \leanref{spectral\_facetOutwardComparison} supplies the outward-normal comparison hypothesis of \leanref{doubled\_cube\_cross\_distance}~\cite{openai2026euclidean}, giving
+  \emph{From qualification to two charts.}
+  Write $P_l$ for the extended system and $j_l:I_l\to X_l$ for its site map. For every nonempty support $S$, grouping the binary diagonal gives
   \[
-    d_{Y_{\field}}\bigl(C_{\field}(B, (2,0)),\; C_{\field}(C, (2,0))\bigr)^2
-    = \|(1,0) - (1,0)\|_2^2 + (1 + 1)^2 = 4,
+     \delta_{P_l}(j_l(S))=g^{(l)}([D_S(2)])\le h_l(\{S\}).
   \]
-  and hence $d_{Y_{\field}}(C_{\field}(B, (2,0)), C_{\field}(C, (2,0))) = 2$.
+  The two equalities required in \leanref{DoubledGridPrices} follow from \leanref{Qualified.private\_eq} for each private support and \leanref{Qualified.joint\_eq} for $J_l$. The wire, monotonicity and intersecting-submodularity fields come from $P_l$. These are all the data assembled in \leanref{K23.qualified\_grid\_limit}.
+
+  Set $K_a=[-a,a]^2$ and $V_a=\{\pm a\}^2$. For a nonempty set of points on a single grid, the shared and corresponding private placements each contribute half its Euclidean width, and the remaining placement contributes zero. Thus its price equals its width. For pairs this proves isometry on each mesh.
+  For $z\in V_1$, apply the upper bound to the auxiliary label $z$ paired first with the center and then with the point $2z$ of either grid. The two distances are at most $\|z\|$ each. The center and $2z$ are $2\|z\|$ apart, so this auxiliary point is their common midpoint on either page.
+  Snapping converges to the identity on $K_2$. In the pointed metric ultralimit along $\mathcal U$ based at the center we therefore get isometries $B,C$ on $K_2$ that agree on $V_1$. Uniqueness of geodesics extends agreement to the convex hull $K_1$.
+  For any fixed $T$, grouping gives exactly the finite price in~(iii) at the snapped labels. The placement transport bound gives convergence at these representatives by \leanref{metricLimit\_price\_tendsto}. In particular, the finite diagonal laws pass to the limit on every fixed finite set, proving~(i), (iii) and the private width identities.
+
+  \emph{The extra constraint on the two pages.}
+  Write $\delta=\delta_{Q_{\field}}$ and $D_0=w(V_1)$. The additional equality used below is
+  \begin{equation}\label{eq:corner-union}
+     \delta(B(V_2)\cup C(V_2))=3D_0,\qquad
+     \delta(B(V_2))=\delta(C(V_2))=2D_0.
+  \end{equation}
+  Indeed, on the mesh let $G_B,G_C$ denote the images of the two full private grids and $H_B,H_C$ the respective images of just their outer corners. Each $H_k\subseteq G_k$ has the same price as $G_k$, namely $2D_0$, because the corners already give the entire support function. On $J_l$ all three placements have width $D_0$, so joint equality gives $\delta_{P_l}(G_B\cup G_C)=3D_0$.
+  For a monotone intersecting-submodular function $d$, if $\emptyset\ne H\subseteq G$ and $d(H)=d(G)$, then
+  \[
+    d(G\cup T)-d(H\cup T)
+        \le d(G)-d(G\cap(H\cup T))\le0.
+  \]
+  Monotonicity gives the reverse inequality. Applying this twice replaces each grid by its four corners. The eight corner labels are fixed on every mesh, so the limit diagonal law gives~\eqref{eq:corner-union} (\leanref{chart\_corner\_union\_price}).
+  Identical charts would give only $2D_0$ for the union and would have tip distance zero. Agreement on $K_1$ alone therefore cannot establish~(ii).
+
+  \emph{From the corner equality to the tip distance.}
+  We give the two imported implications in the coordinates used here. Let $e=(1,0)$, $F_+=\{1\}\times[-1,1]$ and $\widehat v=(v,0)\in\RR^3$. Use surface measure $\sigma$ on the unit sphere $\mathbb S^2$ scaled so that $\int \omega\,d\sigma=1$, where $\omega(\nu)=\max(0,\langle\nu,\widehat e\rangle)$. This is \leanref{widthSphereMeasure} at $\widehat e$, finite and positive on nonempty open sets.
+  For any $z\in K_2$ set $f(y)=d(C(y),B(z))$. At a differentiability point $y\in\operatorname{int}K_2$ with $y_1>1$ and $f(y)>0$, define
+  \[
+    N_y=\{\nu\in\mathbb S^2:\langle\nu,\widehat{x-y}\rangle\le0\ \text{for all }x\in K_1\},
+    \qquad
+    v_y=f(y)\bigl(-\nabla f(y),\sqrt{1-\|\nabla f(y)\|^2}\bigr).
+  \]
+  The gradient has norm at most one by isometry of $C$ and the triangle inequality. The outward comparison of \leanref{FacetChart.lean} is
+  \begin{equation}\label{eq:outward-comparison}
+    \int_{N_y}\omega\,d\sigma
+      \le \int_{N_y\cap\{\nu:\langle\nu,v_y\rangle\le0\}}\omega\,d\sigma .
+  \end{equation}
+  The right domain is smaller, so this requires equality of the two integrals.
+
+  First, \leanref{spectral\_facetOutwardComparison} in \leanref{SpectralBookOutward.lean} gives~\eqref{eq:outward-comparison} for each such $z,y$. Its inputs are the spectral system $Q_{\field}$ on the $\CATZero$ limit, joint convexity of its binary diagonals, both isometries, agreement on $K_1$ and~\eqref{eq:corner-union}. The joint convexity input states
+  \[
+     \Delta_{Q_{\field}}((\gamma_{x_i,y_i}(t))_i)
+      \le (1-t)\Delta_{Q_{\field}}(x)+t\Delta_{Q_{\field}}(y)
+  \]
+  for every pair of placements on the same nonempty finite index set and $0\le t\le1$, with $\gamma$ the constant-speed segment. The raw diagonal theorem above supplies this for either field. For the auxiliary limit in this implication, \leanref{K23.grid\_tip\_distance} uses an ultrafilter extending the tails and the positive sequence $1/(m+1)\to0$.
+
+  Second, \leanref{doubled\_cube\_cross\_distance} in \leanref{CrossDistance.lean} assumes a $\CATZero$ metric space, isometries on $K_2$ agreeing on $K_1$, and the outward comparison for $z=p+re$ at every $p\in\{1\}\times(-1,1)$ and $0<r\le1$. These $z$ belong to $K_2$, so the first implication supplies every required comparison. The conclusion, including the boundary by continuity, is
+  \[
+    d(B(p+re),C(q+se))^2=\|p-q\|^2+(r+s)^2
+    \qquad(p,q\in F_+,\ 0\le r,s\le1).
+  \]
+  Taking $p=q=(1,0)$ and $r=s=1$ gives squared distance $4$, hence~(ii).
 \end{proof}
 
 We now assemble the four pillars to complete the proof of \Cref{thm:k23-real-divisible}.
@@ -740,7 +821,7 @@ We now assemble the four pillars to complete the proof of \Cref{thm:k23-real-div
   Second, the spectral selections in \Cref{thm:price-transfer} and the ultrafilters in \Cref{prop:plane-transfer} and \Cref{lem:grid-limit} invoke classical choice, so the selected prices are noncomputable existential witnesses rather than explicit algorithms.
   Third, a nonzero Frobenius residual $E$ (even with $A = 0$ or controlled dyadic denominators as in~\cite{feng2026arithmetic}) removes the automatic guarantee of an integral coordinate witness ($T_{\ZZ} = Z$ in \Cref{lem:lift-properties}(iii)), so the present lifting argument no longer applies in general.
   Notably, $E \neq 0$ does not logically preclude a lift of $Y_n$: as verified in \leanref{K23.nonzero\_error\_with\_lift}, whenever $Y_n \Restricts R_{\Ktt}(D; \RR)$ and $\delta > 0$, setting $Z = (1 - \delta)Y_n$, $E = \delta Y_n$, and $A = 0$ yields $E \neq 0$ (relative Frobenius error $\delta > 0$), $Z \Restricts R_{\Ktt}(D; \RR)$, and $\Lift([Y_n(\Ftwo)], [R_{\Ktt}(D; \RR)])$ (with $Z$ not entrywise integral whenever $0 < \delta < 1$, since $Y_n$ has entries equal to $1$).
-  Whether $\liminf \Price(D_n)/n \ge 2\sqrt{10}$ persists on $\Ktt$ under the hypotheses of \Cref{conj:k23-norm-arith}(a) or~(b)---namely, a uniform relative Frobenius error bound $\varepsilon_* < 1$ (without divisible error), or vanishing relative Frobenius error $\varepsilon_n \to 0$ together with subexponential denominator loss $\log_2(1 + b_n/q_n)/n \to 0$ (whereas bare $\varepsilon_n < 1$ fails already at zero cost; see \Cref{tab:k23-error-models})---remains open, and \Cref{sec:open-problems} gives a Lean-verified sufficient finite entropy criterion for this question.
+  Whether $\liminf \Price(D_n)/n \ge 2\sqrt{10}$ persists on $\Ktt$ under the hypotheses of \Cref{conj:k23-norm-arith}(a) or~(b)---namely, a fixed relative Frobenius tolerance $0<\varepsilon_*<1$ (without divisible error), or vanishing relative Frobenius error $\varepsilon_n \to 0$ together with subexponential denominator loss $\log_2(1 + b_n/q_n)/n \to 0$ (whereas bare $\varepsilon_n < 1$ fails already at zero cost; see \Cref{tab:k23-error-models})---remains open, and \Cref{sec:open-problems} gives a Lean-verified sufficient finite entropy criterion for this question.
 \end{remark}
 
 % ============================================================================
@@ -759,10 +840,10 @@ In particular, Counterexample~\textup{CE6} (where a sum of distinct resources ca
   \end{enumerate}
   Then necessarily $L \ge 1$ \textup{(}even at $n = 0$; \textup{\leanref{K23.nonempty\_of\_divisible\_sum}}\textup{)}, and there exists $i \in \iota$ such that
   \begin{equation}\label{eq:k23-ordsum-lower}
-    \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L
+    \Price(D_i) \ge 2\sqrt{10}\,n - \frac{11}{\sqrt{10}}\log_2 L
   \end{equation}
   \textup{(\leanref{K23.real\_divisible\_sum\_lower})}.
-  Equivalently, $\max_{i \in \iota} \Price(D_i) \ge 2\sqrt{10}\,n - 4\log_2 L$; if $\Price(D_i) \le M$ for all $i \in \iota$, then $M \ge 2\sqrt{10}\,n - 4\log_2 L$ \textup{(\leanref{K23.real\_divisible\_sum\_lower\_le})}, and at $L = 1$ this recovers \Cref{thm:k23-real-divisible}\textup{(b)} with zero overhead \textup{(\leanref{K23.real\_divisible\_sum\_lower\_single})}.
+  Equivalently, $\max_{i \in \iota} \Price(D_i) \ge 2\sqrt{10}\,n - \frac{11}{\sqrt{10}}\log_2 L$; if $\Price(D_i) \le M$ for all $i \in \iota$, then $M \ge 2\sqrt{10}\,n - \frac{11}{\sqrt{10}}\log_2 L$ \textup{(\leanref{K23.real\_divisible\_sum\_lower\_le})}, and at $L = 1$ this recovers \Cref{thm:k23-real-divisible}\textup{(b)} with zero overhead \textup{(\leanref{K23.real\_divisible\_sum\_lower\_single})}.
   More generally, the same conclusion holds for any lift $\Lift\bigl([Y_n(\Ftwo)], \bigoplus_{i \in \iota} [R_{\Ktt}(D_i; \RR)]\bigr)$ \textup{(\leanref{K23.cost\_of\_lift\_sum})}.
 \end{theorem}
 
@@ -794,16 +875,19 @@ In particular, Counterexample~\textup{CE6} (where a sum of distinct resources ca
     \le Q_{\RR}\bigl(T; \mathrm{atSite}_{\RR}\bigr).
   \]
 
-  \emph{Step~3: Direct-sum additivity and spanning-tree scale bound.}
+  \emph{Step~3. Bounding the scale by transport to the facet midpoint.}
   Restricting $Q_{\RR}$ to $\mathrm{atSite}_{\RR}$ extracts a single normalized spectral point $\phi_{\RR} \in \Spec_{\Sites}(\RR)$ and scale $c \ge 0$ (\leanref{placed\_point}) such that $Q_{\RR}(X; \mathrm{atSite}_{\RR}) = c\log_2 \phi_{\RR}([X])$ for every nonzero raw tensor $X$ on $\Sites$ and $\delta_{\phi_{\RR}, c}(\{l_e, r_e\}) = \sqrt{10}/3$ on every edge $e \in \Edges$.
-  The four edges $\mathcal{T} \coloneqq \{(a, u), (a, v), (a, w), (b, u)\}$ form a spanning tree of $\Ktt$ (\leanref{K23.spanningTree\_connects}).
-  By the spanning-tree inequality for spectral diversity (\leanref{SpectralPoint.diversity\_le\_wires}, \leanref{diversity\_univ}), the full five-site scale $c$ satisfies (\leanref{K23.grid\_scale\_le})
+  Put $p=\mathrm{atSite}_{\RR}$ and let $x=B(1,0)=C(1,0)$ in the real limiting space. Both charts are isometries and agree at $x$. The two spine sites $(1,\pm1/3)$ are at distance $1/3$ from $x$, the center $(0,0)$ is at distance one, and each tip $(2,0)$ is at distance one in its own chart (\leanref{K23.grid\_dist\_midpoint}).
+  For the full binary diagonal $H=D_{\Sites}(2)$, normalization gives $\phi_{\RR}([H])=2$. The price of $H$ vanishes at the constant placement $p_x$. The transport inequality from the \hyperref[par:placement-laws]{placement laws} now yields
   \[
-    c = \delta_{\phi_{\RR}, c}(\Sites)
-    \le \sum_{e \in \mathcal{T}} \delta_{\phi_{\RR}, c}(\{l_e, r_e\})
-    = 4 \cdot \frac{\sqrt{10}}{3},
+    c=Q_{\RR}(H;p)-Q_{\RR}(H;p_x)
+    \le \sum_{i\in\Sites} d(p(i),x)\log_2 2
+    =2\cdot\tfrac13+3=\tfrac{11}{3}
+    \qquad\text{(\leanref{K23.grid\_scale\_le}).}
   \]
-  requiring no $\CATZero$ hypothesis on the real limit space $Y_{\RR}$.
+  This uses the ambient price system. The point $x$ is only a comparison location for the five legs of $H$. The resource network still has five sites and the same six links.
+
+  \emph{Step~4. Selecting a summand by direct-sum additivity.}
   For each $i \in \iota$, set $v_i \coloneqq \phi_{\RR}([R_{\Ktt}(D_i; \RR)]) > 0$, and pick $i_0 \in \iota$ maximizing $v_i$ (using $L \ge 1$).
   Because $\phi_{\RR}$ is a semiring homomorphism on $\mathcal{T}_{\Sites}(\RR)$, it is additive on local direct sums:
   \[
@@ -814,16 +898,16 @@ In particular, Counterexample~\textup{CE6} (where a sum of distinct resources ca
     \frac{20}{3}\,n
     \le c\log_2\!\Bigl(\sum_{i \in \iota} v_i\Bigr)
     \le c\log_2 L + c\log_2 v_{i_0}
-    \le \frac{4\sqrt{10}}{3}\log_2 L + \frac{\sqrt{10}}{3}\,\Price(D_{i_0}).
+    \le \frac{11}{3}\log_2 L + \frac{\sqrt{10}}{3}\,\Price(D_{i_0}).
   \]
-  Dividing by $\sqrt{10}/3 > 0$ concludes $\Price(D_{i_0}) \ge 2\sqrt{10}\,n - 4\log_2 L$.
+  Dividing by $\sqrt{10}/3 > 0$ concludes $\Price(D_{i_0}) \ge 2\sqrt{10}\,n - \frac{11}{\sqrt{10}}\log_2 L$. The estimate improves the four-edge coefficient $4$ strictly since $11^2<16\cdot10$ (\leanref{K23.midpoint\_loss\_lt\_four}).
 \end{proof}
 
 \begin{corollary}[Asymptotic Pure-Divisibility Rate for Subexponential Ordinary Sums; \leanref{K23.real\_divisible\_sum\_rate\_of\_loss}, \leanref{K23.real\_divisible\_sum\_rate}]\label{cor:k23-ordsum-rate}
   Suppose that for all sufficiently large $n \in \NN$, $Y_n = \bigl(\sum_{i \in I_n} Z_{n,i}\bigr) + A_n$ for finite index sets $I_n$ of cardinality $L_n \coloneqq |I_n|$, real arrays $Z_{n,i} \Restricts R_{\Ktt}(D_{n,i}; \RR)$ over $\RR$, and entrywise divisible residuals $A_n \in 2^{q_n}\ZZ$ with $q_n \ge 1$.
-  If $\lim_{n \to \infty} (\log_2 L_n)/n = \gamma \in \RR_{\ge 0}$, then for every $\delta > 0$ and all sufficiently large $n$ there exists $i \in I_n$ with $\Price(D_{n,i})/n \ge 2\sqrt{10} - 4\gamma - \delta$, so
+  If $\lim_{n \to \infty} (\log_2 L_n)/n = \gamma \in \RR_{\ge 0}$, then for every $\delta > 0$ and all sufficiently large $n$ there exists $i \in I_n$ with $\Price(D_{n,i})/n \ge 2\sqrt{10} - \frac{11}{\sqrt{10}}\gamma - \delta$, so
   \[
-    \liminf_{n \to \infty} \frac{\max_{i \in I_n} \Price(D_{n,i})}{n} \ge 2\sqrt{10} - 4\gamma.
+    \liminf_{n \to \infty} \frac{\max_{i \in I_n} \Price(D_{n,i})}{n} \ge 2\sqrt{10} - \frac{11}{\sqrt{10}}\gamma.
   \]
   In particular, whenever the summand count is subexponential ($\lim_{n \to \infty} (\log_2 L_n)/n = 0$), the full beyond-cut spectral rate persists:
   \[
@@ -833,11 +917,23 @@ In particular, Counterexample~\textup{CE6} (where a sum of distinct resources ca
 \end{corollary}
 
 \begin{proof}
-  For any $\delta > 0$, for all sufficiently large $n \ge 1$ we have $(\log_2 L_n)/n < \gamma + \delta/4$ and \Cref{thm:k23-ordsum-divisible} yields an index $i \in I_n$ with
+  Put $\lambda=11/\sqrt{10}$. Since $\lambda(\log_2 L_n)/n\to\lambda\gamma$, for every $\delta>0$ the bound $\lambda(\log_2 L_n)/n<\lambda\gamma+\delta$ holds eventually. For each such $n\ge 1$, \cref{thm:k23-ordsum-divisible} supplies an $i\in I_n$ with
   \[
     \frac{\Price(D_{n,i})}{n}
-    \ge 2\sqrt{10} - 4\,\frac{\log_2 L_n}{n}
-    > 2\sqrt{10} - 4\gamma - \delta.
+    \ge 2\sqrt{10} - \lambda\,\frac{\log_2 L_n}{n}
+    > 2\sqrt{10} - \lambda\gamma - \delta.
   \]
   Setting $\gamma = 0$ gives the subexponential case.
+\end{proof}
+
+\begin{corollary}[Bounds on the optimal logarithmic loss]\label{cor:sum-loss}
+  Let $\kappa^*$ be the infimum of the real numbers $\kappa$ such that for every instance of \cref{thm:k23-ordsum-divisible} there is an $i\in\iota$ with $\Price(D_i)\ge 2\sqrt{10}\,n-\kappa\log_2 L$ (\leanref{K23.sumLossCoefficients}). Then
+  \[
+     \frac{\sqrt{10}}{2}\le \kappa^*\le\frac{11}{\sqrt{10}}<4
+     \qquad\text{(\leanref{K23.sum\_loss\_bounds}, \leanref{midpoint\_loss\_lt\_four}).}
+  \]
+\end{corollary}
+
+\begin{proof}
+  The upper bound follows from \cref{thm:k23-ordsum-divisible}. For the lower bound take $n=q=1$, $A=0$ and all edge dimensions equal to one. Expand $Y_1$ as a sum of its $2^4=16$ coordinate tensors, one per assignment of the four binary labels. Each is a product tensor. At each site the local map sends the unit input to the basis vector specified by that assignment. The ordinary sum therefore gives $Y_1$ exactly at cost zero for every summand. Any admissible $\kappa$ must satisfy $0\ge 2\sqrt{10}-4\kappa$ (\leanref{K23.sum\_loss\_lower}). Taking the infimum gives the claim.
 \end{proof}
